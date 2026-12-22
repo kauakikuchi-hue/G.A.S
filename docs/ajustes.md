@@ -353,3 +353,5 @@ O dono jogou e aprovou o Devorador e o mini-chefe ("Ficou bom", 22/12/2026). Rod
   recarga, de gás e a de postura do mini-chefe, que não são de vida.
 - **Agente 1:** o modelo animado entrou no lugar do cubo (`agents/agent_model.gd`, `agents/agent_1/`). Os números 2 a 5 continuam em cubo.
   Nenhum número do combate mudou. A arma na mão é provisória.
+
+O dono aprovou o agente 1 no jogo (22/12/2026).
