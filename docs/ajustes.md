@@ -78,3 +78,5 @@ Escolhas nossas, a testar:
 - Pulso e Vulto ferem aliados (fogo amigo). Descarga mira só em inimigos.
 - O gás não pode ser usado se fosse zerar a vida máxima.
 - Na sala de teste não há missões: a run dura até o jogador cair, e aí vem um recruta com corpo e poder novos.
+
+O dono jogou e aprovou o gás ("aprovado", 21/12/2026).
