@@ -17,6 +17,8 @@ var health: float = 0.0
 var base_max: float = 0.0
 ## Fração do dano que entra (poder do gás).
 var damage_multiplier: float = 1.0
+## Quanto a mais o corpo sofre (doença do gás).
+var weakness: float = 1.0
 ## Ligado durante a esquiva.
 var invulnerable: bool = false
 ## Metros a mais para ser alcançado (corpo maior que o de um agente).
@@ -87,7 +89,7 @@ func heal(amount: float) -> void:
 func take_hit(attack: AttackData, direction: Vector3, point: Vector3) -> void:
 	if not can_be_hit():
 		return
-	health = maxf(health - attack.damage * damage_multiplier, 0.0)
+	health = maxf(health - attack.damage * damage_multiplier * weakness, 0.0)
 	damaged.emit(attack, direction, point)
 	if not is_alive():
 		died.emit()

@@ -4,11 +4,12 @@
 [ext_resource type="Script" path="res://systems/gas/body_type.gd" id="2"]
 [ext_resource type="Resource" path="res://data/body_dense.tres" id="3"]
 [ext_resource type="Resource" path="res://data/body_volatile.tres" id="4"]
+[ext_resource type="Resource" path="res://data/body_porous.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
 uses_per_mission = 3
 health_cost = 0.15
 inhale_frames = 12
-body_types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+body_types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
 disease_chance = 0.35

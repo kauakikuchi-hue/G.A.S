@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PowerTrail" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/power_trail.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_gas_trail.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("2")
+spacing = 1.0
+patch_frames = 180
+bite_frames = 30
+display_name = "Rastro"
+duration_frames = 360

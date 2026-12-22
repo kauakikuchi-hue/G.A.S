@@ -78,3 +78,7 @@ func speed() -> float:
 
 func aim_spread_deg() -> float:
 	return disease.aim_spread_deg if disease else 0.0
+
+
+func damage_taken() -> float:
+	return disease.damage_taken if disease else 1.0

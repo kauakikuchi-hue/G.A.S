@@ -5,9 +5,10 @@
 [ext_resource type="Resource" path="res://data/power_pulse.tres" id="3"]
 [ext_resource type="Resource" path="res://data/power_shell.tres" id="4"]
 [ext_resource type="Resource" path="res://data/disease_stiff.tres" id="5"]
+[ext_resource type="Resource" path="res://data/power_drag.tres" id="6"]
 
 [resource]
 script = ExtResource("1")
 display_name = "denso"
-powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("6")])
 disease = ExtResource("5")

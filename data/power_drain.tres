@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PowerDrain" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/power_drain.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_gas_drain.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("2")
+interval_frames = 30
+max_targets = 3
+heal_per_target = 4.0
+display_name = "Sangria"
+duration_frames = 300

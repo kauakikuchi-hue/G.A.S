@@ -5,9 +5,10 @@
 [ext_resource type="Resource" path="res://data/power_discharge.tres" id="3"]
 [ext_resource type="Resource" path="res://data/power_wraith.tres" id="4"]
 [ext_resource type="Resource" path="res://data/disease_tremor.tres" id="5"]
+[ext_resource type="Resource" path="res://data/power_trail.tres" id="6"]
 
 [resource]
 script = ExtResource("1")
 display_name = "volátil"
-powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("6")])
 disease = ExtResource("5")

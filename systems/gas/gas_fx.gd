@@ -28,6 +28,21 @@ static func ring(parent: Node, center: Vector3, radius: float, color: Color = CO
 	_fade(tween, node)
 
 
+## Anel que fecha até o centro: puxão.
+static func implosion(parent: Node, center: Vector3, radius: float) -> void:
+	var mesh: TorusMesh = TorusMesh.new()
+	mesh.inner_radius = 0.92
+	mesh.outer_radius = 1.0
+	mesh.rings = 32
+	mesh.ring_segments = 6
+	var node: MeshInstance3D = _add(parent, mesh, COLOR)
+	node.global_position = center + Vector3.UP * 0.2
+	node.scale = Vector3.ONE * radius
+	var tween: Tween = node.create_tween()
+	tween.tween_property(node, "scale", Vector3.ONE * 0.5, 0.25).set_ease(Tween.EASE_IN)
+	_fade(tween, node)
+
+
 static func bolt(parent: Node, from: Vector3, to: Vector3, color: Color = COLOR) -> void:
 	if from.distance_to(to) < 0.05:
 		return

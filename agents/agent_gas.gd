@@ -69,6 +69,7 @@ func new_run() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_agent.damageable.weakness = state.damage_taken()
 	if _agent.is_player and Input.is_action_just_pressed("gas"):
 		request()
 	if _agent.hitstop.is_frozen():

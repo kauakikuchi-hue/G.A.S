@@ -1,5 +1,5 @@
 extends GutTest
-## Gás: sorteio, custo na vida máxima e os quatro poderes.
+## Gás: sorteio, custo na vida máxima e os poderes.
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
 const DUMMY: GDScript = preload("res://systems/combat/damageable.gd")
@@ -43,7 +43,7 @@ func test_poder_sorteado_e_sempre_do_corpo() -> void:
 		state.new_run(rng)
 		assert_true(state.body.powers.has(state.power))
 		seen[state.power.display_name] = true
-	assert_eq(seen.size(), 4, "os quatro poderes aparecem")
+	assert_eq(seen.size(), 8, "os oito poderes aparecem")
 
 
 func test_usos_e_vida_maxima_da_run() -> void:
@@ -172,7 +172,8 @@ func test_doenca_fica_ate_o_antidoto_ou_o_recruta_novo() -> void:
 	state.new_run(rng)
 	assert_eq(state.speed(), 1.0)
 	assert_true(state.roll_disease(rng))
-	assert_true(state.speed() < 1.0 or state.aim_spread_deg() > 0.0)
+	var slow: bool = state.speed() < 1.0
+	assert_true(slow or state.aim_spread_deg() > 0.0 or state.damage_taken() > 1.0)
 	assert_false(state.roll_disease(rng), "uma doença por vez")
 	state.start_mission()
 	assert_not_null(state.disease, "continua entre missões")
@@ -189,3 +190,59 @@ func test_cada_corpo_tem_a_sua_doenca() -> void:
 		assert_not_null(body.disease, body.display_name)
 		assert_false(names.has(body.disease.display_name))
 		names.append(body.disease.display_name)
+
+
+func test_tres_corpos_e_oito_poderes_diferentes() -> void:
+	var names: Dictionary = {}
+	for body: BodyType in _settings.body_types:
+		for power: GasPower in body.powers:
+			names[power.display_name] = true
+	assert_eq(_settings.body_types.size(), 3)
+	assert_eq(names.size(), 8)
+
+
+func test_arrasto_puxa_o_inimigo() -> void:
+	var enemy: EnemyCube = (load("res://enemies/enemy_cube.tscn") as PackedScene).instantiate()
+	enemy.position = Vector3(4, 0, 0)
+	add_child_autofree(enemy)
+	enemy.set_physics_process(false)
+	await _use("drag")
+	assert_lt(enemy.velocity.x, -5.0, "vem na direção do agente")
+
+
+func test_rastro_fere_quem_pisa_menos_o_dono() -> void:
+	var enemy: Damageable = _target(Vector3(0.5, 0, 0), Damageable.Team.ENEMY)
+	var ally: Damageable = _target(Vector3(-0.5, 0, 0), Damageable.Team.AGENT)
+	await _use("trail")
+	assert_lt(enemy.health, 100.0)
+	assert_lt(ally.health, 100.0, "fogo amigo")
+	assert_eq(_agent.damageable.health, _agent.damageable.max_health)
+
+
+func test_nevoa_desvia_a_atencao_e_devolve_no_fim() -> void:
+	var ally: Damageable = _target(Vector3(9, 0, 0), Damageable.Team.AGENT)
+	var from: Vector3 = Vector3(3, 0, 0)
+	var nodes: Array[Node] = [_agent.damageable, ally]
+	assert_eq(EnemyCube.nearest_agent(from, nodes, 40.0), _agent.damageable)
+	await _use("mist")
+	assert_eq(EnemyCube.nearest_agent(from, nodes, 40.0), ally)
+	_gas().cancel()
+	assert_eq(_agent.damageable.aggro, _agent.stats.ally_aggro)
+
+
+func test_sangria_fere_e_cura() -> void:
+	_agent.damageable.health = 50.0
+	var enemy: Damageable = _target(Vector3(2, 0, 0), Damageable.Team.ENEMY)
+	await _use("drain")
+	assert_eq(enemy.health, 94.0)
+	assert_eq(_agent.damageable.health, 54.0)
+
+
+func test_pele_fina_sofre_mais() -> void:
+	_gas().state.disease = load("res://data/disease_thin.tres")
+	await wait_physics_frames(2)
+	var hit: AttackData = AttackData.new()
+	hit.damage = 20.0
+	hit.hitstop_frames = 0
+	_agent.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	assert_almost_eq(_agent.damageable.health, 76.0, 0.01)

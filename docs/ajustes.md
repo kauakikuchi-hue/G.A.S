@@ -181,3 +181,16 @@ Mecânicas já decididas no GDD. O dono pediu para seguir o GDD à risca; todo n
 | D | 0 em 3 |
 
 **Erro corrigido:** o bruto, por ser largo, ia e voltava atrás do muro sem nunca contornar, e a onda não acabava.
+
+## 22/12/2026: gás completo, com 8 poderes e 3 corpos
+
+O GDD pede cerca de 8 poderes e 3 tipos de corpo na primeira run. Nomes, efeitos e números são provisórios.
+
+| Corpo | Poderes | Doença |
+| --- | --- | --- |
+| Denso | Pulso, Casca, **Arrasto** (puxa tudo em até 6 m, 5 s) | Rigidez: 15% mais lento |
+| Volátil | Descarga, Vulto, **Rastro** (o caminho fere quem pisa, 6 s) | Tremor: 7 graus de desvio no tiro |
+| **Poroso** | **Névoa** (inimigos quase não notam o agente, 6 s), **Sangria** (suga até 3 inimigos colados e cura, 5 s) | Pele fina: sofre 20% a mais |
+
+- Arrasto e Rastro também ferem aliados. Sangria e Descarga só pegam inimigos.
+- Arrasto, Rastro, Névoa e Sangria foram medidos só por testes e, no caso do Rastro e da Sangria, por uma captura de tela.

@@ -182,8 +182,12 @@ func test_medico_de_ia_cura_ferido() -> void:
 
 
 func test_bruto_contorna_a_parede_comprida() -> void:
+	# A equipe do before_each ocuparia a mesma sala.
+	_squad.free()
+	_player.free()
 	var room: Node = ROOM.instantiate()
 	(room.get_node("WaveDirector") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	(room.get_node("Squad") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	add_child_autofree(room)
 	var player: AgentCube = room.get_node("Player")
 	player.global_position = Vector3(-2.6, 0.0, 6.4)

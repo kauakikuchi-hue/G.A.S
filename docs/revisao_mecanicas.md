@@ -13,7 +13,6 @@ valem uma decisão antes da etapa 5.
 | --- | --- | --- | --- |
 | Missão | Uma sala, cinco ondas | Bunker de três andares, senha por pistas, contratempos sorteados | 5 |
 | Números | 1, 2, 4 e 5 têm mecânica própria; o 3, não | Reconhecimento, chamada do herói e módulos de equipe | 5 |
-| Gás | 4 poderes, 2 corpos, 2 doenças | Cerca de 8 poderes e 3 corpos | 5 e 6 |
 | Loja | 5 itens, quase todos de consumo | Equipamento com mecânica própria: ghillie, visão noturna, arma de choque | 5 |
 | Luta final | Não existe | Vilão, capangas e herói licenciado | 5 |
 | Evolução | Só o grau sobe | Três caminhos de habilidade por número e atributos de base | sem etapa definida |
