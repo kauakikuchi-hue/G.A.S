@@ -25,7 +25,20 @@ $godot = "tools/godot/Godot_v4.8-stable_win64_console.exe"
 & $godot --headless --path . --quit-after 60   # rodar 60 quadros sem janela
 ```
 
-Testes (GUT) e o comando `check` ainda não existem: entram na Etapa 5 de `docs/producao.md`. A saída do Godot não é confiável pelo código de saída: sempre ler a saída e tratar `ERROR` ou `SCRIPT ERROR` como falha.
+**Antes de dizer que uma tarefa terminou, rodar o check completo e mostrar o resultado:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/check.ps1                  # completo: import, compilação, gdformat, gdlint, GUT
+powershell -ExecutionPolicy Bypass -File tools/check.ps1 -File caminho.gd # rápido, um script
+& $godot --headless --path . -s res://addons/gut/gut_cmdln.gd             # só os testes
+tools/venv/Scripts/gdformat.exe caminho.gd                                # formatar
+```
+
+- Testes: GUT 9.7.1 em `addons/gut/`, configurado em `.gutconfig.json`. Arquivos `tests/**/test_*.gd`, `extends GutTest`. Teste com `await` precisa do `await` de verdade, senão passa falso.
+- gdtoolkit 4.8 (gdlint, gdformat) num venv local em `tools/venv/` (fora do Git). Recriar: `python -m venv tools/venv; tools/venv/Scripts/python -m pip install "gdtoolkit==4.*"`.
+- O check não confia no código de saída do Godot: lê a saída e reprova com `ERROR`, `SCRIPT ERROR` ou `Parse Error`.
+- Gancho do Claude Code (`.claude/settings.json`): depois de cada Edit/Write em `.gd`, roda o check rápido daquele arquivo e devolve o erro na hora.
+- Variável sem tipo é erro de compilação (`debug/gdscript/warnings/untyped_declaration=2`). Avisos `unsafe_*` ficam como aviso.
 
 ## Estrutura de pastas (snake_case em tudo)
 
