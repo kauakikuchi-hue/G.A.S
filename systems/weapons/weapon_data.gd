@@ -8,6 +8,8 @@ extends Resource
 ## Preparação = laser mínimo; recuperação = espera entre tiros.
 @export var shot: AttackData
 @export var magazine_size: int = 10
+## Balas fora do pente; -1 = sem limite.
+@export var reserve_size: int = -1
 ## Quadros para encher o pente, ou para cada bala se `reloads_per_round`.
 @export var reload_frames: int = 72
 ## Recarrega bala por bala: atirar no meio aproveita as que já entraram.

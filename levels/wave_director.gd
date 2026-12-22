@@ -7,6 +7,8 @@ signal wave_started(number: int)
 
 @export var data: WaveData
 @export var player_path: NodePath
+## Vazio = as ondas seguem direto, sem loja.
+@export var shop_path: NodePath
 @export var grunt: PackedScene
 @export var charger: PackedScene
 @export var brute: PackedScene
@@ -17,6 +19,7 @@ var _pause_left: int = 0
 var _alive: Array[EnemyCube] = []
 
 @onready var _player: AgentCube = get_node(player_path)
+@onready var _shop: Shop = get_node_or_null(shop_path)
 
 
 func _ready() -> void:
@@ -29,7 +32,7 @@ func alive_count() -> int:
 
 
 func _physics_process(_delta: float) -> void:
-	if not _alive.is_empty():
+	if not _alive.is_empty() or (_shop and _shop.is_open()):
 		return
 	_pause_left -= 1
 	if _pause_left <= 0 and not _player.is_down():
@@ -79,13 +82,21 @@ func _spawn(scene: PackedScene, index: int, pos: Vector3) -> void:
 
 func _on_enemy_died(enemy: EnemyCube) -> void:
 	_alive.erase(enemy)
-	if _alive.is_empty():
-		(_player.get_node("Damageable") as Damageable).heal(data.heal_on_clear)
+	Coin.drop(get_parent(), enemy.global_position, enemy.stats.money, _player)
+	if not _alive.is_empty():
+		return
+	(_player.get_node("Damageable") as Damageable).heal(data.heal_on_clear)
+	get_tree().call_group(Coin.GROUP, "rush")
+	if _shop:
+		_shop.open(_player, wave + 1)
 
 
 func _restart() -> void:
 	for enemy: EnemyCube in _alive:
 		enemy.queue_free()
 	_alive.clear()
+	get_tree().call_group(Coin.GROUP, "queue_free")
+	if _shop:
+		_shop.close()
 	wave = 0
 	_pause_left = data.pause_frames

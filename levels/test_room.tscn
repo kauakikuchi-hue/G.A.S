@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://enemies/enemy_brute.tscn" id="9_brute"]
 [ext_resource type="Script" path="res://levels/wave_director.gd" id="10_director"]
 [ext_resource type="Resource" path="res://data/waves.tres" id="11_waves"]
+[ext_resource type="Script" path="res://levels/shop.gd" id="12_shop"]
+[ext_resource type="Resource" path="res://data/shop.tres" id="13_shopdata"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_floor")
@@ -115,10 +117,16 @@ tag = "2B"
 
 [node name="TouchLayer" parent="." instance=ExtResource("5_touch")]
 
+[node name="Shop" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -2)
+script = ExtResource("12_shop")
+data = ExtResource("13_shopdata")
+
 [node name="WaveDirector" type="Node3D" parent="."]
 script = ExtResource("10_director")
 data = ExtResource("11_waves")
 player_path = NodePath("../Player")
+shop_path = NodePath("../Shop")
 grunt = ExtResource("7_enemy")
 charger = ExtResource("8_charger")
 brute = ExtResource("9_brute")

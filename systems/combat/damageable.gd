@@ -56,8 +56,8 @@ func revive(new_max: float = 0.0) -> void:
 	health = max_health
 
 
-## Baixa a vida máxima para uma fração da original (custo do gás).
-func lower_max(fraction: float) -> void:
+## Vida máxima como fração da original (custo do gás e antídoto).
+func set_max_fraction(fraction: float) -> void:
 	max_health = base_max * fraction
 	health = minf(health, max_health)
 

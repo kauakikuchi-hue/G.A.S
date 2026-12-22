@@ -1,0 +1,199 @@
+extends GutTest
+## Dinheiro, munição reserva, itens da loja e as bases no chão.
+
+const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
+
+var _data: ShopData = load("res://data/shop.tres")
+var _agent: AgentCube
+
+
+func before_each() -> void:
+	_agent = AGENT.instantiate()
+	_agent.is_player = false
+	add_child_autofree(_agent)
+
+
+func _item(id: String) -> ShopItem:
+	return load("res://data/item_%s.tres" % id) as ShopItem
+
+
+func _shop(money: int) -> Shop:
+	_agent.wallet.add(money)
+	_agent.damageable.health = 10.0
+	var shop: Shop = Shop.new()
+	shop.data = _data
+	shop.position = Vector3(20, 0, 0)
+	add_child_autofree(shop)
+	shop.open(_agent, 2)
+	return shop
+
+
+func _stand_for(shop: Shop, kind: ShopItem.Kind) -> ShopStand:
+	for stand: ShopStand in shop.stands():
+		if stand.item and stand.item.kind == kind:
+			return stand
+	return null
+
+
+func test_carteira_nao_gasta_o_que_nao_tem_e_herda_metade() -> void:
+	var wallet: Wallet = Wallet.new()
+	wallet.add(25)
+	assert_false(wallet.spend(30))
+	assert_eq(wallet.money, 25)
+	wallet.inherit(0.5)
+	assert_eq(wallet.money, 12)
+
+
+func test_reserva_limita_a_recarga() -> void:
+	var rifle: WeaponData = load("res://data/weapon_rifle.tres")
+	var mag: WeaponMagazine = WeaponMagazine.new(rifle)
+	mag.rounds = 0
+	mag.reserve = 12
+	assert_true(mag.start_reload())
+	for i: int in rifle.reload_frames:
+		mag.tick()
+	assert_eq(mag.rounds, 12)
+	assert_eq(mag.reserve, 0)
+	assert_false(mag.start_reload(), "sem reserva não recarrega")
+
+
+func test_bala_em_bala_para_quando_a_reserva_acaba() -> void:
+	var sniper: WeaponData = load("res://data/weapon_sniper.tres")
+	var mag: WeaponMagazine = WeaponMagazine.new(sniper)
+	mag.rounds = 0
+	mag.reserve = 2
+	mag.start_reload()
+	for i: int in sniper.reload_frames * 4:
+		mag.tick()
+	assert_eq(mag.rounds, 2)
+	assert_false(mag.is_reloading())
+
+
+func test_pistola_nao_gasta_reserva_nem_pede_municao() -> void:
+	_agent.shot.magazine.rounds = 0
+	assert_false(_item("ammo").is_useful(_agent))
+	assert_true(_agent.shot.magazine.start_reload())
+
+
+func test_cada_item_faz_o_que_diz() -> void:
+	_agent.wallet.add(1000)
+	_agent.become_number(4)
+	_agent.shot.magazine.reserve = 3
+	assert_true(ShopData.buy(_agent, _item("ammo")))
+	assert_eq(_agent.shot.magazine.reserve, 90)
+	_agent.damageable.health = 20.0
+	assert_true(ShopData.buy(_agent, _item("medkit")))
+	assert_eq(_agent.damageable.health, 60.0)
+	assert_true(ShopData.buy(_agent, _item("fast_reload")))
+	assert_eq(_agent.shot.magazine.reload_time, 0.75)
+	_agent.gas.request()
+	assert_true(ShopData.buy(_agent, _item("gas_capsule")))
+	assert_eq(_agent.gas.state.uses_left, 3)
+	assert_eq(_agent.damageable.max_health, 85.0)
+	assert_true(ShopData.buy(_agent, _item("antidote")))
+	assert_almost_eq(_agent.damageable.max_health, 100.0, 0.01)
+	assert_eq(_agent.wallet.money, 1000 - 20 - 30 - 60 - 80 - 100)
+
+
+func test_item_inutil_nao_cobra() -> void:
+	_agent.wallet.add(100)
+	assert_false(ShopData.buy(_agent, _item("medkit")), "vida cheia")
+	assert_false(ShopData.buy(_agent, _item("antidote")), "nada perdido")
+	assert_eq(_agent.wallet.money, 100)
+
+
+func test_ofertas_sao_uteis_e_diferentes() -> void:
+	_agent.become_number(2)
+	_agent.shot.magazine.reserve = 0
+	_agent.damageable.health = 10.0
+	_agent.gas.request()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for i: int in 20:
+		var offers: Array[ShopItem] = _data.pick(_agent, rng)
+		assert_eq(offers.size(), 3)
+		assert_true(offers[0] != offers[1] and offers[1] != offers[2] and offers[0] != offers[2])
+
+
+func test_ficar_em_cima_compra_e_passar_correndo_nao() -> void:
+	var shop: Shop = _shop(30)
+	var stand: ShopStand = _stand_for(shop, ShopItem.Kind.HEAL)
+	await wait_physics_frames(2)
+	_agent.global_position = stand.global_position
+	await wait_physics_frames(8)
+	_agent.global_position = Vector3.ZERO
+	await wait_physics_frames(20)
+	assert_eq(_agent.wallet.money, 30, "passou correndo")
+	_agent.global_position = stand.global_position
+	await wait_physics_frames(_data.buy_frames + 4)
+	assert_eq(_agent.wallet.money, 0)
+	assert_eq(_agent.damageable.health, 50.0)
+	assert_true(shop.is_open(), "comprar não fecha a loja")
+
+
+func test_sem_dinheiro_nao_compra() -> void:
+	var shop: Shop = _shop(29)
+	var stand: ShopStand = _stand_for(shop, ShopItem.Kind.HEAL)
+	await wait_physics_frames(2)
+	_agent.global_position = stand.global_position
+	await wait_physics_frames(_data.buy_frames + 10)
+	assert_eq(_agent.wallet.money, 29)
+
+
+func test_base_da_onda_nao_dispara_se_a_loja_abre_embaixo_do_jogador() -> void:
+	var shop: Shop = _shop(0)
+	var pad: ShopStand = shop.stands().back()
+	assert_null(pad.item)
+	shop.close()
+	_agent.global_position = pad.global_position
+	shop.open(_agent, 2)
+	pad = shop.stands().back()
+	await wait_physics_frames(_data.buy_frames + 10)
+	assert_true(shop.is_open())
+	_agent.global_position = Vector3.ZERO
+	await wait_physics_frames(3)
+	_agent.global_position = pad.global_position
+	await wait_physics_frames(_data.buy_frames + 4)
+	assert_false(shop.is_open())
+
+
+func test_moedas_somam_o_valor_e_vem_no_fim_da_onda() -> void:
+	_agent.set_physics_process(false)  # sem chão no teste, ele cairia para sempre
+	Coin.drop(self, Vector3(9, 0, 0), 32, _agent)
+	await wait_physics_frames(40)
+	assert_eq(_agent.wallet.money, 0, "longe não pega")
+	get_tree().call_group(Coin.GROUP, "rush")
+	await wait_physics_frames(60)
+	assert_eq(_agent.wallet.money, 32)
+
+
+func test_cair_deixa_metade_e_tira_a_melhoria() -> void:
+	_agent.wallet.add(50)
+	_agent.shot.set_reload_time(0.75)
+	var hit: AttackData = AttackData.new()
+	hit.damage = 500.0
+	hit.hitstop_frames = 0
+	_agent.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	await wait_physics_frames(_agent.stats.respawn_frames + 4)
+	assert_eq(_agent.wallet.money, 25)
+	assert_eq(_agent.shot.reload_time, 1.0)
+
+
+func test_loja_abre_no_fim_da_onda_e_segura_a_proxima() -> void:
+	var room: Node = (load("res://levels/test_room.tscn") as PackedScene).instantiate()
+	add_child_autofree(room)
+	var director: WaveDirector = room.get_node("WaveDirector")
+	var shop: Shop = room.get_node("Shop")
+	await wait_until(func() -> bool: return director.alive_count() > 0, 3.0)
+	assert_false(shop.is_open())
+	var hit: AttackData = AttackData.new()
+	hit.damage = 9999.0
+	for node: Node in room.get_children():
+		if node is EnemyCube:
+			(node.get_node("Damageable") as Damageable).take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	assert_true(shop.is_open())
+	await wait_physics_frames(director.data.pause_frames + 30)
+	assert_eq(director.wave, 1, "espera o jogador")
+	assert_eq((room.get_node("Player") as AgentCube).wallet.money, 24)
+	shop.close()
+	await wait_physics_frames(director.data.pause_frames + 5)
+	assert_eq(director.wave, 2)

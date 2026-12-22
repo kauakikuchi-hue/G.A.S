@@ -19,3 +19,5 @@ extends Resource
 @export var knockback_taken: float = 1.0
 @export var body_size: Vector3 = Vector3(1.0, 1.2, 1.0)
 @export var body_color: Color = Color(0.78, 0.74, 0.66, 1.0)
+## Dinheiro que solta ao cair.
+@export var money: int = 8

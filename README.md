@@ -26,4 +26,6 @@ tools\godot\Godot_v4.8-stable_win64.exe --path .
 
 O rifle de assalto (4) atira sem parar enquanto o botão está apertado.
 
+Entre as ondas abre a loja: ficar em cima de uma base compra o item, e a base ONDA chama a próxima.
+
 Com o mouse, a mira segue o cursor. No toque, no controle ou só com teclado, a mira é automática.

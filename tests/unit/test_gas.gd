@@ -72,7 +72,7 @@ func test_gas_nunca_zera_a_vida_maxima() -> void:
 
 
 func test_uso_baixa_o_maximo_e_a_cura_respeita() -> void:
-	var dmg: Damageable = _agent.damageable()
+	var dmg: Damageable = _agent.damageable
 	_gas().request()
 	assert_eq(dmg.max_health, 85.0)
 	assert_eq(dmg.health, 85.0)
@@ -92,7 +92,7 @@ func test_nao_gasta_outro_uso_com_poder_ativo() -> void:
 
 func test_casca_reduz_o_dano_e_acaba() -> void:
 	await _use("shell")
-	var dmg: Damageable = _agent.damageable()
+	var dmg: Damageable = _agent.damageable
 	var hit: AttackData = AttackData.new()
 	hit.damage = 20.0
 	hit.hitstop_frames = 0
@@ -156,9 +156,9 @@ func test_cair_corta_o_poder_e_vem_recruta_novo() -> void:
 	var hit: AttackData = AttackData.new()
 	hit.damage = 500.0
 	hit.hitstop_frames = 0
-	_agent.damageable().take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	_agent.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
 	assert_false(_gas().is_active())
 	assert_eq(_agent.speed_multiplier, 1.0)
 	await wait_physics_frames(_agent.stats.respawn_frames + 4)
-	assert_eq(_agent.damageable().max_health, 100.0)
+	assert_eq(_agent.damageable.max_health, 100.0)
 	assert_eq(_gas().state.uses_left, 3)

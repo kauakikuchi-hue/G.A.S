@@ -52,7 +52,7 @@ Armas por número, como no GDD: pistola (1, 3 e 5), rifle de precisão (2) e rif
 - Pente vazio recarrega sozinho; dá para recarregar antes. As duas formas existem no rifle do Hades.
 - Esquivar e andar não interrompem a recarga; golpe corpo a corpo interrompe. Andar fica mais lento, conforme a arma.
 - No rifle de precisão, atirar no meio da recarga aproveita as balas que já entraram.
-- A reserva é infinita por enquanto: comprar ou achar munição depende da loja, que ainda não existe.
+- A reserva era infinita nesta versão; ganhou limite nos rifles junto com a loja (abaixo).
 - Dano, cadência e desvio de cada arma são números nossos, a testar.
 
 Fontes: [Marine Sidearm](https://enterthegungeon.wiki.gg/wiki/Marine_Sidearm),
@@ -80,3 +80,23 @@ Escolhas nossas, a testar:
 - Na sala de teste não há missões: a run dura até o jogador cair, e aí vem um recruta com corpo e poder novos.
 
 O dono jogou e aprovou o gás ("aprovado", 21/12/2026).
+
+## 21/12/2026: dinheiro e loja, primeira versão
+
+Valores aprovados pelo dono ("Começar a loja"). O GDD pede loja e dinheiro, mas não define itens nem preços.
+
+| Item | Efeito | Preço |
+| --- | --- | --- |
+| Munição | Enche a reserva das armas | 20 |
+| Kit médico | Cura 40 | 30 |
+| Recarga rápida | Recarga em 75% do tempo, até o fim da run | 60 |
+| Cápsula de gás | Mais um uso, sem passar de 3 | 80 |
+| Antídoto | Devolve 15% da vida máxima | 100 |
+
+- Dinheiro: comum 8, investida 12, bruto 30. As moedas vêm sozinhas de perto e, no fim da onda, de qualquer lugar.
+- A loja abre ao fim de cada onda com até 3 itens, só entre os que servem para o agente naquele momento.
+- Comprar é ficar 0,4 s em cima da base; passar correndo não compra. A próxima onda só vem pela base ONDA.
+- Reserva: rifle de assalto 90, rifle de precisão 15, pistola sem limite.
+- Ao cair: metade do dinheiro passa para o próximo recruta e as melhorias se perdem.
+
+Números em `data/shop.tres`, `data/item_*.tres`, `data/enemy_*_stats.tres` e `data/weapon_*.tres`.

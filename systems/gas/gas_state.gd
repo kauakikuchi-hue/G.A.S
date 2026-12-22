@@ -42,3 +42,16 @@ func use() -> bool:
 	max_fraction -= settings.health_cost
 	revealed = true
 	return true
+
+
+func can_add_use() -> bool:
+	return uses_left < settings.uses_per_mission
+
+
+func add_use() -> void:
+	uses_left = mini(uses_left + 1, settings.uses_per_mission)
+
+
+## Devolve parte da vida máxima perdida.
+func restore(fraction: float) -> void:
+	max_fraction = minf(max_fraction + fraction, 1.0)

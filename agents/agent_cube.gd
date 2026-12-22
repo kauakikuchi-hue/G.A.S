@@ -13,6 +13,7 @@ const NEXT_NUMBER: Dictionary = {1: 2, 2: 4, 4: 1}
 
 ## Congela só este agente por alguns quadros no acerto.
 var hitstop: HitstopClock = HitstopClock.new()
+var wallet: Wallet = Wallet.new()
 ## Fração da velocidade de andar (o golpe reduz enquanto acontece).
 var move_multiplier: float = 1.0
 ## Velocidade a mais ou a menos por causa do gás.
@@ -25,13 +26,13 @@ var _spawn: Vector3 = Vector3.ZERO
 var _down_left: int = 0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
+@onready var damageable: Damageable = $Damageable
+@onready var shot: AgentShot = $Shot
+@onready var gas: AgentGas = $Gas
 @onready var _body: Node3D = $Body
 @onready var _marker: AgentMarker = $Marker
 @onready var _attack: AgentAttack = $Attack
-@onready var _shot: AgentShot = $Shot
 @onready var _dodge: AgentDodge = $Dodge
-@onready var _gas: AgentGas = $Gas
-@onready var _damageable: Damageable = $Damageable
 @onready var _flash: HitFlash = $HitFlash
 
 
@@ -42,11 +43,11 @@ func _ready() -> void:
 		_camera = get_node_or_null(camera_path) as IsoCamera
 	_marker.setup(is_player, tag)
 	_spawn = global_position
-	_damageable.revive(stats.max_health)
-	_damageable.max_attackers = stats.max_attackers
-	_damageable.aggro = 1.0 if is_player else stats.ally_aggro
-	_damageable.damaged.connect(_on_damaged)
-	_damageable.died.connect(_on_died)
+	damageable.revive(stats.max_health)
+	damageable.max_attackers = stats.max_attackers
+	damageable.aggro = 1.0 if is_player else stats.ally_aggro
+	damageable.damaged.connect(_on_damaged)
+	damageable.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
@@ -75,7 +76,7 @@ func _physics_process(delta: float) -> void:
 	velocity += extra_velocity
 	move_and_slide()
 	velocity = Vector3(walk.x, velocity.y, walk.z)
-	if not _shot.is_aiming() and not _attack.is_attacking():
+	if not shot.is_aiming() and not _attack.is_attacking():
 		_face(dir, delta)
 
 
@@ -102,18 +103,19 @@ func number() -> int:
 func become_number(value: int) -> void:
 	tag = "%d%s" % [value, tag.right(1)]
 	_marker.setup(is_player, tag)
-	_shot.equip_for_number(value)
+	shot.equip_for_number(value)
 
 
 ## Recruta novo no mesmo número: corpo e poder sorteados, vida e balas cheias.
 func new_recruit() -> void:
-	_gas.new_run()
-	_damageable.revive(stats.max_health)
-	_shot.refill()
+	gas.new_run()
+	damageable.revive(stats.max_health)
+	shot.refill()
 
 
-func damageable() -> Damageable:
-	return _damageable
+func collect(amount: int) -> void:
+	wallet.add(amount)
+	shot.play_coin()
 
 
 func clear_dodge_cooldown() -> void:
@@ -141,7 +143,7 @@ func is_busy() -> bool:
 ## Para golpe e mira na hora (a esquiva cancela tudo).
 func interrupt_actions() -> void:
 	_attack.cancel()
-	_shot.cancel()
+	shot.cancel()
 
 
 func set_pose(pose: Vector3) -> void:
@@ -181,12 +183,12 @@ func get_camera() -> IsoCamera:
 
 
 func _reload_slow() -> float:
-	var mag: WeaponMagazine = _shot.magazine
+	var mag: WeaponMagazine = shot.magazine
 	return mag.data.reload_move_multiplier if mag.is_reloading() else 1.0
 
 
 func is_down() -> bool:
-	return not _damageable.is_alive()
+	return not damageable.is_alive()
 
 
 func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
@@ -200,7 +202,7 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 ## Cai deitado, sem agir, até voltar no ponto de início.
 func _on_died() -> void:
 	interrupt_actions()
-	_gas.cancel()
+	gas.cancel()
 	_dodge.cancel()
 	_down_left = stats.respawn_frames
 	velocity = Vector3.ZERO
@@ -213,6 +215,7 @@ func _tick_down() -> void:
 		return
 	global_position = _spawn
 	_body.rotation.x = 0.0
+	wallet.inherit(stats.money_kept)
 	new_recruit()
 
 

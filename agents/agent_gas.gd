@@ -43,10 +43,15 @@ func request() -> void:
 	if _agent.is_down() or is_active() or _inhale_left > 0 or not state.use():
 		return
 	_agent.interrupt_actions()
-	_agent.damageable().lower_max(state.max_fraction)
+	_agent.damageable.set_max_fraction(state.max_fraction)
 	_agent.speed_multiplier = INHALE_SPEED
 	_inhale_left = settings.inhale_frames
 	_sfx.play()
+
+
+func restore_max(fraction: float) -> void:
+	state.restore(fraction)
+	_agent.damageable.set_max_fraction(state.max_fraction)
 
 
 ## Corta o poder na hora (o agente caiu).

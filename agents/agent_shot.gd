@@ -14,6 +14,8 @@ const TRACER_FRAMES: int = 5
 @export var weapons: Array[WeaponData] = []
 
 var magazine: WeaponMagazine
+## Fração do tempo normal de recarga, em todas as armas.
+var reload_time: float = 1.0
 ## Tiro da arma atual.
 var shot: AttackData:
 	get:
@@ -62,7 +64,9 @@ func equip_for_number(number: int) -> void:
 		magazine.interrupt()
 	var weapon: WeaponData = WeaponData.for_number(weapons, number)
 	if not _magazines.has(weapon):
-		_magazines[weapon] = WeaponMagazine.new(weapon)
+		var fresh: WeaponMagazine = WeaponMagazine.new(weapon)
+		fresh.reload_time = reload_time
+		_magazines[weapon] = fresh
 	magazine = _magazines[weapon]
 
 
@@ -78,8 +82,25 @@ func interrupt_reload() -> void:
 	magazine.interrupt()
 
 
-## Todas as armas cheias (o agente voltou).
+func set_reload_time(value: float) -> void:
+	reload_time = value
+	for m: WeaponMagazine in _magazines.values():
+		m.reload_time = value
+
+
+## Se a arma atual gasta reserva e já gastou alguma.
+func needs_ammo() -> bool:
+	return magazine.reserve < magazine.data.reserve_size
+
+
+func refill_reserve() -> void:
+	for m: WeaponMagazine in _magazines.values():
+		m.reserve = m.data.reserve_size
+
+
+## Recruta novo: armas cheias e sem melhorias.
 func refill() -> void:
+	set_reload_time(1.0)
 	for m: WeaponMagazine in _magazines.values():
 		m.refill()
 
@@ -129,6 +150,9 @@ func _physics_process(_delta: float) -> void:
 func _read_input() -> void:
 	if Input.is_action_just_pressed("reload"):
 		reload()
+	if Input.is_action_just_pressed("shoot") and magazine.is_empty():
+		if not magazine.has_reserve():
+			_click(0.5)
 	if Input.is_action_pressed("shoot"):
 		# Botão já apertado não corta a recarga de bala em bala; um aperto novo, sim.
 		if not magazine.is_reloading() or Input.is_action_just_pressed("shoot"):
@@ -158,6 +182,11 @@ func _tick_reload() -> void:
 			_click(1.2)
 		WeaponMagazine.Event.DONE:
 			_click(1.6)
+
+
+## Som de moeda, no mesmo tocador dos encaixes.
+func play_coin() -> void:
+	_click(2.2)
 
 
 func _click(pitch: float) -> void:

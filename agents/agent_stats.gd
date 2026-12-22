@@ -20,3 +20,5 @@ extends Resource
 @export var shot_recoil: float = 3.0
 ## Quantos inimigos podem dar golpe comum, sem marca, ao mesmo tempo neste agente.
 @export var max_attackers: int = 2
+## Parte do dinheiro que passa para o próximo recruta.
+@export var money_kept: float = 0.5

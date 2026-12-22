@@ -1,6 +1,6 @@
 class_name CombatHud
 extends CanvasLayer
-## Borda vermelha de dano, número da onda e balas da arma.
+## Borda vermelha de dano, número da onda, balas e dinheiro.
 
 const LOW_HEALTH: float = 0.3
 ## Fração do pente em que o número muda de cor.
@@ -17,6 +17,8 @@ var _hurt: float = 0.0
 @onready var _wave: Label = $Wave
 @onready var _ammo: Label = $Ammo
 @onready var _weapon: Label = $Weapon
+@onready var _money: Label = $Money
+@onready var _player: AgentCube = get_node(player_path)
 @onready var _shot: AgentShot = get_node(player_path).get_node("Shot")
 @onready var _damageable: Damageable = get_node(player_path).get_node("Damageable")
 
@@ -34,11 +36,14 @@ func _process(delta: float) -> void:
 		low = 0.3 + 0.12 * sin(Time.get_ticks_msec() / 130.0)
 	(_overlay.material as ShaderMaterial).set_shader_parameter("strength", maxf(_hurt, low))
 	_update_ammo()
+	_money.text = "$ %d" % _player.wallet.money
 
 
 func _update_ammo() -> void:
 	var mag: WeaponMagazine = _shot.magazine
 	_weapon.text = mag.data.display_name
+	if mag.reserve >= 0:
+		_weapon.text += "  +%d" % mag.reserve
 	_ammo.text = "%d / %d" % [mag.rounds, mag.data.magazine_size]
 	var low: bool = mag.rounds <= mag.data.magazine_size * LOW_AMMO
 	_ammo.modulate = LOW_AMMO_COLOR if low else AMMO_COLOR

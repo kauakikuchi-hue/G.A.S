@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShopData" format=3]
+
+[ext_resource type="Script" path="res://systems/economy/shop_data.gd" id="1"]
+[ext_resource type="Script" path="res://systems/economy/shop_item.gd" id="2"]
+[ext_resource type="Resource" path="res://data/item_ammo.tres" id="3"]
+[ext_resource type="Resource" path="res://data/item_medkit.tres" id="4"]
+[ext_resource type="Resource" path="res://data/item_fast_reload.tres" id="5"]
+[ext_resource type="Resource" path="res://data/item_gas_capsule.tres" id="6"]
+[ext_resource type="Resource" path="res://data/item_antidote.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+items = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+offers = 3
+buy_frames = 24

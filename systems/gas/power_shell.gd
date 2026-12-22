@@ -6,8 +6,8 @@ extends GasPower
 
 
 func begin(agent: AgentCube) -> void:
-	agent.damageable().damage_multiplier = damage_taken
+	agent.damageable.damage_multiplier = damage_taken
 
 
 func end(agent: AgentCube) -> void:
-	agent.damageable().damage_multiplier = 1.0
+	agent.damageable.damage_multiplier = 1.0

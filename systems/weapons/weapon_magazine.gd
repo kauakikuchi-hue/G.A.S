@@ -1,11 +1,15 @@
 class_name WeaponMagazine
 extends RefCounted
-## Pente de uma arma: balas e recarga, em quadros de física. Sem nada visual.
+## Pente de uma arma: balas, reserva e recarga, em quadros de física. Sem nada visual.
 
 enum Event { NONE, ROUND_IN, DONE }
 
 var data: WeaponData
 var rounds: int = 0
+## Balas fora do pente; -1 = sem limite.
+var reserve: int = -1
+## Fração do tempo normal de recarga (melhoria da loja).
+var reload_time: float = 1.0
 
 var _reload_left: int = 0
 
@@ -13,10 +17,15 @@ var _reload_left: int = 0
 func _init(weapon: WeaponData) -> void:
 	data = weapon
 	rounds = weapon.magazine_size
+	reserve = weapon.reserve_size
 
 
 func is_empty() -> bool:
 	return rounds <= 0
+
+
+func has_reserve() -> bool:
+	return reserve != 0
 
 
 func is_full() -> bool:
@@ -42,9 +51,9 @@ func spend() -> bool:
 
 
 func start_reload() -> bool:
-	if is_reloading() or is_full():
+	if is_reloading() or is_full() or not has_reserve():
 		return false
-	_reload_left = data.reload_frames
+	_reload_left = _reload_frames()
 	return true
 
 
@@ -56,6 +65,7 @@ func interrupt() -> void:
 func refill() -> void:
 	interrupt()
 	rounds = data.magazine_size
+	reserve = data.reserve_size
 
 
 ## Avança um quadro e diz se entrou uma bala ou se a recarga terminou.
@@ -66,12 +76,12 @@ func tick() -> Event:
 	if _reload_left > 0:
 		return Event.NONE
 	if not data.reloads_per_round:
-		rounds = data.magazine_size
+		_load(data.magazine_size - rounds)
 		return Event.DONE
-	rounds += 1
-	if is_full():
+	_load(1)
+	if is_full() or not has_reserve():
 		return Event.DONE
-	_reload_left = data.reload_frames
+	_reload_left = _reload_frames()
 	return Event.ROUND_IN
 
 
@@ -79,7 +89,19 @@ func tick() -> Event:
 func progress() -> float:
 	if not is_reloading():
 		return 0.0
-	var step: float = 1.0 - float(_reload_left) / data.reload_frames
+	var step: float = 1.0 - float(_reload_left) / _reload_frames()
 	if not data.reloads_per_round:
 		return step
 	return (rounds + step) / data.magazine_size
+
+
+func _reload_frames() -> int:
+	return maxi(roundi(data.reload_frames * reload_time), 1)
+
+
+## Passa balas da reserva para o pente.
+func _load(wanted: int) -> void:
+	var taken: int = wanted if reserve < 0 else mini(wanted, reserve)
+	rounds += taken
+	if reserve > 0:
+		reserve -= taken
