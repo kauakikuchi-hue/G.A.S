@@ -194,3 +194,12 @@ O GDD pede cerca de 8 poderes e 3 tipos de corpo na primeira run. Nomes, efeitos
 
 - Arrasto e Rastro também ferem aliados. Sangria e Descarga só pegam inimigos.
 - Arrasto, Rastro, Névoa e Sangria foram medidos só por testes e, no caso do Rastro e da Sangria, por uma captura de tela.
+
+## 22/12/2026: a run fica salva entre missões
+
+O GDD define que o jogo salva entre missões e permite sair e voltar.
+
+- Salva ao sair para a missão e ao voltar ao clube: número, grau, dinheiro, melhorias, poder, doença e vida máxima.
+- O arquivo é `run.json`, na pasta de dados do jogo (`user://`). Apagar o arquivo recomeça da equipe F.
+- Provisório: fechar o jogo no meio da missão volta ao clube como estava antes dela, sem punição.
+- O vestiário só é salvo na próxima ida para a missão.

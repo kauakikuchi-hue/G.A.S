@@ -21,6 +21,8 @@ var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 
 
 func _ready() -> void:
+	if get_tree().current_scene == self:
+		Session.resume(_player.gas.settings)
 	Session.restore(_player)
 	for id: String in COMBAT_NODES:
 		_player.get_node(id).process_mode = Node.PROCESS_MODE_DISABLED
@@ -40,6 +42,9 @@ func _ready() -> void:
 	add_child(_sfx)
 	_show_old_letter()
 	_update_board()
+	# A promoção já foi mostrada: reabrir o jogo não a repete.
+	if get_tree().current_scene == self:
+		Session.save()
 
 
 func _process(_delta: float) -> void:

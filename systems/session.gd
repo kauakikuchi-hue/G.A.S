@@ -37,6 +37,28 @@ static func restore(agent: AgentCube) -> void:
 	agent.damageable.health = agent.damageable.max_health
 
 
+static func save() -> void:
+	if _has_data:
+		RunSave.write(_tag, _wallet.money, _reload_time, _promoted_from, _gas)
+
+
+## Retoma a run guardada em disco, se o jogo acabou de abrir.
+static func resume(settings: GasSettings) -> void:
+	if _has_data:
+		return
+	var data: Dictionary = RunSave.read()
+	var gas: GasState = RunSave.gas_from(data, settings) if not data.is_empty() else null
+	if gas == null:
+		return
+	_tag = data["tag"]
+	_wallet = Wallet.new()
+	_wallet.money = maxi(int(data.get("money", 0)), 0)
+	_reload_time = clampf(float(data.get("reload_time", 1.0)), 0.1, 1.0)
+	_promoted_from = str(data.get("promoted_from", ""))
+	_gas = gas
+	_has_data = true
+
+
 static func clear() -> void:
 	_has_data = false
 	_wallet = null
@@ -67,5 +89,6 @@ static func travel(map: Node, agent: AgentCube, path: String) -> bool:
 	if map.get_tree().current_scene != map:
 		return false
 	store(agent)
+	save()
 	map.get_tree().change_scene_to_file(path)
 	return true
