@@ -24,6 +24,7 @@ func setup(squad: Squad, new_code: Array[int]) -> void:
 		var at: Vector3 = Shop.SCREEN_RIGHT * (i - 1) * SPACING
 		var station: Station = Station.new().setup(squad, 0, STEP_FRAMES)
 		station.position = at
+		station.people_only = true
 		station.done.connect(_turn.bind(i))
 		add_child(station)
 		_stations.append(station)

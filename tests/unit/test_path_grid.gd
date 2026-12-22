@@ -62,3 +62,22 @@ func test_caminho_da_a_volta_no_perigo() -> void:
 	for point: Vector3 in grid.way(from, to, middle, 3.0):
 		assert_gt(point.distance_to(middle), 2.9)
 	assert_eq(grid.way(from, to).size(), 12, "sem perigo, volta a ser reto")
+
+
+func test_corpo_largo_da_a_volta_na_fresta() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(14, 14))
+	for y: int in 14:
+		for x: int in 14:
+			var border: bool = x in [0, 13] or y in [0, 13]
+			# Muro no meio, com uma fresta de um quadrado e uma passagem de três.
+			var wall: bool = y == 6 and x != 3 and x not in [9, 10, 11]
+			if border or wall:
+				grid.set_solid(Vector2i(x, y), true)
+	var from: Vector3 = Vector3(3.5, 0, 2.5)
+	var to: Vector3 = Vector3(3.5, 0, 10.5)
+	var narrow: Array[Vector3] = Array(Array(grid.way(from, to)), TYPE_VECTOR3, &"", null)
+	assert_true(narrow.has(Vector3(3.5, 0, 6.5)), "o agente passa pela fresta")
+	var wide: Array[Vector3] = Array(Array(grid.wide_way(from, to)), TYPE_VECTOR3, &"", null)
+	assert_true(wide.has(Vector3(10.5, 0, 6.5)), "o Bruto usa a passagem larga")
+	grid.set_solid(Vector2i(10, 6), true)
+	assert_eq(grid.wide_way(from, to).size(), 0, "fechada, não cabe em lugar nenhum")

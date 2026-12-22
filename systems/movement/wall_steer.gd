@@ -44,7 +44,11 @@ func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vec
 	var here: Vector3 = body.global_position
 	var now: int = SimClock.now()
 	if _way.is_empty() or now >= _repath_at or _goal.distance_to(goal) > GOAL_SLACK:
-		_way = PathGrid.current.way(here, goal, danger, danger_radius)
+		_way.clear()
+		if half_width > PathGrid.WIDE:
+			_way = PathGrid.current.wide_way(here, goal)
+		if _way.is_empty():
+			_way = PathGrid.current.way(here, goal, danger, danger_radius)
 		_goal = goal
 		_repath_at = now + REPATH
 		_look_at = 0

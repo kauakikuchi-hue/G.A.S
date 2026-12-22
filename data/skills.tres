@@ -17,8 +17,12 @@
 [ext_resource type="Resource" path="res://data/paths/path_5_heal.tres" id="p12"]
 [ext_resource type="Resource" path="res://data/paths/path_5_revive.tres" id="p13"]
 [ext_resource type="Resource" path="res://data/paths/path_5_chem.tres" id="p14"]
+[ext_resource type="Resource" path="res://data/paths/path_0_damage.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/paths/path_0_health.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/paths/path_0_speed.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/paths/path_0_tolerance.tres" id="b3"]
 
 [resource]
 script = ExtResource("1")
 start_points = 1
-paths = Array[ExtResource("2")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9"), ExtResource("p10"), ExtResource("p11"), ExtResource("p12"), ExtResource("p13"), ExtResource("p14")])
+paths = Array[ExtResource("2")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9"), ExtResource("p10"), ExtResource("p11"), ExtResource("p12"), ExtResource("p13"), ExtResource("p14"), ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3")])

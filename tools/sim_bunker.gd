@@ -99,7 +99,10 @@ func _go() -> void:
 func _teach(agent: AgentCube, points: int) -> void:
 	var known: SkillSet = agent.skills.learned
 	known.points = points
-	for path: SkillPath in SkillTree.load_tree().of_number(agent.number()):
+	known.training = points - 1
+	for path: SkillPath in SkillTree.load_tree().paths:
+		if path.number != agent.number() and path.number != 0:
+			continue
 		while known.learn(path):
 			pass
 	agent.skills.apply_body()
@@ -160,7 +163,11 @@ func _describe() -> void:
 		var at: Vector3 = agent.global_position.snapped(Vector3.ONE * 0.1)
 		print("  agente ", agent.number(), " ", at, " vida ", agent.damageable.health)
 	for enemy: EnemyCube in _d._home:
-		print("  inimigo ", enemy.name, " ", enemy.global_position, " casa ", _d._home[enemy])
+		var file: String = enemy.stats.resource_path.get_file()
+		var state: String = (
+			" dorme=%s vel=%s quadro=%d" % [enemy.asleep, enemy.velocity, enemy._frame]
+		)
+		print("  inimigo ", file, " ", enemy.global_position, " casa ", _d._home[enemy], state)
 	for door: FloorDoor in _d.map.doors:
 		if door.link.joins(here):
 			var kind: String = FloorLink.Kind.find_key(door.link.kind)
@@ -209,10 +216,8 @@ func _errand() -> Vector3:
 		var stands: Array[ShopStand] = (_room.get_node("Shop") as Shop).stands()
 		for stand: ShopStand in stands:
 			if stand.item and stand.can_trigger():
-				return stand.global_position
-		# A base só arma depois de alguém sair de cima dela.
-		var exit: ShopStand = stands[-1]
-		return exit.global_position + (Vector3.ZERO if exit._armed else Vector3(-3.0, 0.0, 0.0))
+				return _step_on(stand)
+		return _step_on(stands[-1])
 	var best: Vector3 = Vector3.INF
 	var best_cost: float = INF
 	for node: Node in map.find_children("*", "Node3D", true, false):
@@ -269,5 +274,12 @@ func _wrong_dial(station: Station) -> bool:
 
 
 func _cost(from: Vector3, to: Vector3) -> float:
+	if from.distance_to(to) < 1.5:
+		return 0.0
 	var way: PackedVector3Array = PathGrid.current.way(from, to)
 	return way.size() if not way.is_empty() else 9000.0
+
+
+## A base só arma depois de alguém sair de cima dela.
+func _step_on(stand: ShopStand) -> Vector3:
+	return stand.global_position + (Vector3.ZERO if stand._armed else Vector3(-3.0, 0.0, 0.0))

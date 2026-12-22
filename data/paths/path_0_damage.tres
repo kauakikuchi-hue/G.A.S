@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"damage"
+number = 0
+display_name = "Força"
+effect = "Todo dano que você causa sobe"
+values = Array[float]([0.08, 0.16, 0.24])

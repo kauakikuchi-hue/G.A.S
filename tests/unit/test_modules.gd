@@ -228,3 +228,17 @@ func test_lacrar_nao_revela_portas_nunca_abertas() -> void:
 	for door: FloorDoor in _director.map.doors:
 		if door != entry and door.link.joins(cell):
 			assert_false(door.is_open(), "a sala de trás continua por descobrir")
+
+
+func test_painel_de_senha_so_obedece_a_pessoas() -> void:
+	var panel: CodePanel = CodePanel.new()
+	panel.setup(_director.squad, [3, 3, 3])
+	_add(panel)
+	var dials: Array[Station] = _stations(panel)
+	var player: AgentCube = _director.squad.player
+	var ally: AgentCube = _agent(2) if player.number() != 2 else _agent(1)
+	ally.global_position = dials[0].global_position
+	player.global_position = dials[2].global_position
+	await wait_physics_frames(int(CodePanel.STEP_FRAMES) + 6)
+	assert_eq(panel.shown[0], 1, "aliado parado em cima não troca o número")
+	assert_eq(panel.shown[2], 2, "o jogador troca")

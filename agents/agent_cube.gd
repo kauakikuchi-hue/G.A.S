@@ -104,12 +104,12 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir: Vector3 = input_direction()
 	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * speed_multiplier
+	wanted *= 1.0 + skills.value(&"speed")
 	wanted *= _reload_slow() * squad_speed * ground_speed * gas.state.speed() * bind.speed()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)
-	if not is_on_floor():
-		velocity.y -= _gravity * delta
+	velocity.y = MovementMath.fall(self, _gravity, delta)
 	var walk: Vector3 = velocity
 	velocity += extra_velocity * bind.speed()
 	move_and_slide()

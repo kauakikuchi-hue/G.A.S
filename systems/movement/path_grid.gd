@@ -7,17 +7,23 @@ const EDGE_WEIGHT: float = 4.0
 ## Passar por um perigo no chão só vale se não houver outro caminho.
 const DANGER_WEIGHT: float = 40.0
 
+## Corpo com meia largura acima disto não cabe numa fresta de um quadrado.
+const WIDE: float = 0.6
+
 ## O mapa em uso; nulo em sala aberta, onde basta contornar.
 static var current: PathGrid
 
 var _grid: AStarGrid2D = AStarGrid2D.new()
+## Só os quadrados com folga em toda a volta.
+var _wide: AStarGrid2D = AStarGrid2D.new()
 
 
 func _init(size: Vector2i) -> void:
-	_grid.region = Rect2i(Vector2i.ZERO, size)
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	_grid.update()
+	for grid: AStarGrid2D in [_grid, _wide]:
+		grid.region = Rect2i(Vector2i.ZERO, size)
+		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+		grid.update()
 
 
 static func tile_of(spot: Vector3) -> Vector2i:
@@ -30,6 +36,11 @@ static func center_of(tile: Vector2i) -> Vector3:
 
 func set_solid(tile: Vector2i, solid: bool) -> void:
 	_grid.set_point_solid(tile, solid)
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			var near: Vector2i = tile + Vector2i(x, y)
+			if _wide.is_in_boundsv(near):
+				_wide.set_point_solid(near, not _has_room(near))
 
 
 ## Chamado com o mapa pronto: marca as beiradas das paredes.
@@ -49,6 +60,24 @@ func is_blocked(tile: Vector2i) -> bool:
 	return not _grid.is_in_boundsv(tile) or _grid.is_point_solid(tile)
 
 
+func _has_room(tile: Vector2i) -> bool:
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			if is_blocked(tile + Vector2i(x, y)):
+				return false
+	return true
+
+
+## Caminho de um corpo largo. Vazio se ele não cabe em passagem nenhuma até lá.
+func wide_way(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var points: PackedVector3Array = PackedVector3Array()
+	var start: Vector2i = _nearest_free(from, _wide)
+	for tile: Vector2i in _wide.get_id_path(start, _nearest_free(to, _wide)):
+		if tile != start or start != tile_of(from):
+			points.append(center_of(tile))
+	return points
+
+
 ## Pontos do caminho, sem o de partida. Vazio se não há como chegar.
 ## Com `danger_radius`, dá a volta no círculo de perigo.
 func way(
@@ -56,7 +85,9 @@ func way(
 ) -> PackedVector3Array:
 	var points: PackedVector3Array = PackedVector3Array()
 	var before: Dictionary[Vector2i, float] = _weigh_danger(danger, danger_radius)
-	var ids: Array[Vector2i] = _grid.get_id_path(_nearest_free(from), _nearest_free(to))
+	var ids: Array[Vector2i] = _grid.get_id_path(
+		_nearest_free(from, _grid), _nearest_free(to, _grid)
+	)
 	for tile: Vector2i in before:
 		_grid.set_point_weight_scale(tile, before[tile])
 	for i: int in range(1, ids.size()):
@@ -96,10 +127,10 @@ func _weigh_danger(center: Vector3, radius: float) -> Dictionary[Vector2i, float
 	return before
 
 
-func _nearest_free(spot: Vector3) -> Vector2i:
+func _nearest_free(spot: Vector3, grid: AStarGrid2D) -> Vector2i:
 	var tile: Vector2i = tile_of(spot)
-	tile = tile.clamp(Vector2i.ZERO, _grid.region.size - Vector2i.ONE)
-	if not _grid.is_point_solid(tile):
+	tile = tile.clamp(Vector2i.ZERO, grid.region.size - Vector2i.ONE)
+	if not grid.is_point_solid(tile):
 		return tile
 	var best: Vector2i = tile
 	var best_dist: float = INF
@@ -107,7 +138,9 @@ func _nearest_free(spot: Vector3) -> Vector2i:
 		for x: int in range(-2, 3):
 			var next: Vector2i = tile + Vector2i(x, y)
 			var dist: float = center_of(next).distance_to(Vector3(spot.x, 0.0, spot.z))
-			if not is_blocked(next) and dist < best_dist:
+			if not grid.is_in_boundsv(next) or grid.is_point_solid(next):
+				continue
+			if dist < best_dist:
 				best = next
 				best_dist = dist
 	return best

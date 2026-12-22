@@ -441,3 +441,13 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - **Gás tóxico:** uma mancha por sala, longe das portas.
 - **Transparência:** a do próprio nó não aparece no modo gráfico do jogo. Use `MeshFade`. O disfarce do 5 também não aparecia.
 - **Online:** cada mapa começa com um mundo físico novo. O antigo guardava a ordem dos corpos e as máquinas se separavam em cantos de parede.
+
+### Treino, entalo e painel de senha (22/12/2026)
+
+- **Treino no clube:** uma base nova melhora os quatro atributos de todos os números: dano, vida, velocidade e tolerância ao gás. Os quatro nomes se revezam na mesma base; quem pisa fica com o da vez.
+- Cada vitória dá 1 ponto de treino, separado do ponto de caminho. Números em `data/paths/path_0_*.tres`.
+- **Mutante congelado:** espremido entre parede e colegas, ele perdia o chão e parava de vez; numa sala lacrada, prendia a missão. Corrigido em `MovementMath.fall`. Quem entala passa pelos colegas por meio segundo, nunca pela parede.
+- **Painel de senha:** só pessoas trocam os números. Antes, os aliados em formação pisavam nas bases e bagunçavam a senha.
+- **Aliados:** contornam o perigo no chão por um lado só, sem ir e voltar, e entram na base para onde foram chamados mesmo com a equipe em volta.
+- **Graus C, B e A** mais brandos: inimigo com 115%, 120% e 130% da força, e dano sofrido de 80%, 85% e 95%. E e D também: 70% e 75%.
+- **Corpos largos** (Bruto, Tanque, chefes) têm caminho próprio, só por passagens onde cabem. Antes entalavam em frestas de 1 metro.

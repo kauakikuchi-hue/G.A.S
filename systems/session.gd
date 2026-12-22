@@ -209,6 +209,7 @@ static func leave_mission(
 		for agent: AgentCube in squad.members:
 			if not squad.is_lost(agent):
 				agent.skills.learned.points += 1
+				agent.skills.learned.training += 1
 	finish_mission(player, won, lost, squad.falls if squad else 0, saved)
 	travel(map, player, LOBBY, squad)
 

@@ -4,7 +4,7 @@ extends Resource
 
 ## Nome interno, usado no código e no arquivo salvo.
 @export var id: StringName = &""
-## Número que pode aprender.
+## Número que pode aprender; 0 = atributo de base, de todos.
 @export var number: int = 1
 @export var display_name: String = ""
 ## O que faz, em uma linha, mostrado no vestiário.

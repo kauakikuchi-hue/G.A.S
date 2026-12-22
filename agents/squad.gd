@@ -226,7 +226,7 @@ func _physics_process(_delta: float) -> void:
 	var quick: float = skill(MEDIC, &"revive")
 	var cheaper: float = 1.0 - skill(MEDIC, &"chem")
 	for agent: AgentCube in members:
-		agent.gas.state.cost_scale = cheaper
+		agent.gas.state.cost_scale = cheaper * (1.0 - agent.skills.value(&"tolerance"))
 		_set_aggro(agent)
 		var reviving: bool = _can_revive(healer, agent)
 		if reviving and clock_of(agent).down:

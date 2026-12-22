@@ -46,3 +46,12 @@ func test_mapa_de_acoes_tem_teclado_e_controle() -> void:
 			kinds.append(ev.get_class())
 		assert_has(kinds, "InputEventKey", action)
 		assert_has(kinds, "InputEventJoypadMotion", action)
+
+
+func test_espremido_no_nivel_do_chao_nao_acumula_queda() -> void:
+	var body: CharacterBody3D = CharacterBody3D.new()
+	add_child_autofree(body)
+	body.velocity.y = -5.0
+	assert_eq(MovementMath.fall(body, 9.8, 0.1), 0.0)
+	body.global_position.y = 1.0
+	assert_almost_eq(MovementMath.fall(body, 9.8, 0.1), -5.98, 0.001)

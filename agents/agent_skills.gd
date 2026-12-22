@@ -48,7 +48,7 @@ func is_hidden() -> bool:
 func apply_body() -> void:
 	var life: Damageable = _agent.damageable
 	var part: float = life.health / life.max_health
-	life.base_max = _agent.stats.max_health + value(&"front")
+	life.base_max = _agent.stats.max_health + value(&"front") + value(&"health")
 	life.max_health = life.base_max * _agent.gas.state.max_fraction
 	life.health = life.max_health * part
 
@@ -64,7 +64,7 @@ func aggro_scale() -> float:
 
 ## Multiplicador do dano que sai deste agente agora.
 func power() -> float:
-	var total: float = 1.0
+	var total: float = 1.0 + value(&"damage")
 	if SimClock.now() < _rally_until:
 		total += _rally
 	if _hidden:

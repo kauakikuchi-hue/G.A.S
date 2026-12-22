@@ -17,6 +17,10 @@ func of_number(number: int) -> Array[SkillPath]:
 	return paths.filter(func(p: SkillPath) -> bool: return p.number == number)
 
 
+func basics() -> Array[SkillPath]:
+	return of_number(0)
+
+
 func find(id: StringName) -> SkillPath:
 	for path: SkillPath in paths:
 		if path.id == id:

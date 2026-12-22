@@ -46,6 +46,25 @@ func test_salvo_estranho_nao_ensina_o_que_nao_deve() -> void:
 	assert_eq(SkillSet.from_data(null, 2).points, _tree.start_points, "arquivo antigo")
 
 
+func test_treino_tem_pontos_proprios_e_muda_o_agente() -> void:
+	assert_eq(_tree.basics().size(), 4)
+	var learned: SkillSet = SkillSet.new()
+	assert_false(learned.can_learn(_tree.find(&"health")), "recruta chega sem treino")
+	learned.training = 4
+	for path: SkillPath in _tree.basics():
+		assert_true(learned.learn(path))
+	assert_eq(learned.points, _tree.start_points, "não gasta o ponto do caminho")
+	var again: SkillSet = SkillSet.from_data(learned.to_data(), 3)
+	assert_eq(again.level(&"speed"), 1)
+	var agent: AgentCube = (load("res://agents/agent_cube.tscn") as PackedScene).instantiate()
+	add_child_autofree(agent)
+	var before: float = agent.damageable.max_health
+	agent.skills.learned = learned
+	agent.skills.apply_body()
+	assert_almost_eq(agent.damageable.max_health, before + 12.0, 0.01)
+	assert_almost_eq(agent.skills.power(), 1.08, 0.001)
+
+
 func test_vestiario_ensina_e_guarda_por_numero() -> void:
 	var lobby: Lobby = LOBBY.instantiate()
 	add_child_autofree(lobby)

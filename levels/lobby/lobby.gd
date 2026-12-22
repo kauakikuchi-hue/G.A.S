@@ -3,6 +3,7 @@ extends Node3D
 ## Clube de jazz onde os agentes esperam a próxima missão. Aqui ninguém luta.
 
 const HOLD_FRAMES: int = 24
+const TRAIN_TURN: int = 80
 const LAST_NUMBER: int = 5
 const PROMOTION_DELAY: int = 54
 const CHEER_SECONDS: float = 2.5
@@ -12,6 +13,9 @@ var _lockers: ShopStand
 var _board: ShopStand
 ## Uma base por caminho do número atual.
 var _path_stands: Array[ShopStand] = []
+## Os atributos de base passam um a um na mesma base; quem pisa fica com o da vez.
+var _training: ShopStand
+var _train_index: int = 0
 var _tree: SkillTree = SkillTree.load_tree()
 ## Uma base por equipamento.
 var _gear_stands: Array[ShopStand] = []
@@ -49,6 +53,8 @@ func _ready() -> void:
 		var stand: ShopStand = _stand(get_node("PathSpot%d" % (i + 1)), "")
 		stand.triggered.connect(_learn.bind(i))
 		_path_stands.append(stand)
+	_training = _stand($TrainSpot, "")
+	_training.triggered.connect(_train)
 	for i: int in _gears.size():
 		var stand: ShopStand = _stand(get_node("GearSpot%d" % (i + 1)), "")
 		stand.triggered.connect(_wear.bind(i))
@@ -75,6 +81,9 @@ static func disarm(agent: AgentCube) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if SimClock.now() % TRAIN_TURN == 0 and not _training.is_near(0.3):
+		_train_index = (_train_index + 1) % _tree.basics().size()
+		_update_training()
 	if _promotion_left > 0:
 		_promotion_left -= 1
 		if _promotion_left == 0:
@@ -88,6 +97,8 @@ func _process(_delta: float) -> void:
 	for i: int in _path_stands.size():
 		if _path_stands[i].is_near():
 			text = paths[i].effect
+	if _training.is_near():
+		text = _tree.basics()[_train_index].effect
 	for i: int in _gear_stands.size():
 		if _gear_stands[i].is_near():
 			text = _gears[i].effect
@@ -125,11 +136,25 @@ func _update_lockers() -> void:
 	_lockers.set_title(title)
 	var paths: Array[SkillPath] = _tree.of_number(_player.number())
 	for i: int in _path_stands.size():
-		var level: int = learned.level(paths[i].id)
-		var dots: String = "●".repeat(level) + "○".repeat(paths[i].values.size() - level)
-		_path_stands[i].set_title("%s\n%s" % [paths[i].display_name, dots])
+		_path_stands[i].set_title("%s\n%s" % [paths[i].display_name, _dots(paths[i])])
 		_path_stands[i].enabled = learned.can_learn(paths[i])
+	_update_training()
 	_update_gear()
+
+
+func _dots(path: SkillPath) -> String:
+	var level: int = _player.skills.learned.level(path.id)
+	return "●".repeat(level) + "○".repeat(path.values.size() - level)
+
+
+func _update_training() -> void:
+	var path: SkillPath = _tree.basics()[_train_index]
+	_training.set_title("Treino: %s\n%s" % [path.display_name, _dots(path)])
+	_training.enabled = _player.skills.learned.can_learn(path)
+
+
+func _train() -> void:
+	_learn_path(_tree.basics()[_train_index])
 
 
 func _update_gear() -> void:
@@ -157,7 +182,11 @@ func _wear(index: int) -> void:
 
 
 func _learn(index: int) -> void:
-	if not _player.skills.learned.learn(_tree.of_number(_player.number())[index]):
+	_learn_path(_tree.of_number(_player.number())[index])
+
+
+func _learn_path(path: SkillPath) -> void:
+	if not _player.skills.learned.learn(path):
 		return
 	Session.store(_player)
 	if get_tree().current_scene == self:

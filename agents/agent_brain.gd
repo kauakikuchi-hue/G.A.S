@@ -21,6 +21,8 @@ var _pause: int = 0
 var _formation_wait: int = 0
 var _burst: int = 0
 var _error: float = 0.0
+## Lado por onde contorna o perigo; 0 = ainda não escolheu.
+var _ring_side: float = 0.0
 var _strafe: float = 1.0
 var _threat: EnemyCube
 var _will_dodge: bool = false
@@ -64,7 +66,10 @@ func _physics_process(_delta: float) -> void:
 	var left: int = _find_threat()
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
 	goal = _around_hazard(goal)
-	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
+	# Quem foi chamado para uma base entra nela mesmo com a equipe em volta.
+	if left >= 0 or _is_controlled() or not _squad.duties.has(_agent.number()):
+		goal += _spread_out()
+	_agent.move_intent = goal.limit_length(1.0)
 	_shoot(left >= 0)
 
 
@@ -74,17 +79,22 @@ func _around_hazard(goal: Vector3) -> Vector3:
 	out.y = 0.0
 	var away: float = out.length()
 	if _squad.hazard_radius <= 0.0 or away > _squad.hazard_radius + HAZARD_EDGE:
+		if away > _squad.hazard_radius + HAZARD_EDGE * 2.0:
+			_ring_side = 0.0
 		return goal
 	out = out / away if away > 0.05 else Vector3.RIGHT
 	if away <= _squad.hazard_radius + 0.2:
 		return out
+	var tangent: Vector3 = out.cross(Vector3.UP)
 	var inward: float = goal.dot(out)
 	if inward >= 0.0:
 		return goal
-	var along: Vector3 = goal - out * inward
-	if along.length() < 0.2:
-		along = out.cross(Vector3.UP) * _strafe
-	return along.normalized() * goal.length()
+	# Um lado só até sair da beirada: trocar no meio faz ir e voltar.
+	if _ring_side == 0.0:
+		_ring_side = 1.0 if goal.dot(tangent) >= 0.0 else -1.0
+	elif _agent.is_on_wall() and SimClock.now() % 40 == 0:
+		_ring_side = -_ring_side
+	return tangent * _ring_side * goal.length()
 
 
 func _is_controlled() -> bool:

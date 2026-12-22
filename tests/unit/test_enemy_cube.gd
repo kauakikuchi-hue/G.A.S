@@ -138,3 +138,14 @@ func test_aviso_inimigo_e_longo_e_da_para_sair_andando() -> void:
 	assert_gt(slam.startup_frames, light.startup_frames * 5)
 	var walked: float = _agent.stats.move_speed * slam.startup_frames / 60.0
 	assert_gt(walked, slam.reach * 2.0, "atravessa a área inteira antes do golpe")
+
+
+func test_entalado_passa_pelos_colegas_e_nunca_pela_parede() -> void:
+	_enemy.set_physics_process(false)
+	var here: Vector3 = _enemy.global_position
+	for i: int in EnemyCube.JAM_FRAMES:
+		_enemy._unjam(Vector3.RIGHT, here)
+	assert_eq(_enemy.collision_mask, EnemyCube.WALLS_ONLY)
+	for i: int in EnemyCube.JAM_FRAMES:
+		_enemy._unjam(Vector3.ZERO, here)
+	assert_eq(_enemy.collision_mask, 7, "volta a trombar com todos")

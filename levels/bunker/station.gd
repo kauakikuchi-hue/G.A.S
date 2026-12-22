@@ -17,6 +17,8 @@ const DECAY: float = 0.5
 var number: int = 0
 var hold_frames: float = 90.0
 var enabled: bool = true
+## Só pessoas mexem: aliado em formação que pisa aqui não conta.
+var people_only: bool = false
 var call_distance: float = CALL_DISTANCE
 var color: Color = ShopStand.TECH
 
@@ -86,7 +88,10 @@ func _physics_process(_delta: float) -> void:
 ## Quanto o trabalho anda neste quadro.
 func _work_speed() -> float:
 	var best: float = 0.0
+	var people: Array[AgentCube] = _squad.party.people()
 	for agent: AgentCube in _squad.standing():
+		if people_only and agent not in people:
+			continue
 		if agent.is_dodging() or _flat_distance(agent) > RADIUS:
 			continue
 		if number == 0 or agent.number() == number:

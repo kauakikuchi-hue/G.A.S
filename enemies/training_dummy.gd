@@ -21,8 +21,7 @@ func _physics_process(delta: float) -> void:
 	if hitstop.tick():
 		return
 	velocity = MovementMath.step_velocity(velocity, Vector3.ZERO, friction, friction, delta)
-	if not is_on_floor():
-		velocity.y -= _gravity * delta
+	velocity.y = MovementMath.fall(self, _gravity, delta)
 	move_and_slide()
 
 
