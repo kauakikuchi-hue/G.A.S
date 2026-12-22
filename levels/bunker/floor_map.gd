@@ -145,7 +145,7 @@ func seal_room(cell: Vector2i, on: bool) -> void:
 	for door: FloorDoor in doors:
 		if door.link.joins(cell):
 			door.seal(on)
-			_mark_door(door.link, on)
+			_mark_door(door.link, on or door.link.kind != FloorLink.Kind.OPEN)
 
 
 func set_water(level: float) -> void:

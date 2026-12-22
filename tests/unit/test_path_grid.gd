@@ -52,3 +52,13 @@ func test_every_corner_of_the_bunker_is_reachable() -> void:
 						)
 		map.free()
 	pass_test("tudo ao alcance")
+
+
+func test_caminho_da_a_volta_no_perigo() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(15, 15))
+	var from: Vector3 = Vector3(1.5, 0.0, 7.5)
+	var to: Vector3 = Vector3(13.5, 0.0, 7.5)
+	var middle: Vector3 = Vector3(7.5, 0.0, 7.5)
+	for point: Vector3 in grid.way(from, to, middle, 3.0):
+		assert_gt(point.distance_to(middle), 2.9)
+	assert_eq(grid.way(from, to).size(), 12, "sem perigo, volta a ser reto")

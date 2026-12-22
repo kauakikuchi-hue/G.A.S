@@ -11,6 +11,10 @@ const GOAL_SLACK: float = 1.0
 const LOOK_AHEAD: int = 8
 const LOOK_EVERY: int = 6
 
+## Círculo no chão que este corpo contorna; raio zero, nenhum.
+var danger: Vector3 = Vector3.ZERO
+var danger_radius: float = 0.0
+
 var _side: float = 0.0
 var _way: PackedVector3Array = PackedVector3Array()
 var _goal: Vector3 = Vector3.INF
@@ -40,7 +44,7 @@ func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vec
 	var here: Vector3 = body.global_position
 	var now: int = Engine.get_physics_frames()
 	if _way.is_empty() or now >= _repath_at or _goal.distance_to(goal) > GOAL_SLACK:
-		_way = PathGrid.current.way(here, goal)
+		_way = PathGrid.current.way(here, goal, danger, danger_radius)
 		_goal = goal
 		_repath_at = now + REPATH
 		_look_at = 0
@@ -64,6 +68,8 @@ func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vec
 
 
 func _is_clear(body: CharacterBody3D, dir: Vector3, distance: float, half_width: float) -> bool:
+	if _crosses_danger(body.global_position, dir, distance):
+		return false
 	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state
 	var side: Vector3 = dir.cross(Vector3.UP) * half_width
 	# Raios mais juntos que a parede mais fina: senão, a ponta dela passa entre dois.
@@ -76,3 +82,14 @@ func _is_clear(body: CharacterBody3D, dir: Vector3, distance: float, half_width:
 		if not space.intersect_ray(ray).is_empty():
 			return false
 	return true
+
+
+## Se a linha reta entra no perigo. Quem já está dentro sai por conta própria.
+func _crosses_danger(here: Vector3, dir: Vector3, distance: float) -> bool:
+	if danger_radius <= 0.0 or PathGrid.current == null:
+		return false
+	var to: Vector3 = Vector3(danger.x - here.x, 0.0, danger.z - here.z)
+	if to.length() <= danger_radius:
+		return dir.dot(to) > 0.0
+	var along: float = clampf(to.dot(dir), 0.0, distance)
+	return (to - dir * along).length() < danger_radius

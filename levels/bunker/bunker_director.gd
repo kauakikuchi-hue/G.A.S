@@ -29,6 +29,8 @@ const SPOTLIGHT_FRAMES: int = 260
 ## Da queda do último agente até a kill cam.
 const FALL_FRAMES: int = 60
 const LEAVE_FRAMES: int = 100
+## Do meio da sala até onde a porta fechando já não encosta em ninguém.
+const DOORSTEP: float = 7.0
 const ALARM_COLOR: Color = Color(0.95, 0.2, 0.15)
 
 @export var player_path: NodePath
@@ -231,6 +233,20 @@ func _furnish() -> void:
 			_place(dark, room.cell)
 			for side: float in [-1.0, 1.0]:
 				_add_crate(room.cell, map.spots(room.cell, "s")[0] + Vector3(side * 2.0, 0.0, 0.0))
+		elif room.feature == &"lasers":
+			var lasers: ModuleLasers = ModuleLasers.new()
+			lasers.setup(self, room.cell)
+			_place(lasers, room.cell)
+			for side: float in [-0.8, 0.8]:
+				_add_crate(room.cell, map.spots(room.cell, "s")[0] + Vector3(side, 0.0, 0.0))
+		elif room.feature == &"vault":
+			var vault: ModuleVault = ModuleVault.new()
+			vault.setup(self)
+			_place(vault, room.cell)
+		elif room.feature == &"toxic":
+			var toxic: ModuleToxic = ModuleToxic.new()
+			toxic.setup(self, room.cell)
+			_place(toxic, room.cell)
 	for mishap: Mishap in mishaps:
 		if mishap is MishapLocked:
 			mishap.begin()
@@ -332,8 +348,15 @@ func _begin_boss() -> void:
 func _shut_in(cell: Vector2i) -> void:
 	map.seal_room(cell, true)
 	var gate: Vector3 = _inside(cell)
+	var middle: Vector3 = FloorMap.center_of(cell)
 	for agent: AgentCube in squad.members:
-		if squad.is_lost(agent) or FloorMap.cell_of(agent.global_position) == cell:
+		if squad.is_lost(agent):
+			continue
+		if FloorMap.cell_of(agent.global_position) == cell:
+			# Quem está no vão dá um passo para dentro, senão a porta o empurra para fora.
+			var from: Vector3 = agent.global_position - middle
+			agent.global_position.x = middle.x + clampf(from.x, -DOORSTEP, DOORSTEP)
+			agent.global_position.z = middle.z + clampf(from.z, -DOORSTEP, DOORSTEP)
 			continue
 		agent.global_position = gate + Vector3(rng.randf() - 0.5, 0.0, rng.randf() - 0.5) * 2.0
 
@@ -476,6 +499,7 @@ func _follow_team() -> void:
 		_try_seal(cell)
 	if not moved and Engine.get_physics_frames() % 15 != 0:
 		return
+	_open_if_empty()
 	for enemy: EnemyCube in _home:
 		var at: Vector2i = FloorMap.cell_of(enemy.global_position)
 		var near: bool = (at - cell).length_squared() <= 2
@@ -492,7 +516,26 @@ func _try_seal(cell: Vector2i) -> void:
 	plan.rooms[cell].feature = &""
 	_shut = cell
 	_shut_in(cell)
+	# Quem saiu perseguindo a equipe volta: a sala só abre com eles no chão.
+	var spots: Array[Vector3] = map.spots(cell, "e")
+	for enemy: EnemyCube in _home:
+		if _home[enemy] == cell and FloorMap.cell_of(enemy.global_position) != cell:
+			enemy.global_position = spots[rng.randi_range(0, spots.size() - 1)]
 	_wake_room(cell)
+
+
+## Garantia: a sala lacrada só segue fechada com inimigo e agente de pé lá dentro.
+func _open_if_empty() -> void:
+	if not plan.rooms.has(_shut):
+		return
+	var here: Array[AgentCube] = squad.standing().filter(
+		func(agent: AgentCube) -> bool: return FloorMap.cell_of(agent.global_position) == _shut
+	)
+	for enemy: EnemyCube in _home:
+		if here and FloorMap.cell_of(enemy.global_position) == _shut:
+			return
+	map.seal_room(_shut, false)
+	_shut = Vector2i(-9, -9)
 
 
 func _place_squad() -> void:

@@ -5,6 +5,8 @@ extends Node
 
 const THINK_FRAMES: int = 12
 const PERSONAL_SPACE: float = 1.3
+## Folga em volta do perigo marcado no chão.
+const HAZARD_EDGE: float = 0.7
 
 var data: BrainData
 ## Joga também pelo agente do jogador (simulação de missão).
@@ -54,23 +56,35 @@ func _physics_process(_delta: float) -> void:
 		_target = _choose_target()
 	if not is_instance_valid(_target) or not _target.is_alive():
 		_target = null
+	_steer.danger = _squad.hazard
+	_steer.danger_radius = (
+		_squad.hazard_radius + HAZARD_EDGE if _squad.hazard_radius > 0.0 else 0.0
+	)
 	_use_ability()
 	var left: int = _find_threat()
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
-	var fleeing: Vector3 = _leave_hazard()
-	if fleeing != Vector3.ZERO:
-		goal = fleeing
+	goal = _around_hazard(goal)
 	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
 	_shoot(left >= 0)
 
 
-## Para fora do perigo marcado no chão; zero se o agente já está fora.
-func _leave_hazard() -> Vector3:
-	var away: Vector3 = _agent.global_position - _squad.hazard
-	away.y = 0.0
-	if away.length() > _squad.hazard_radius + 0.7 or _squad.hazard_radius <= 0.0:
-		return Vector3.ZERO
-	return away.normalized() if away.length() > 0.05 else Vector3.RIGHT
+## Dentro do perigo marcado no chão, sai dele; na beirada, contorna em vez de atravessar.
+func _around_hazard(goal: Vector3) -> Vector3:
+	var out: Vector3 = _agent.global_position - _squad.hazard
+	out.y = 0.0
+	var away: float = out.length()
+	if _squad.hazard_radius <= 0.0 or away > _squad.hazard_radius + HAZARD_EDGE:
+		return goal
+	out = out / away if away > 0.05 else Vector3.RIGHT
+	if away <= _squad.hazard_radius + 0.2:
+		return out
+	var inward: float = goal.dot(out)
+	if inward >= 0.0:
+		return goal
+	var along: Vector3 = goal - out * inward
+	if along.length() < 0.2:
+		along = out.cross(Vector3.UP) * _strafe
+	return along.normalized() * goal.length()
 
 
 func _is_controlled() -> bool:

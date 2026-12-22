@@ -383,3 +383,10 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - A pele é escurecida por `model_tint`, para manter o tom sombrio do GDD.
 - As kill cams usam os corpos de verdade.
 - Nenhum crédito foi gasto em animação: tudo foi feito por código.
+
+### Módulos novos e travas do bunker (22/12/2026)
+
+- Três módulos de equipe do GDD: **corredor de lasers** (o 2 mostra o ritmo e desliga; o alarme só dispara com quem o jogador controla), **cofre com bomba** (o 4 abre enquanto o 3 lê o diagrama; o 1 de pé faz o pavio correr mais devagar) e **atmosfera tóxica** (5, 3 e 2, nesta ordem). A porta pesada já existia como saída do andar 2.
+- Entraram nos andares 2 e 3 do bunker, nos três do laboratório e nos dois últimos do metrô.
+- A IA agora dá a volta em nuvem de veneno pelo caminho livre, em vez de travar na beirada.
+- Sala lacrada, três consertos: os monstros que saíram dela voltam quando ela fecha; quem está no vão da porta é puxado para dentro; e ao abrir ela não revela mais portas que ninguém tinha aberto. Antes, esses casos podiam prender a missão.

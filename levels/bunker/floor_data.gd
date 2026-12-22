@@ -12,7 +12,7 @@ extends Resource
 @export var boss: PackedScene
 ## Quantos contratempos o andar sorteia.
 @export var mishaps: int = 1
-## Módulos de equipe: &"wounded", &"dark", &"sealed", &"watch".
+## Módulos de equipe: &"wounded", &"dark", &"sealed", &"watch", &"lasers", &"vault", &"toxic".
 @export var modules: Array[StringName] = []
 ## Saída com senha, porta pesada ou nada.
 @export_enum("senha", "porta", "nenhuma") var gate: String = "senha"

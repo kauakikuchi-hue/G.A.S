@@ -7,8 +7,9 @@ extends Node3D
 signal done
 
 const RADIUS: float = 1.1
-## Perto disto do jogador, o número certo é chamado.
+## Perto disto do jogador, o número certo é chamado; num módulo, a sala inteira.
 const CALL_DISTANCE: float = 8.0
+const ROOM_DISTANCE: float = 13.0
 const SLOW: float = 0.3
 const DECAY: float = 0.5
 
@@ -16,6 +17,7 @@ const DECAY: float = 0.5
 var number: int = 0
 var hold_frames: float = 90.0
 var enabled: bool = true
+var call_distance: float = CALL_DISTANCE
 var color: Color = ShopStand.TECH
 
 var _squad: Squad
@@ -97,7 +99,7 @@ func _work_speed() -> float:
 func _needs_help() -> bool:
 	if number == 0 or _squad.player.number() == number:
 		return false
-	return _is_standing(number) and _flat_distance(_squad.player) <= CALL_DISTANCE
+	return _is_standing(number) and _flat_distance(_squad.player) <= call_distance
 
 
 func _is_standing(who: int) -> bool:

@@ -18,6 +18,7 @@ var link: FloorLink
 var sealed: bool = false
 
 var _open: bool = false
+var _was_open: bool = false
 var _light: StandardMaterial3D = GasFx.material(FREE)
 var _panel: Node3D = Node3D.new()
 var _shape: CollisionShape3D = CollisionShape3D.new()
@@ -85,12 +86,19 @@ func open() -> void:
 	opened.emit()
 
 
-## Fecha para a luta e reabre depois.
+## Fecha para a luta. Depois dela, só reabre a que já estava aberta: a sala que ninguém viu
+## continua por descobrir.
 func seal(on: bool) -> void:
+	if sealed == on:
+		return
 	sealed = on
 	refresh()
-	if _open == on:
-		_move(not on)
+	if on:
+		_was_open = _open
+		if _open:
+			_move(false)
+	elif _was_open:
+		_move(true)
 
 
 func _move(down: bool) -> void:

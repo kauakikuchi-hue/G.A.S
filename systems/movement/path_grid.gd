@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Encostado em parede custa mais: o caminho prefere o meio da passagem.
 const EDGE_WEIGHT: float = 4.0
+## Passar por um perigo no chão só vale se não houver outro caminho.
+const DANGER_WEIGHT: float = 40.0
 
 ## O mapa em uso; nulo em sala aberta, onde basta contornar.
 static var current: PathGrid
@@ -48,9 +50,15 @@ func is_blocked(tile: Vector2i) -> bool:
 
 
 ## Pontos do caminho, sem o de partida. Vazio se não há como chegar.
-func way(from: Vector3, to: Vector3) -> PackedVector3Array:
+## Com `danger_radius`, dá a volta no círculo de perigo.
+func way(
+	from: Vector3, to: Vector3, danger: Vector3 = Vector3.ZERO, danger_radius: float = 0.0
+) -> PackedVector3Array:
 	var points: PackedVector3Array = PackedVector3Array()
+	var before: Dictionary[Vector2i, float] = _weigh_danger(danger, danger_radius)
 	var ids: Array[Vector2i] = _grid.get_id_path(_nearest_free(from), _nearest_free(to))
+	for tile: Vector2i in before:
+		_grid.set_point_weight_scale(tile, before[tile])
 	for i: int in range(1, ids.size()):
 		points.append(center_of(ids[i]))
 	return points
@@ -68,6 +76,24 @@ func free_spot(anchor: Vector3, wanted: Vector3) -> Vector3:
 			return last
 		last = spot
 	return wanted
+
+
+## Encarece os quadrados do perigo e devolve o peso que eles tinham.
+func _weigh_danger(center: Vector3, radius: float) -> Dictionary[Vector2i, float]:
+	var before: Dictionary[Vector2i, float] = {}
+	if radius <= 0.0:
+		return before
+	var reach: int = ceili(radius)
+	var middle: Vector2i = tile_of(center)
+	for y: int in range(-reach, reach + 1):
+		for x: int in range(-reach, reach + 1):
+			var tile: Vector2i = middle + Vector2i(x, y)
+			var away: Vector3 = center_of(tile) - center
+			if is_blocked(tile) or Vector2(away.x, away.z).length() > radius:
+				continue
+			before[tile] = _grid.get_point_weight_scale(tile)
+			_grid.set_point_weight_scale(tile, DANGER_WEIGHT)
+	return before
 
 
 func _nearest_free(spot: Vector3) -> Vector2i:

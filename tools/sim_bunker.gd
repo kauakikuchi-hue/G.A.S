@@ -81,6 +81,7 @@ func _go() -> void:
 				% [spot.snapped(Vector3.ONE * 0.1), FloorMap.cell_of(spot), _errand()]
 			)
 			result += _why()
+			_describe()
 			break
 	_note(last_floor, frames - floor_at)
 	print(
@@ -132,6 +133,32 @@ func _why() -> String:
 			]
 		)
 	)
+
+
+## O que há em volta, para entender uma trava.
+func _describe() -> void:
+	var here: Vector2i = FloorMap.cell_of(_squad.player.global_position)
+	print("PERIGO ", _squad.hazard, " raio ", _squad.hazard_radius, " tarefas ", _squad.duties)
+	print("LACRADA ", _d._shut, " vivos ", _d.alive_count(), " estagio ", _d.stage)
+	for agent: AgentCube in _squad.members:
+		var at: Vector3 = agent.global_position.snapped(Vector3.ONE * 0.1)
+		print("  agente ", agent.number(), " ", at, " vida ", agent.damageable.health)
+	for enemy: EnemyCube in _d._home:
+		print("  inimigo ", enemy.name, " ", enemy.global_position, " casa ", _d._home[enemy])
+	for door: FloorDoor in _d.map.doors:
+		if door.link.joins(here):
+			var kind: String = FloorLink.Kind.find_key(door.link.kind)
+			print(
+				(
+					"  porta %s-%s %s aberta=%s lacrada=%s"
+					% [door.link.from, door.link.to, kind, door.is_open(), door.sealed]
+				)
+			)
+	for node: Node in _d.map.find_children("*", "Node3D", true, false):
+		var station: Station = node as Station
+		if station and station.enabled and not station.is_finished():
+			var who: String = "%d em %s" % [station.number, station.global_position]
+			print("  base ", who, " ", station.progress(), " de ", station.get_parent().name)
 
 
 func _note(index: int, frames: int) -> void:
