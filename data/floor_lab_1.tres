@@ -27,3 +27,4 @@ ambient = Color(0.66, 0.72, 0.72, 1)
 ambient_energy = 0.8
 sun = Color(0.95, 1, 0.98, 1)
 sun_energy = 0.95
+ambience = "lab"

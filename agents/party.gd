@@ -5,6 +5,8 @@ extends RefCounted
 const MAX_GUESTS: int = 4
 
 static var guests: Array[Pilot] = []
+## Controle do dono da tela: o último em que ele apertou algo. O START dele abre o menu.
+static var main_pad: int = Pilot.NO_DEVICE
 ## Eventos de controle do dono da tela, como o projeto os define.
 static var _shared: Dictionary[StringName, Array] = {}
 
@@ -16,6 +18,8 @@ static func join(device: int) -> Pilot:
 	_remember_shared()
 	var pilot: Pilot = Pilot.gamepad(_free_slot(), device)
 	guests.append(pilot)
+	if main_pad == device:
+		main_pad = Pilot.NO_DEVICE
 	_split_pads()
 	return pilot
 
@@ -26,6 +30,21 @@ static func join_remote(slot: int) -> Pilot:
 	pilot.feed(PilotFrame.new())
 	guests.append(pilot)
 	return pilot
+
+
+static func is_main_pad(device: int) -> bool:
+	return by_device(device) == null and (main_pad == device or Online.on())
+
+
+## Aprende com qual controle o dono da tela joga. START sozinho não conta: é de quem chega.
+static func notice(event: InputEvent) -> void:
+	var button: InputEventJoypadButton = event as InputEventJoypadButton
+	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
+	if button and button.pressed and button.button_index != JOY_BUTTON_START:
+		if by_device(button.device) == null:
+			main_pad = button.device
+	elif stick and absf(stick.axis_value) > 0.5 and by_device(stick.device) == null:
+		main_pad = stick.device
 
 
 static func leave(pilot: Pilot) -> void:

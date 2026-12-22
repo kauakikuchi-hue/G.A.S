@@ -13,3 +13,4 @@ mishaps = 1
 modules = Array[StringName]([&"wounded"])
 gate = "senha"
 heal_on_clear = 25.0
+ambience = "concrete"

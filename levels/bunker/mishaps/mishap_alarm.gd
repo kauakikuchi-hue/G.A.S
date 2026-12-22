@@ -15,9 +15,7 @@ var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	_sfx.stream = SfxSynth.make_warning()
-	_sfx.pitch_scale = 0.5
-	_sfx.volume_db = -14.0
+	Sfx.dress(_sfx, &"alarm", -16.0)
 	add_child(_sfx)
 
 

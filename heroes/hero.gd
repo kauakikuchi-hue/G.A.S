@@ -31,7 +31,7 @@ func setup(new_fight: FinalFight, new_data: HeroData) -> void:
 func _ready() -> void:
 	add_child(_body)
 	_dress()
-	_sfx.stream = SfxSynth.make_swing()
+	Sfx.dress(_sfx, &"swing")
 	_sfx.unit_size = 12.0
 	add_child(_sfx)
 	_body.position.y = DROP_HEIGHT

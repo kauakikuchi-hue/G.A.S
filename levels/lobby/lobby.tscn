@@ -7,7 +7,6 @@
 [ext_resource type="Shader" path="res://levels/checker_floor.gdshader" id="5_floor"]
 [ext_resource type="PackedScene" path="res://agents/agent_cube.tscn" id="6_agent"]
 [ext_resource type="Script" path="res://ui/touch_stick.gd" id="7_stick"]
-[ext_resource type="AudioStream" path="res://audio/jazz_placeholder.wav" id="8_jazz"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("5_floor")
@@ -470,7 +469,7 @@ tag = "1F"
 
 [node name="Music" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.8, 1, -5)
-stream = ExtResource("8_jazz")
+bus = &"Music"
 volume_db = -4.0
 unit_size = 7.0
 max_db = 0.0

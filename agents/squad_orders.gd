@@ -49,8 +49,7 @@ func _ready() -> void:
 	_ring.scale = Vector3(1.0, 0.05, 1.0)
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.volume_db = -6.0
+	Sfx.dress(_sfx, &"order", -6.0)
 	add_child(_sfx)
 
 

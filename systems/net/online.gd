@@ -395,6 +395,9 @@ func _sample() -> void:
 	var frame: PilotFrame = PilotFrame.new()
 	frame.bits = Pilot.read_local() | _taps
 	_taps = 0
+	if GameMenu.is_open:
+		_step.add_input(slot, tick + _step.delay, PilotFrame.new().pack())
+		return
 	frame.move = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	frame.pointer = _pointer
 	if _pointer:

@@ -63,6 +63,7 @@ var _lamps: Array[OmniLight3D] = []
 var _last_blow: AttackData.Death = AttackData.Death.BITE
 var _show: KillCam
 var _show_left: int = 0
+var _score: Score = Score.new()
 var _fade: ColorRect = ColorRect.new()
 
 @onready var squad: Squad = get_node(squad_path)
@@ -74,6 +75,8 @@ var _fade: ColorRect = ColorRect.new()
 
 func _ready() -> void:
 	_make_fade()
+	add_child(_score)
+	_add_menu()
 	Session.restore(_player)
 	_grade = GradeTable.load_table().of_tag(_player.tag)
 	_offset = _grade.wave_offset
@@ -121,8 +124,24 @@ func start_floor(index: int) -> void:
 	_furnish()
 	map.open_room(plan.start)
 	_follow_team()
+	_score.set_floor(data.ambience)
 	announced.emit.call_deferred(data.display_name)
 	floor_started.emit(map)
+
+
+func _add_menu() -> void:
+	var menu: GameMenu = GameMenu.new()
+	menu.in_mission = true
+	menu.quit_mission.connect(_give_up)
+	add_child(menu)
+
+
+## Desistir conta como perder. No online, a ordem do host vale para todas as máquinas.
+func _give_up() -> void:
+	if Online.on():
+		Online.tap(&"give_up")
+	else:
+		_fail()
 
 
 func data_now() -> FloorData:
@@ -468,6 +487,8 @@ func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if Pilot.main().is_fed() and Pilot.main().just_pressed(&"give_up"):
+		_fail()
 	var team: Array[AgentCube] = squad.standing()
 	map.cut_walls(squad.party.people())
 	if SimClock.now() % 4 == 0:
@@ -507,11 +528,20 @@ func _follow_team() -> void:
 	if not moved and SimClock.now() % 15 != 0:
 		return
 	_open_if_empty()
+	_score.mood = _mood()
 	for enemy: EnemyCube in _home:
 		var at: Vector2i = FloorMap.cell_of(enemy.global_position)
 		var near: bool = (at - cell).length_squared() <= 2
 		enemy.visible = near
 		enemy.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+
+
+func _mood() -> Score.Mood:
+	if stage != Stage.EXPLORE:
+		return Score.Mood.EXPLORE
+	if fight or (is_instance_valid(boss) and boss.is_alive() and not boss.asleep):
+		return Score.Mood.FINAL
+	return Score.Mood.FIGHT if awake_count() > 0 else Score.Mood.EXPLORE
 
 
 ## Sala lacrada: fecha quando o jogador entra e só abre com todos os inimigos no chão.

@@ -18,6 +18,7 @@ const BODY_LAYER: int = 4
 
 ## A câmera, só em quem o jogador controla.
 var camera: IsoCamera
+var steps: AgentSteps = AgentSteps.new()
 ## De quem vem o comando quando é um jogador.
 var pilot: Pilot = Pilot.main()
 ## Convidado longe demais: não anda mais nesta direção. Zero = livre.
@@ -51,6 +52,7 @@ var _spawn: Vector3 = Vector3.ZERO
 var _down_left: int = 0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
+var _sfx_hurt: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var damageable: Damageable = $Damageable
 @onready var shot: AgentShot = $Shot
 @onready var gas: AgentGas = $Gas
@@ -72,6 +74,10 @@ func _ready() -> void:
 	damageable.revive(stats.max_health)
 	damageable.max_attackers = stats.max_attackers
 	damageable.aggro = 1.0 if is_player else stats.ally_aggro
+	Sfx.dress(_sfx_hurt, &"hurt")
+	add_child(_sfx_hurt)
+	steps.name = "Steps"
+	add_child(steps)
 	skills.name = "Skills"
 	add_child(skills)
 	bind.name = "Bind"
@@ -238,6 +244,8 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 	hitstop.add_frames(hit.hitstop_frames)
 	velocity += direction * hit.knockback
 	_flash.flash()
+	_sfx_hurt.volume_db = -3.0 if is_player else -16.0
+	_sfx_hurt.play()
 	if camera:
 		camera.add_trauma(hit.shake_trauma, direction)
 

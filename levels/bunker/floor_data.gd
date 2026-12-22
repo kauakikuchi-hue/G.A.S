@@ -19,6 +19,8 @@ extends Resource
 @export var heal_on_clear: float = 25.0
 
 @export_group("Aparência")
+## Som de fundo do andar, em audio/ambience.
+@export_enum("concrete", "water", "flesh", "lab", "tunnel") var ambience: String = "concrete"
 ## Água parada no chão desde o começo, só de aparência.
 @export var wet: bool = false
 @export var floor_a: Color = Color(0.42, 0.43, 0.45)

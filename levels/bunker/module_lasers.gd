@@ -51,8 +51,7 @@ func _ready() -> void:
 		global_position, global_position + Shop.SCREEN_DOWN * 4.6
 	)
 	station.done.connect(_switch_off)
-	_sfx.stream = SfxSynth.make_warning()
-	_sfx.volume_db = -10.0
+	Sfx.dress(_sfx, &"alarm", -10.0)
 	add_child(_sfx)
 
 

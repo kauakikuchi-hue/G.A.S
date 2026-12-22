@@ -23,8 +23,7 @@ var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 func _ready() -> void:
 	state = GasState.new(settings)
 	state.new_run(rng)
-	_sfx.stream = SfxSynth.make_gas()
-	_sfx.volume_db = -6.0
+	Sfx.dress(_sfx, &"gas", -6.0)
 	add_child(_sfx)
 	_make_aura()
 

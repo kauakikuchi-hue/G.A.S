@@ -44,9 +44,7 @@ func setup(new_link: FloorLink, wall: Material) -> void:
 	strip.material = _light
 	_part(strip, Vector3(0.0, HEIGHT * 0.72, 0.0))
 	add_child(_panel)
-	_sfx.stream = SfxSynth.make_gas()
-	_sfx.pitch_scale = 1.8
-	_sfx.volume_db = -12.0
+	Sfx.dress(_sfx, &"door", -6.0)
 	add_child(_sfx)
 	refresh()
 

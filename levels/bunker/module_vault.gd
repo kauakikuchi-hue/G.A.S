@@ -49,8 +49,7 @@ func _ready() -> void:
 	_diagram = _add_station(3, READ_LEFT, Shop.SCREEN_RIGHT * 3.4)
 	_hands.done.connect(_open)
 	_block_way(true)
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.volume_db = -12.0
+	Sfx.dress(_sfx, &"click", -10.0)
 	add_child(_sfx)
 
 

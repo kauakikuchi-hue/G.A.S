@@ -35,7 +35,7 @@ func setup(squad: Squad, new_code: Array[int]) -> void:
 		for k: int in MAX_DIGIT:
 			row.append(_lamp(at - Shop.SCREEN_DOWN * 0.9 + Shop.SCREEN_RIGHT * (k - 2) * 0.34))
 		_lights.append(row)
-	_sfx.stream = SfxSynth.make_click()
+	Sfx.dress(_sfx, &"click", -4.0)
 	add_child(_sfx)
 	_refresh()
 
@@ -50,6 +50,7 @@ func _turn(index: int) -> void:
 	_sfx.play()
 	_refresh()
 	if is_solved():
+		Sfx.once(get_parent(), &"code_ok", -5.0)
 		solved.emit()
 	else:
 		_stations[index].restart()

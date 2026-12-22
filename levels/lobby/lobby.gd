@@ -32,6 +32,8 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		Session.resume(_player.gas.settings)
 	Session.restore(_player)
+	GameSettings.apply()
+	add_child(GameMenu.new())
 	Lobby.disarm(_player)
 	add_child(LobbyParty.new().setup(_player))
 	# O som é ouvido de onde o agente está, não da câmera.
@@ -53,8 +55,7 @@ func _ready() -> void:
 		_gear_stands.append(stand)
 	_make_path_text()
 	_update_lockers()
-	_sfx.stream = SfxSynth.make_fanfare()
-	_sfx.volume_db = -6.0
+	Sfx.dress(_sfx, &"fanfare", -6.0)
 	add_child(_sfx)
 	_show_old_letter()
 	_update_board()
@@ -67,6 +68,7 @@ func _ready() -> void:
 static func disarm(agent: AgentCube) -> void:
 	for id: String in COMBAT_NODES:
 		agent.get_node(id).process_mode = Node.PROCESS_MODE_DISABLED
+	agent.steps.set_ground(&"step_wood")
 	(agent.get_node("AimMarker") as Node3D).visible = false
 
 
@@ -91,9 +93,7 @@ func _process(_delta: float) -> void:
 
 
 func _play_music() -> void:
-	var stream: AudioStreamWAV = _music.stream as AudioStreamWAV
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	_music.stream = Score.looping("res://audio/music/club.ogg")
 	_music.play()
 
 

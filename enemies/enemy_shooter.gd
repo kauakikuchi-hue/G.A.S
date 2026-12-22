@@ -132,7 +132,7 @@ func _start_attack(dir: Vector3) -> void:
 	_dir = dir
 	_center = global_position
 	_face(dir)
-	_sfx_warn.pitch_scale = 2.4
+	Sfx.dress(_sfx_warn, &"warn_shot", -11.0)
 	_sfx_warn.play()
 
 
@@ -193,6 +193,7 @@ func _fire() -> void:
 	_fired = true
 	_update_tell(0.0)
 	set_pose(Vector3(1.1, 0.9, 1.3))
+	Sfx.dress(_sfx_slam, &"laser", -9.0)
 	_sfx_slam.play()
 	var hit: Dictionary = _cast()
 	_place_beam(FIRED, 1.0, hit)

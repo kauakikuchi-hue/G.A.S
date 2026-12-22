@@ -31,6 +31,7 @@ var _beam: MeshInstance3D = MeshInstance3D.new()
 var _beam_mat: StandardMaterial3D = StandardMaterial3D.new()
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 var _sfx_reload: AudioStreamPlayer = AudioStreamPlayer.new()
+var _sfx_coin: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
 @onready var _aim: AgentAim = $"../Aim"
@@ -49,9 +50,11 @@ func _ready() -> void:
 	_beam.visible = false
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
-	_sfx.stream = SfxSynth.make_hit()
+	_sfx_coin.name = "Coin"
+	Sfx.dress(_sfx_coin, &"coin")
+	add_child(_sfx_coin)
 	add_child(_sfx)
-	_sfx_reload.stream = SfxSynth.make_click()
+	Sfx.dress(_sfx_reload, &"reload")
 	add_child(_sfx_reload)
 	equip_for_number(_agent.number())
 
@@ -185,14 +188,14 @@ func _tick_reload() -> void:
 		reload()
 	match magazine.tick():
 		WeaponMagazine.Event.ROUND_IN:
-			_click(1.2)
+			_click(1.0)
 		WeaponMagazine.Event.DONE:
-			_click(1.6)
+			_click(1.3)
 
 
-## Som de moeda, no mesmo tocador dos encaixes.
 func play_coin() -> void:
-	_click(2.2)
+	_sfx_coin.volume_db = -14.0 if _agent.is_player else -24.0
+	_sfx_coin.play()
 
 
 func _click(pitch: float) -> void:
@@ -216,8 +219,7 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	_place_beam(dir, hit, 0.12)
 	_tracer_left = TRACER_FRAMES
 	_agent.recoil(dir)
-	_sfx.pitch_scale = magazine.data.sound_pitch
-	_sfx.volume_db = -8.0 if _agent.is_player else -18.0
+	Sfx.dress(_sfx, magazine.data.sound, -7.0 if _agent.is_player else -17.0)
 	_sfx.play()
 	var target: Damageable = AgentAim.damageable_of(hit)
 	var stopped: bool = target != null and shot.is_shot and target.blocks(dir)

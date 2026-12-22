@@ -30,10 +30,11 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	Party.notice(event)
 	var button: InputEventJoypadButton = event as InputEventJoypadButton
 	if button == null or not button.pressed or button.button_index != JOY_BUTTON_START:
 		return
-	if not _squad.player.is_player:
+	if not _squad.player.is_player or Party.is_main_pad(button.device):
 		return
 	var known: Pilot = Party.by_device(button.device)
 	if known:

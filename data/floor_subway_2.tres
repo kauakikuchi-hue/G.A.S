@@ -27,3 +27,4 @@ ambient = Color(0.56, 0.62, 0.72, 1)
 ambient_energy = 0.8
 sun = Color(0.88, 0.94, 1, 1)
 sun_energy = 0.95
+ambience = "tunnel"

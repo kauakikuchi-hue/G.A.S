@@ -64,8 +64,7 @@ func _ready() -> void:
 	panel.position = Vector3(1.6, 0.0, 1.6)
 	panel.done.connect(_break)
 	add_child(panel)
-	_sfx.stream = SfxSynth.make_warning()
-	_sfx.volume_db = -10.0
+	Sfx.dress(_sfx, &"alarm", -10.0)
 	add_child(_sfx)
 
 

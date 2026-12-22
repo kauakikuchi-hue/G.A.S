@@ -23,7 +23,7 @@ extends Resource
 ## Distância em que um aliado de IA gosta de lutar.
 @export var ai_distance: float = 5.0
 ## Tom do disparo (arma maior = mais grave).
-@export var sound_pitch: float = 1.8
+@export var sound: StringName = &"pistol"
 
 
 ## Arma do agente com esse número; a primeira da lista se nenhuma servir.

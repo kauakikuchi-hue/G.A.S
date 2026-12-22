@@ -43,6 +43,7 @@ func _physics_process(_delta: float) -> void:
 
 
 func _explode() -> void:
+	Sfx.once(get_parent(), &"blast", -3.0)
 	GasFx.ring(get_parent(), _to, RADIUS, Color(HitSpark.COLOR_PLAYER, 0.9))
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var target: Damageable = node as Damageable

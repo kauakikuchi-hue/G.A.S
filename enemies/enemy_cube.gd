@@ -119,16 +119,12 @@ func _ready() -> void:
 	mutation.name = "Mutation"
 	mutation.finished.connect(_on_mutated)
 	add_child(mutation)
-	_sfx_warn.stream = SfxSynth.make_warning()
-	_sfx_warn.volume_db = -14.0
+	Sfx.dress(_sfx_warn, &"warn_slam", -11.0)
 	add_child(_sfx_warn)
-	_sfx_slam.stream = SfxSynth.make_hit()
-	_sfx_slam.volume_db = -8.0
+	Sfx.dress(_sfx_slam, &"slam", -8.0)
 	_sfx_slam.pitch_scale = 1.0 / stats.body_size.x
 	add_child(_sfx_slam)
-	_sfx_block.stream = SfxSynth.make_click()
-	_sfx_block.volume_db = -10.0
-	_sfx_block.pitch_scale = 0.6
+	Sfx.dress(_sfx_block, &"block", -9.0)
 	add_child(_sfx_block)
 
 
@@ -465,15 +461,15 @@ func _start_attack(dir: Vector3) -> void:
 		_center = global_position + dir * stats.area_offset
 		_warning.show_at(_center, attack.reach)
 	_warning.visible = attack.ground_mark
-	_sfx_warn.pitch_scale = _warning_pitch()
+	Sfx.dress(_sfx_warn, _warning_sound(), -11.0)
 	_sfx_warn.play()
 
 
-## Cada tipo de golpe tem um tom próprio, para reconhecer de ouvido.
-func _warning_pitch() -> float:
+## Cada tipo de golpe tem o seu som, sempre igual, para reconhecer de ouvido.
+func _warning_sound() -> StringName:
 	if attack.tracks_target:
-		return 1.9
-	return 1.4 if _is_lane() else 1.0 / stats.body_size.x
+		return &"warn_pounce"
+	return &"warn_lunge" if _is_lane() else &"warn_slam"
 
 
 func _step_attack() -> void:

@@ -92,9 +92,8 @@ func _place_radio() -> void:
 	lamp.mesh = ball
 	lamp.position.y = 0.72
 	add_child(lamp)
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.pitch_scale = 0.45
-	_sfx.volume_db = 4.0
+	Sfx.dress(_sfx, &"click", 4.0)
+	_sfx.pitch_scale = 0.6
 	_sfx.unit_size = 6.0
 	add_child(_sfx)
 

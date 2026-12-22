@@ -410,3 +410,11 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - Se o host cair, a partida acaba. Se um convidado cair, a IA assume o agente dele.
 - **Limites:** todos precisam da mesma versão do jogo e, por enquanto, só PC com PC. Pela internet, depende de o roteador do host aceitar abrir a porta (UPnP); sem isso, falta um serviço de retransmissão, que é pago ou tem limite e fica para o dono escolher.
 - Prova: `tools/net_probe.gd` roda as pontas nesta máquina. Três pontas, 2.700 quadros com botões sorteados, uma saindo no meio: estado idêntico.
+
+### Som, menu e vida na tela (22/12/2026)
+
+- Sons provisórios trocados: efeitos em camadas (golpe seco, corpo e cauda), um aviso próprio por tipo de ataque, passos e som de fundo por andar.
+- Música em estados: a exploração toca sempre, a bateria entra com inimigo acordado e os metais entram com o chefe. Ela abaixa sozinha quando um aviso de ataque toca. Ninguém ouviu ainda: medi volume e duração, mas o gosto é do dono.
+- Menu em Esc ou START: opções (música, efeitos, tela cheia, cenas de morte, menos sangue), sala online, desistir da missão (conta como perder) e sair.
+- START no controle de quem já está jogando abre o menu; num controle novo, entra no co-op.
+- A vida do jogador fica numa barra no canto, e a parte que o gás tirou aparece riscada. Continua sem barra em cima de ninguém.

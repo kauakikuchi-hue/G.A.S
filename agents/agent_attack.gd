@@ -41,8 +41,8 @@ func _ready() -> void:
 		_swipe_meshes.append(_make_swipe_mesh(a))
 	_swipe = _make_swipe()
 	add_child(_swipe)
-	_sfx_hit = _make_player(SfxSynth.make_hit(), -4.0)
-	_sfx_swing = _make_player(SfxSynth.make_swing(), -12.0)
+	_sfx_hit = _make_player(&"hit", -4.0)
+	_sfx_swing = _make_player(&"swing", -12.0)
 
 
 ## Quadro atual do golpe (-1 parado).
@@ -187,8 +187,10 @@ func _land_hit(target: Damageable, body: Node3D) -> void:
 		cam.add_trauma(attack.shake_trauma, dir)
 	var power: float = 1.7 if attack.is_heavy() else 1.0
 	HitSpark.spawn(_agent.get_parent(), point, HitSpark.COLOR_PLAYER, power, dir)
-	_sfx_hit.pitch_scale = 0.65 if attack.is_heavy() else 1.0 + 0.1 * _combo_index
-	_sfx_hit.volume_db = 0.0 if attack.is_heavy() else -4.0
+	Sfx.dress(
+		_sfx_hit, &"heavy" if attack.is_heavy() else &"hit", 0.0 if attack.is_heavy() else -4.0
+	)
+	_sfx_hit.pitch_scale = 1.0 if attack.is_heavy() else 1.0 + 0.1 * _combo_index
 	_sfx_hit.play()
 	hit_landed.emit(target)
 
@@ -247,9 +249,8 @@ func _make_swipe() -> MeshInstance3D:
 	return node
 
 
-func _make_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+func _make_player(sound: StringName, volume_db: float) -> AudioStreamPlayer:
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
-	player.stream = stream
-	player.volume_db = volume_db
+	Sfx.dress(player, sound, volume_db)
 	add_child(player)
 	return player

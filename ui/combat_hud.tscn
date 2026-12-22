@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://ui/touch_button.gd" id="3_button"]
 [ext_resource type="Script" path="res://ui/gas_panel.gd" id="4_gas"]
 [ext_resource type="Script" path="res://ui/squad_panel.gd" id="5_squad"]
+[ext_resource type="Script" path="res://ui/life_panel.gd" id="6_life"]
 
 [sub_resource type="ShaderMaterial" id="mat_hurt"]
 shader = ExtResource("2_hurt")
@@ -74,13 +75,24 @@ script = ExtResource("3_button")
 action = &"reload"
 icon = "nenhum"
 
+[node name="Life" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 324.0
+offset_bottom = 66.0
+mouse_filter = 2
+script = ExtResource("6_life")
+squad_path = NodePath("../../Squad")
+
 [node name="Gas" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 24.0
-offset_top = 16.0
+offset_top = 76.0
 offset_right = 324.0
-offset_bottom = 80.0
+offset_bottom = 140.0
 mouse_filter = 2
 script = ExtResource("4_gas")
 player_path = NodePath("../../Player")
@@ -119,9 +131,9 @@ icon = "cruz"
 layout_mode = 3
 anchors_preset = 0
 offset_left = 24.0
-offset_top = 86.0
+offset_top = 146.0
 offset_right = 324.0
-offset_bottom = 140.0
+offset_bottom = 200.0
 mouse_filter = 2
 script = ExtResource("5_squad")
 squad_path = NodePath("../../Squad")

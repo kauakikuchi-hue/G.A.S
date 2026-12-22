@@ -28,8 +28,7 @@ func _ready() -> void:
 	_lid = _box(Vector3(0.96, 0.14, 0.66), 0.5, Color(0.32, 0.36, 0.35))
 	var strip: MeshInstance3D = _box(Vector3(0.12, 0.5, 0.68), 0.27, Color.WHITE)
 	strip.material_override = GasFx.material(Color(ShopStand.TECH if heals else Coin.COLOR, 0.95))
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.pitch_scale = 0.5
+	Sfx.dress(_sfx, &"crate")
 	add_child(_sfx)
 
 

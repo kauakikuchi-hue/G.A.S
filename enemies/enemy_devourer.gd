@@ -65,7 +65,7 @@ func _begin_meal(prey: EnemyCube) -> void:
 	_prey = prey
 	_meal_left = data.meal_frames
 	prey.stun(data.meal_frames + 10)
-	_sfx_warn.pitch_scale = 0.6
+	Sfx.dress(_sfx_warn, &"tear", -8.0)
 	_sfx_warn.play()
 
 

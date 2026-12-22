@@ -36,8 +36,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	# Continua com o jogo parado, para mostrar o rugido.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_sfx.stream = SfxSynth.make_roar()
-	_sfx.volume_db = -3.0
+	Sfx.dress(_sfx, &"roar", -3.0)
 	add_child(_sfx)
 
 

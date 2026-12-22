@@ -26,3 +26,4 @@ ambient_energy = 0.8
 sun = Color(1, 0.9, 0.84, 1)
 sun_energy = 0.95
 flesh_color = Color(0.4, 0.27, 0.25, 1)
+ambience = "flesh"

@@ -24,8 +24,7 @@ func setup(squad: Squad) -> void:
 
 
 func _ready() -> void:
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.pitch_scale = 0.7
+	Sfx.dress(_sfx, &"heal")
 	add_child(_sfx)
 
 

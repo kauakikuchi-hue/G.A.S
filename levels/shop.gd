@@ -18,8 +18,7 @@ var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	_sfx.stream = SfxSynth.make_click()
-	_sfx.pitch_scale = 0.6
+	Sfx.dress(_sfx, &"buy", -5.0)
 	add_child(_sfx)
 
 
