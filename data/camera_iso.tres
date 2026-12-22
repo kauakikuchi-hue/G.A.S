@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="IsoCameraSettings" format=3]
+
+[ext_resource type="Script" path="res://systems/camera/iso_camera_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pitch_deg = 35.0
+yaw_deg = 45.0
+distance = 20.0
+ortho_size = 14.0
+follow_sharpness = 8.0

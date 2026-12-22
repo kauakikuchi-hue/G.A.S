@@ -26,10 +26,10 @@ func _compiles(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		printerr("CHECK FALHOU: arquivo não existe ", path)
 		return false
-	var script: GDScript = GDScript.new()
-	script.source_code = FileAccess.get_file_as_string(path)
-	script.resource_path = path
-	return script.reload() == OK
+	var script: GDScript = (
+		ResourceLoader.load(path, "GDScript", ResourceLoader.CACHE_MODE_IGNORE) as GDScript
+	)
+	return script != null and script.can_instantiate()
 
 
 func _collect(dir_path: String, out: Array[String]) -> void:

@@ -37,6 +37,8 @@ if ($File -ne "") {
     $full = (Resolve-Path $File).Path
     if ($full -match '\\(addons|tools|\.godot)\\') { exit 0 }
     $rel = "res://" + ($full.Substring($root.Length + 1) -replace '\\', '/')
+    # Importar antes, para o Godot registrar class_name novos (senão dá falso "tipo não encontrado").
+    Invoke-Step "godot --import" { & $godot --headless --path . --import }
     Invoke-Step "gdformat --check" { & $gdformat --check $full }
     Invoke-Step "gdlint" { & $gdlint $full }
     Invoke-Step "compilar $rel" { & $godot --headless --path . -s res://tools/check_scripts.gd -- $rel }
