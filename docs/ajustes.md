@@ -346,3 +346,10 @@ na frente dele, no máximo a cada 3 s.
 **Defeitos corrigidos:** a loja abria se a equipe e o último mutante caíssem no mesmo golpe; inimigos de cena herdada vazavam nós de som.
 
 O dono jogou e aprovou o Devorador e o mini-chefe ("Ficou bom", 22/12/2026). Rodada tática em cubos encerrada.
+
+## 22/12/2026: corpo do agente 1 e fim das barras de vida
+
+- **Pedido do dono:** nenhuma barra de vida em cima de agente nem de monstro. A vida vai para o HUD, que ainda será feito. Ficam as barras de
+  recarga, de gás e a de postura do mini-chefe, que não são de vida.
+- **Agente 1:** o modelo animado entrou no lugar do cubo (`agents/agent_model.gd`, `agents/agent_1/`). Os números 2 a 5 continuam em cubo.
+  Nenhum número do combate mudou. A arma na mão é provisória.

@@ -53,6 +53,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 @onready var _attack: AgentAttack = $Attack
 @onready var _dodge: AgentDodge = $Dodge
 @onready var _flash: HitFlash = $HitFlash
+@onready var _model: AgentModel = $Model
 
 
 func _ready() -> void:
@@ -193,20 +194,25 @@ func recoil(dir: Vector3) -> void:
 
 ## Rastro da esquiva: cópia do corpo que some.
 func leave_ghost() -> void:
-	var source: MeshInstance3D = _body.get_node("Mesh")
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(0.95, 0.95, 0.92, 0.4)
+	var ghost: Node3D = _model.leave_ghost(mat) if _model.is_shown() else _cube_ghost(mat)
+	var tween: Tween = ghost.create_tween()
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.25)
+	tween.tween_callback(ghost.queue_free)
+
+
+func _cube_ghost(mat: StandardMaterial3D) -> Node3D:
+	var source: MeshInstance3D = _body.get_node("Mesh")
 	var ghost: MeshInstance3D = MeshInstance3D.new()
 	ghost.mesh = source.mesh
 	ghost.material_override = mat
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_parent().add_child(ghost)
 	ghost.global_transform = source.global_transform
-	var tween: Tween = ghost.create_tween()
-	tween.tween_property(mat, "albedo_color:a", 0.0, 0.25)
-	tween.tween_callback(ghost.queue_free)
+	return ghost
 
 
 func get_camera() -> IsoCamera:

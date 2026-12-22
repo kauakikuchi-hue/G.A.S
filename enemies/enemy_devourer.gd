@@ -238,23 +238,18 @@ func _on_mutated() -> void:
 	_damageable.revive(data.boss_health)
 	_damageable.max_attackers = 3
 	_refresh_body()
-	_make_bars()
+	_make_posture_bar()
 	for blow: AttackData in data.combo:
 		_sequence.append(blow.duplicate() as AttackData)
 	_set_moves(data.phase_one)
 
 
-func _make_bars() -> void:
-	var life: HealthBar = get_node("HealthBar")
-	(life.mesh as QuadMesh).size = Vector2(2.6, 0.22)
-	life.hide_when_full = false
+func _make_posture_bar() -> void:
 	var bar: PostureBar = PostureBar.new()
 	bar.posture = posture
-	bar.color = Color.WHITE
-	bar.bar_size = Vector2(2.6, 0.12)
 	bar.name = "PostureBar"
 	add_child(bar)
-	bar.position.y = life.position.y - 0.24
+	bar.position.y = stats.body_size.y + 0.45
 
 
 func _set_moves(own: Array[AttackData]) -> void:

@@ -248,12 +248,10 @@ def aim(body):
 
 
 def shoot(body):
-    """8 quadros de preparo, disparo no 8, 15 de volta (data/attack_pistol.tres)."""
-    brace = {**AIM, "tronco": (-6, 11, 0), "cabeca": (0, 4, 0)}
+    """Só o coice, a partir do disparo: 15 quadros (recuperação de data/attack_pistol.tres)."""
     return frames(
         body,
-        [(0, AIM, ""), (6, brace, "sai"), (8, brace, "linear"), (10, KICK, "sai")]
-        + [(18, AIM_BREATH, "suave"), (23, AIM, "suave")],
+        [(0, AIM, ""), (2, KICK, "sai"), (10, AIM_BREATH, "suave"), (15, AIM, "suave")],
     )
 
 
@@ -397,6 +395,34 @@ def hurt(body):
     )
 
 
+def dodge(body):
+    """Arranco baixo e esticado, 13 quadros (data/dodge.tres)."""
+    crouch = pose(
+        quadril=(0, 0.0, -0.085),
+        bacia=(0, 14, 0),
+        tronco=(0, 26, 0),
+        cabeca=(0, 10, 0),
+        mao_d=((0.215, 0.080, 0.360), (0, 1, -0.4), (-1, 0, 0), 0.95),
+        mao_e=((-0.215, 0.080, 0.360), (0, 1, -0.4), (1, 0, 0), 0.9),
+        pe_d=(0.085, -0.110, 0.030, -10, 40),
+        pe_e=(-0.080, 0.080, 0.0, 6),
+    )
+    leap = pose(
+        quadril=(0, 0.060, -0.045),
+        bacia=(-8, 30, 0),
+        tronco=(-10, 34, 0),
+        cabeca=(0, 8, 0),
+        mao_d=((0.230, -0.090, 0.400), (0.1, 0.4, -1), (-1, 0, 0), 0.95),
+        mao_e=((-0.150, 0.235, 0.480), (0.2, 1, 0.3), (1, -0.2, 0), 0.9),
+        pe_d=(0.080, -0.175, 0.110, -6, 75),
+        pe_e=(-0.080, 0.170, 0.060, 4, -8),
+    )
+    return frames(
+        body,
+        [(0, crouch, ""), (3, leap, "sai"), (8, leap, "linear"), (13, crouch, "suave")],
+    )
+
+
 def downed(body):
     """Ferido, um joelho no chão e a mão na barriga, respirando pesado até o socorro chegar."""
     thigh = (body.rest["R_Calf"].translation - body.rest["R_Thigh"].translation).length
@@ -536,5 +562,6 @@ MADE = {
     "attack_light_2": attack_light_2,
     "attack_heavy": attack_heavy,
     "hurt": hurt,
+    "dodge": dodge,
     "downed": downed,
 }

@@ -1,6 +1,6 @@
 class_name ReloadBar
 extends MeshInstance3D
-## Barra fina sob a de vida, que enche durante a recarga.
+## Barra fina acima do corpo, que enche durante a recarga.
 
 const SHADER: Shader = preload("res://ui/health_bar.gdshader")
 

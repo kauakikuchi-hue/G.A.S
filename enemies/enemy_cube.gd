@@ -677,7 +677,6 @@ func _apply_look() -> void:
 	_eyes.material_override = _eyes_material
 	_eyes.position = Vector3(0.0, base.y * 0.72, -base.z * 0.5)
 	_eyes.scale = Vector3.ONE * base.x
-	(get_node("HealthBar") as Node3D).position.y = base.y + 0.45
 	if stats.guard_deg > 0.0:
 		_make_shield(base)
 	set_pose(Vector3.ZERO)

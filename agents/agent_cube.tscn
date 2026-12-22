@@ -24,8 +24,8 @@
 [ext_resource type="Script" path="res://agents/agent_dodge.gd" id="15_dodge"]
 [ext_resource type="Resource" path="res://data/dodge.tres" id="16_dodgedata"]
 [ext_resource type="Script" path="res://agents/aim_marker.gd" id="17_aimmark"]
-[ext_resource type="Script" path="res://ui/health_bar.gd" id="18_bar"]
 [ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="19_atkscript"]
+[ext_resource type="PackedScene" path="res://agents/agent_1/agent_1.tscn" id="27_model"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(0.8, 0.9, 0.8)
@@ -101,10 +101,6 @@ data = ExtResource("16_dodgedata")
 [node name="AimMarker" type="Node3D" parent="."]
 script = ExtResource("17_aimmark")
 
-[node name="HealthBar" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-script = ExtResource("18_bar")
-
 [node name="ReloadBar" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
 script = ExtResource("23_reload")
@@ -117,3 +113,5 @@ settings = ExtResource("25_gasdata")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0)
 script = ExtResource("26_gasbar")
 color = Color(0.7, 0.25, 1, 1)
+
+[node name="Model" parent="." instance=ExtResource("27_model")]

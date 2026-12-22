@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://agents/agent_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://agents/agent_1/agent_1.glb" id="2_rig"]
+
+[sub_resource type="StandardMaterial3D" id="mat_gun"]
+albedo_color = Color(0.2, 0.21, 0.24, 1)
+metallic = 0.4
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="mesh_barrel"]
+material = SubResource("mat_gun")
+size = Vector3(0.15, 0.026, 0.03)
+
+[sub_resource type="BoxMesh" id="mesh_grip"]
+material = SubResource("mat_gun")
+size = Vector3(0.03, 0.022, 0.06)
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1_model")
+
+[node name="Rig" parent="." instance=ExtResource("2_rig")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Rig/Armature/Skeleton3D"]
+bone_name = "R_Hand"
+
+[node name="Barrel" type="MeshInstance3D" parent="Rig/Armature/Skeleton3D/Hand"]
+transform = Transform3D(-0.005622746, -0.0010335223, -0.9999834, -0.9999834, -0.0010279763, 0.0056235306, -0.0010338041, 0.9999989, -0.0010277475, -0.03932171, 0.115253866, -0.029922187)
+mesh = SubResource("mesh_barrel")
+
+[node name="Grip" type="MeshInstance3D" parent="Rig/Armature/Skeleton3D/Hand"]
+transform = Transform3D(-0.005622746, -0.0010335223, -0.9999834, -0.9999834, -0.0010279763, 0.0056235306, -0.0010338041, 0.9999989, -0.0010277475, -0.0096033495, 0.06508595, -0.029943049)
+mesh = SubResource("mesh_grip")
+
+[node name="Muzzle" type="Marker3D" parent="Rig/Armature/Skeleton3D/Hand"]
+transform = Transform3D(-0.005622746, -0.0010335223, -0.9999834, -0.9999834, -0.0010279763, 0.0056235306, -0.0010338041, 0.9999989, -0.0010277475, -0.038900003, 0.19025257, -0.029844642)
+
+[editable path="Rig"]

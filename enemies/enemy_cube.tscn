@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://systems/combat/damageable.gd" id="4_dmg"]
 [ext_resource type="Script" path="res://systems/combat/hit_flash.gd" id="5_flash"]
 [ext_resource type="Script" path="res://systems/combat/ground_warning.gd" id="6_warn"]
-[ext_resource type="Script" path="res://ui/health_bar.gd" id="7_bar"]
 [ext_resource type="Resource" path="res://data/attack_enemy_pounce.tres" id="8_single"]
 [ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="8_singles"]
 
@@ -60,8 +59,3 @@ mesh_path = NodePath("../Body/Mesh")
 
 [node name="Warning" type="MeshInstance3D" parent="."]
 script = ExtResource("6_warn")
-
-[node name="HealthBar" type="MeshInstance3D" parent="."]
-script = ExtResource("7_bar")
-color = Color(1, 0.55, 0.2, 1)
-hide_when_full = true

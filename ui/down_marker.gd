@@ -22,7 +22,7 @@ func _ready() -> void:
 	quad.size = Vector2(1.3, 0.2)
 	_bar.mesh = quad
 	_bar.position.y = -1.45
-	_mat.shader = HealthBar.SHADER
+	_mat.shader = ReloadBar.SHADER
 	_mat.render_priority = 2
 	_mat.set_shader_parameter("color", TECH)
 	_mat.set_shader_parameter("trail", 0.0)

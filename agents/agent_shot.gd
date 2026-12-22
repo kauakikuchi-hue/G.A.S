@@ -34,6 +34,7 @@ var _sfx_reload: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
 @onready var _aim: AgentAim = $"../Aim"
+@onready var _model: AgentModel = $"../Model"
 
 
 func _ready() -> void:
@@ -271,9 +272,13 @@ func _place_beam(dir: Vector3, hit: Dictionary, width: float) -> void:
 	var to: Vector3 = from + dir * shot.reach
 	if not hit.is_empty():
 		to = hit["position"]
+	# Na tela o traço sai do cano; encostado no alvo, volta para o peito.
+	var muzzle: Vector3 = _model.muzzle_position() if _model.is_shown() else from
+	if (to - muzzle).dot(dir) > 0.3:
+		from = muzzle
 	var length: float = maxf(from.distance_to(to), 0.01)
 	_beam.visible = true
 	_beam.global_position = (from + to) * 0.5
 	_beam.global_basis = (
-		Basis.looking_at(dir, Vector3.UP) * Basis.from_scale(Vector3(width, width, length))
+		Basis.looking_at(to - from, Vector3.UP) * Basis.from_scale(Vector3(width, width, length))
 	)
