@@ -1,0 +1,21 @@
+# Godot 4+
+.godot/
+/android/
+
+# Binário do Godot baixado localmente (não vai para o repositório)
+/tools/godot/
+
+# Segredos: chaves só em variável de ambiente
+.env
+*.env
+*.keystore
+
+# Exportações
+/build/
+*.apk
+*.aab
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
