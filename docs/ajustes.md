@@ -454,3 +454,10 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - **Jogador congelado:** a física às vezes agarrava o corpo no próprio piso, sem parede por perto. `WallGuard.unstick` solta. Valia para agentes e mutantes.
 - **Mutante largo num recanto estreito** se espreme até achar folga (`BodySqueeze`), sem atravessar parede.
 - **Medição com o robô** (18 missões inteiras, nenhuma parada): vence 3 de 6 no F, 2 de 6 no D e 1 de 6 no B, em 8 a 14 minutos quando chega ao fim. É a IA jogando sozinha, não uma pessoa.
+
+### Jogo exportado para Windows (22/12/2026)
+
+- `export_presets.cfg` gera `build/windows/GAS.exe`, um arquivo só. Nem o jogo gerado nem os modelos do Godot (`tools/godot/modelos/`) vão para o Git.
+- Comando: `tools/godot/Godot_v4.8-stable_win64_console.exe --headless --path . --export-release Windows build/windows/GAS.exe`
+- Testes, ferramentas e arquivos de arte brutos ficam de fora.
+- Conferido fora da pasta do projeto: o clube e o primeiro andar do bunker abrem sem erro.

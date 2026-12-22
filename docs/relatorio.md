@@ -57,7 +57,7 @@
 
 ## O que depende de você
 
-1. **Jogo instalável:** falta baixar os modelos de exportação do Godot.
+1. **Jogo pronto para abrir:** feito, em `build/windows/GAS.exe` (arquivo único, sem instalação). Antes de distribuir, incluir o aviso de licença do Godot.
 2. **Online pela internet:** depende de o roteador de quem abre a sala aceitar. Se não aceitar, é preciso um serviço de retransmissão, pago ou limitado.
 3. **Voz no co-op:** está em aberto no GDD.
 4. **Números:** livres desde o começo ou desbloqueados aos poucos.
