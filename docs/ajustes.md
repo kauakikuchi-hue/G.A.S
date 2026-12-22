@@ -357,3 +357,5 @@ O dono jogou e aprovou o Devorador e o mini-chefe ("Ficou bom", 22/12/2026). Rod
 O dono aprovou o agente 1 no jogo (22/12/2026).
 
 O dono aprovou a pistola e os braços corrigidos (22/12/2026).
+
+O dono aprovou o modelo do agente 2 (22/12/2026).

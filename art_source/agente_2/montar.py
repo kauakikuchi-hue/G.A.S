@@ -8,6 +8,7 @@ Rodar art_source/agente_1/converter_rig.py antes, se as animações mudarem.
 
 import math
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -15,6 +16,11 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "agente_1")]
+sys.dont_write_bytecode = True
+import anim_chibi  # noqa: E402
+import anim_rifle  # noqa: E402
+
 SOURCE = os.path.join(HERE, "..", "agente_1", "agente_1_rig_godot.glb")
 FPS = 60
 
@@ -365,6 +371,33 @@ def body_weights(obj):
     return near
 
 
+def rifle_moves(rig):
+    """Troca as animações do agente 1 pelas do rifle. Da morte, fica o corpo."""
+    old = next(a for a in bpy.data.actions if a.name.startswith("death"))
+    rig.animation_data.action, rig.animation_data.action_slot = old, old.slots[0]
+    death = []
+    for frame in range(int(old.frame_range[1]) + 1):
+        bpy.context.scene.frame_set(frame)
+        death.append(
+            {
+                b.name: [b.matrix_basis.to_translation(), b.matrix_basis.to_quaternion()]
+                for b in rig.pose.bones
+            }
+        )
+    rig.animation_data.action = None
+    for track in list(rig.animation_data.nla_tracks):
+        rig.animation_data.nla_tracks.remove(track)
+    for action in list(bpy.data.actions):
+        bpy.data.actions.remove(action)
+    body = anim_chibi.Body(rig)
+    anim_rifle.lay_rifle(body, death)
+    anim_chibi.write(rig, "death", death)
+    for name, make in anim_rifle.MADE.items():
+        anim_chibi.write(rig, name, make(body))
+    for (name, side), (miss, frame) in anim_rifle.errors.items():
+        print(f"  aviso: {name}, quadro {frame}: a mão {side} não alcança por {miss:.3f}")
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.render.fps = FPS
 bpy.ops.import_scene.gltf(filepath=SOURCE, disable_bone_shape=True)
@@ -384,6 +417,9 @@ surface = BVHTree.FromPolygons(
 )
 near_weights = body_weights(suit)
 add_bones(rig)
+rifle_moves(rig)
+for bone in rig.pose.bones:
+    bone.matrix_basis.identity()
 extras = make_cape((surface, near_weights), net_material())
 
 for obj in bpy.context.selected_objects:
@@ -406,8 +442,6 @@ for obj in bpy.data.objects:
         total += len(obj.data.loop_triangles)
         print("PECA", obj.name, len(obj.data.loop_triangles), "triangulos")
 print("TOTAL", total)
-for track in rig.animation_data.nla_tracks:
-    track.mute = False
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(HERE, "agente_2_rig_godot.glb"),
     export_format="GLB",

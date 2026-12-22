@@ -6,6 +6,7 @@ Direções do personagem: d = direita, f = frente, c = cima, em unidades do mode
 
 import math
 
+import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 # Velocidade do agente (data/agent_cube_stats.tres) e escala do modelo na cena.
@@ -526,35 +527,39 @@ def run_foot(body, side, frame, speed=1.0, stance=STANCE_FRAMES):
     return spline(path, t)
 
 
+def run_key(body, frame):
+    """Pose da corrida num quadro do ciclo."""
+    a = math.tau * (frame - STANCE_FRAMES / 2) / RUN_FRAMES
+    swing = math.cos(a)  # 1 = meio do apoio da perna direita
+    reach = math.cos(a + 0.65)  # 1 = perna direita na frente
+    right = run_foot(body, "R", frame % RUN_FRAMES)
+    left = run_foot(body, "L", (frame + RUN_FRAMES // 2) % RUN_FRAMES)
+    go = (1 + reach) / 2
+    arm_front, arm_back = (0.150, 0.170, 0.455), (0.215, -0.095, 0.385)
+    aim_front, aim_back = (-0.35, 1, 0.65), (0.1, 0.9, -0.35)
+    far, near = mix(arm_front, arm_back, go), mix(arm_back, arm_front, go)
+    far_way, near_way = mix(aim_front, aim_back, go), mix(aim_back, aim_front, go)
+    return pose(
+        quadril=(0.010 * swing, 0.0, -0.034 - 0.020 * math.cos(2 * a)),
+        bacia=(11 * reach, 8, -3 * swing),
+        tronco=(-24 * reach, 13 + 2 * math.cos(2 * a), 4 * swing),
+        cabeca=(-2 * reach, 5 + 2.5 * math.cos(2 * a - 0.9), 1.5 * swing),
+        mao_d=(far, far_way, (-1, -0.2, 0), 0.95),
+        mao_e=(
+            (-near[0], near[1], near[2]),
+            (-near_way[0], near_way[1], near_way[2]),
+            (1, -0.2, 0),
+            0.95,
+        ),
+        pe_d=(0.062, right[0], right[1], -4, right[2]),
+        pe_e=(-0.062, left[0], left[1], 4, left[2]),
+    )
+
+
 def run(body):
     result, worst = [], 0.0
     for frame in range(RUN_FRAMES + 1):
-        a = math.tau * (frame - STANCE_FRAMES / 2) / RUN_FRAMES
-        swing = math.cos(a)  # 1 = meio do apoio da perna direita
-        reach = math.cos(a + 0.65)  # 1 = perna direita na frente
-        right = run_foot(body, "R", frame % RUN_FRAMES)
-        left = run_foot(body, "L", (frame + RUN_FRAMES // 2) % RUN_FRAMES)
-        go = (1 + reach) / 2
-        arm_front, arm_back = (0.150, 0.170, 0.455), (0.215, -0.095, 0.385)
-        aim_front, aim_back = (-0.35, 1, 0.65), (0.1, 0.9, -0.35)
-        far, near = mix(arm_front, arm_back, go), mix(arm_back, arm_front, go)
-        far_way, near_way = mix(aim_front, aim_back, go), mix(aim_back, aim_front, go)
-        p = pose(
-            quadril=(0.010 * swing, 0.0, -0.034 - 0.020 * math.cos(2 * a)),
-            bacia=(11 * reach, 8, -3 * swing),
-            tronco=(-24 * reach, 13 + 2 * math.cos(2 * a), 4 * swing),
-            cabeca=(-2 * reach, 5 + 2.5 * math.cos(2 * a - 0.9), 1.5 * swing),
-            mao_d=(far, far_way, (-1, -0.2, 0), 0.95),
-            mao_e=(
-                (-near[0], near[1], near[2]),
-                (-near_way[0], near_way[1], near_way[2]),
-                (1, -0.2, 0),
-                0.95,
-            ),
-            pe_d=(0.062, right[0], right[1], -4, right[2]),
-            pe_e=(-0.062, left[0], left[1], 4, left[2]),
-        )
-        worst = max(worst, apply(body, p))
+        worst = max(worst, apply(body, run_key(body, frame)))
         result.append(snapshot(body))
     print(f"  corrida: maior erro de alcance do pé {worst:.4f}")
     return result
@@ -578,6 +583,33 @@ def run_aim(body):
         result.append(snapshot(body))
     print(f"  correr mirando: maior erro de alcance do pé {worst:.4f}")
     return result
+
+
+def write(rig, name, poses):
+    action = bpy.data.actions.new(name)
+    action.use_fake_user = True
+    if rig.animation_data is None:
+        rig.animation_data_create()
+    rig.animation_data.action = action
+    for bone in rig.pose.bones:
+        bone.rotation_mode = "QUATERNION"
+        previous = None
+        for index, pose in enumerate(poses):
+            place, turn = pose[bone.name]
+            if previous and previous.dot(turn) < 0:
+                turn = -turn
+            previous = turn
+            bone.location, bone.rotation_quaternion = place, turn
+            bone.keyframe_insert("location", frame=index)
+            bone.keyframe_insert("rotation_quaternion", frame=index)
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = "LINEAR"
+    rig.animation_data.action = None
+    print(f"ANIM {name}: {len(poses) - 1} quadros")
 
 
 MADE = {

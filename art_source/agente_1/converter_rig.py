@@ -131,33 +131,6 @@ def is_under(body, name, top):
     return name == top
 
 
-def write(rig, name, poses):
-    action = bpy.data.actions.new(name)
-    action.use_fake_user = True
-    if rig.animation_data is None:
-        rig.animation_data_create()
-    rig.animation_data.action = action
-    for bone in rig.pose.bones:
-        bone.rotation_mode = "QUATERNION"
-        previous = None
-        for index, pose in enumerate(poses):
-            place, turn = pose[bone.name]
-            if previous and previous.dot(turn) < 0:
-                turn = -turn
-            previous = turn
-            bone.location, bone.rotation_quaternion = place, turn
-            bone.keyframe_insert("location", frame=index)
-            bone.keyframe_insert("rotation_quaternion", frame=index)
-    for layer in action.layers:
-        for strip in layer.strips:
-            for bag in strip.channelbags:
-                for curve in bag.fcurves:
-                    for key in curve.keyframe_points:
-                        key.interpolation = "LINEAR"
-    rig.animation_data.action = None
-    print(f"ANIM {name}: {len(poses) - 1} quadros")
-
-
 def death_times():
     """Cambaleia rápido, cai no ritmo original e assenta: 62 quadros, menos que a volta (90)."""
     return (
@@ -177,9 +150,9 @@ death = read_clip(rig, "fall", death_times())
 on_floor(body, points, death)
 free_arm(body, death, "L", (-0.075, -0.185, -0.10), (-0.35, -1, 0), 0.3)
 free_arm(body, death, "R", (-0.115, -0.165, -0.13), (-0.8, -0.6, -0.25), 0.9)
-write(rig, "death", death)
+anim_chibi.write(rig, "death", death)
 for name, make in anim_chibi.MADE.items():
-    write(rig, name, make(body))
+    anim_chibi.write(rig, name, make(body))
 
 for bone in rig.pose.bones:
     bone.matrix_basis = Matrix()
