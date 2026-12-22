@@ -81,3 +81,53 @@ func test_corpo_largo_da_a_volta_na_fresta() -> void:
 	assert_true(wide.has(Vector3(10.5, 0, 6.5)), "o Bruto usa a passagem larga")
 	grid.set_solid(Vector2i(10, 6), true)
 	assert_eq(grid.wide_way(from, to).size(), 0, "fechada, não cabe em lugar nenhum")
+
+
+func test_corpo_largo_sai_do_recanto_e_volta_ao_tamanho() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(14, 14))
+	for y: int in 14:
+		for x: int in 14:
+			# Recanto à esquerda, com saída de um quadrado só.
+			if x in [0, 13] or y in [0, 13] or (x == 4 and y != 6):
+				grid.set_solid(Vector2i(x, y), true)
+				_wall(Vector3(x + 0.5, 1.0, y + 0.5))
+	PathGrid.current = grid
+	_wall(Vector3(7, -0.5, 7), Vector3(14, 1, 14))
+	var brute: EnemyCube = (
+		(load("res://enemies/enemy_brute.tscn") as PackedScene).instantiate() as EnemyCube
+	)
+	brute.position = Vector3(2.5, 0, 6.5)
+	add_child_autofree(brute)
+	brute.set_physics_process(false)
+	await wait_physics_frames(2)
+	var shape: CollisionShape3D = brute.get_node("CollisionShape3D")
+	var squeeze: BodySqueeze = BodySqueeze.new()
+	var steer: WallSteer = WallSteer.new()
+	var goal: Vector3 = Vector3(9.5, 0, 6.5)
+	var squeezed: bool = false
+	for i: int in 420:
+		await wait_physics_frames(1)
+		var to: Vector3 = goal - brute.global_position
+		to.y = 0.0
+		if to.length() < 1.0:
+			break
+		var before: Vector3 = brute.global_position
+		var wanted: Vector3 = steer.steer(brute, to.normalized(), to.length(), 0.9) * 3.0
+		brute.velocity = wanted
+		brute.move_and_slide()
+		squeeze.update(brute, shape, wanted, before, false)
+		squeezed = squeezed or squeeze.is_tight()
+	assert_gt(brute.global_position.x, 7.0, "saiu do recanto")
+	assert_true(squeezed)
+	assert_eq(shape.scale, Vector3.ONE)
+
+
+func _wall(at: Vector3, size: Vector3 = Vector3(1, 2, 1)) -> void:
+	var body: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = at
+	add_child_autofree(body)

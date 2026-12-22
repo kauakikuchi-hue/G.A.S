@@ -451,3 +451,6 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - **Aliados:** contornam o perigo no chão por um lado só, sem ir e voltar, e entram na base para onde foram chamados mesmo com a equipe em volta.
 - **Graus C, B e A** mais brandos: inimigo com 115%, 120% e 130% da força, e dano sofrido de 80%, 85% e 95%. E e D também: 70% e 75%.
 - **Corpos largos** (Bruto, Tanque, chefes) têm caminho próprio, só por passagens onde cabem. Antes entalavam em frestas de 1 metro.
+- **Jogador congelado:** a física às vezes agarrava o corpo no próprio piso, sem parede por perto. `WallGuard.unstick` solta. Valia para agentes e mutantes.
+- **Mutante largo num recanto estreito** se espreme até achar folga (`BodySqueeze`), sem atravessar parede.
+- **Medição com o robô** (18 missões inteiras, nenhuma parada): vence 3 de 6 no F, 2 de 6 no D e 1 de 6 no B, em 8 a 14 minutos quando chega ao fim. É a IA jogando sozinha, não uma pessoa.

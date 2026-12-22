@@ -21,7 +21,6 @@ const TELL_FRAMES: int = 10
 const IMPACT_FRAMES: int = 6
 ## Distância em que ronda o alvo enquanto espera vaga para atacar.
 const CIRCLE_DISTANCE: float = 3.2
-const JAM_FRAMES: int = 30
 const DEATH_FRAMES: int = 7
 const SPAWN_FRAMES: int = 35
 ## Quão atrás do tanque os frágeis se escondem.
@@ -71,8 +70,7 @@ var _sequence: Array[AttackData] = []
 var _bounces_left: int = 0
 var _slow: float = 1.0
 var _slow_until: int = 0
-var _jammed: int = 0
-var _loose_left: int = 0
+var _squeeze: BodySqueeze = BodySqueeze.new()
 var _spawn_left: int = SPAWN_FRAMES
 var _steer: WallSteer = WallSteer.new()
 var _circle_side: float = 1.0
@@ -278,22 +276,8 @@ func _move(delta: float) -> void:
 	velocity.y = MovementMath.fall(self, _gravity, delta)
 	var before: Vector3 = global_position
 	move_and_slide()
-	_unjam(wanted, before)
-
-
-## Entalado entre parede e colegas: passa por eles um instante, nunca pela parede.
-func _unjam(wanted: Vector3, before: Vector3) -> void:
-	if _loose_left > 0:
-		_loose_left -= 1
-		# No meio de um golpe, quem devolve a colisão é o próprio golpe.
-		if _loose_left == 0 and not is_attacking():
-			collision_mask = 7
-	var stopped: bool = wanted.length() > 0.5 and before.distance_to(global_position) < 0.004
-	_jammed = _jammed + 1 if stopped else 0
-	if _jammed >= JAM_FRAMES:
-		_jammed = 0
-		_loose_left = JAM_FRAMES
-		collision_mask = WALLS_ONLY
+	WallGuard.unstick(self, velocity, before)
+	_squeeze.update(self, _shape, wanted, before, is_attacking())
 
 
 func is_alive() -> bool:

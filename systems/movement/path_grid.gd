@@ -9,6 +9,8 @@ const DANGER_WEIGHT: float = 40.0
 
 ## Corpo com meia largura acima disto não cabe numa fresta de um quadrado.
 const WIDE: float = 0.6
+## Passos, no máximo, até o primeiro quadrado com folga.
+const NEAR_WALK: int = 5
 
 ## O mapa em uso; nulo em sala aberta, onde basta contornar.
 static var current: PathGrid
@@ -40,7 +42,7 @@ func set_solid(tile: Vector2i, solid: bool) -> void:
 		for x: int in range(-1, 2):
 			var near: Vector2i = tile + Vector2i(x, y)
 			if _wide.is_in_boundsv(near):
-				_wide.set_point_solid(near, not _has_room(near))
+				_wide.set_point_solid(near, not has_room(near))
 
 
 ## Chamado com o mapa pronto: marca as beiradas das paredes.
@@ -60,7 +62,8 @@ func is_blocked(tile: Vector2i) -> bool:
 	return not _grid.is_in_boundsv(tile) or _grid.is_point_solid(tile)
 
 
-func _has_room(tile: Vector2i) -> bool:
+## Se há folga em toda a volta deste quadrado.
+func has_room(tile: Vector2i) -> bool:
 	for y: int in range(-1, 2):
 		for x: int in range(-1, 2):
 			if is_blocked(tile + Vector2i(x, y)):
@@ -72,6 +75,10 @@ func _has_room(tile: Vector2i) -> bool:
 func wide_way(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var points: PackedVector3Array = PackedVector3Array()
 	var start: Vector2i = _nearest_free(from, _wide)
+	# A folga mais perto pode estar do outro lado da parede: aí não serve.
+	var walk: int = _grid.get_id_path(_nearest_free(from, _grid), start).size()
+	if walk == 0 or walk > NEAR_WALK:
+		return points
 	for tile: Vector2i in _wide.get_id_path(start, _nearest_free(to, _wide)):
 		if tile != start or start != tile_of(from):
 			points.append(center_of(tile))

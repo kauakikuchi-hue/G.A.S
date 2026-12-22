@@ -321,11 +321,14 @@ func _open_scene(path: String) -> void:
 	if tree.current_scene:
 		tree.current_scene.free()
 	# Mundo físico novo: o antigo guarda a ordem dos corpos que cada máquina teve antes.
+	# O velho fica seguro até a tela trocar.
+	var old: World3D = tree.root.find_world_3d()
 	tree.root.world_3d = World3D.new()
 	var scene: Node = (load(path) as PackedScene).instantiate()
 	tree.root.add_child(scene)
 	tree.current_scene = scene
 	Session.save()
+	old = null
 
 
 func _play_tick() -> void:

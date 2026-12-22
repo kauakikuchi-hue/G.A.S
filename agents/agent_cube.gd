@@ -112,7 +112,9 @@ func _physics_process(delta: float) -> void:
 	velocity.y = MovementMath.fall(self, _gravity, delta)
 	var walk: Vector3 = velocity
 	velocity += extra_velocity * bind.speed()
+	var before: Vector3 = global_position
 	move_and_slide()
+	WallGuard.unstick(self, walk, before)
 	velocity = Vector3(walk.x, velocity.y, walk.z)
 	if not shot.is_aiming() and not _attack.is_attacking():
 		_face(dir, delta)

@@ -142,10 +142,13 @@ func test_aviso_inimigo_e_longo_e_da_para_sair_andando() -> void:
 
 func test_entalado_passa_pelos_colegas_e_nunca_pela_parede() -> void:
 	_enemy.set_physics_process(false)
+	var shape: CollisionShape3D = _enemy.get_node("CollisionShape3D")
+	var squeeze: BodySqueeze = BodySqueeze.new()
 	var here: Vector3 = _enemy.global_position
-	for i: int in EnemyCube.JAM_FRAMES:
-		_enemy._unjam(Vector3.RIGHT, here)
-	assert_eq(_enemy.collision_mask, EnemyCube.WALLS_ONLY)
-	for i: int in EnemyCube.JAM_FRAMES:
-		_enemy._unjam(Vector3.ZERO, here)
-	assert_eq(_enemy.collision_mask, 7, "volta a trombar com todos")
+	for i: int in BodySqueeze.JAM_FRAMES:
+		squeeze.update(_enemy, shape, Vector3.RIGHT, here, false)
+	assert_eq(_enemy.collision_mask, BodySqueeze.WALLS_ONLY)
+	for i: int in BodySqueeze.JAM_FRAMES + 1:
+		squeeze.update(_enemy, shape, Vector3.ZERO, here, false)
+	assert_eq(_enemy.collision_mask, BodySqueeze.EVERYONE, "volta a trombar com todos")
+	assert_false(squeeze.is_tight(), "sem mapa de caminhos não se espreme")
