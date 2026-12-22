@@ -418,3 +418,9 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - Menu em Esc ou START: opções (música, efeitos, tela cheia, cenas de morte, menos sangue), sala online, desistir da missão (conta como perder) e sair.
 - START no controle de quem já está jogando abre o menu; num controle novo, entra no co-op.
 - A vida do jogador fica numa barra no canto, e a parte que o gás tirou aparece riscada. Continua sem barra em cima de ninguém.
+
+### Clube de verdade (22/12/2026)
+
+- Os clientes do clube são agentes com corpo e animação: conversam, bebem, fumam, servem e tocam. A banda toca no ritmo da música.
+- Móveis, balcão, cortina e instrumentos próprios no lugar dos blocos.
+- O nome do jogo aparece ao abrir e some ao andar.

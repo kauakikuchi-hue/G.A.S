@@ -59,6 +59,8 @@ func _ready() -> void:
 	add_child(_sfx)
 	_show_old_letter()
 	_update_board()
+	if get_tree().current_scene == self and not GameTitle.shown:
+		add_child(GameTitle.new().setup(_player))
 	# A promoção já foi mostrada: reabrir o jogo não a repete.
 	if get_tree().current_scene == self:
 		Session.save()

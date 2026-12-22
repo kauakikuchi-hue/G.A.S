@@ -7,6 +7,16 @@
 [ext_resource type="Shader" path="res://levels/checker_floor.gdshader" id="5_floor"]
 [ext_resource type="PackedScene" path="res://agents/agent_cube.tscn" id="6_agent"]
 [ext_resource type="Script" path="res://ui/touch_stick.gd" id="7_stick"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/counter.glb" id="p_counter"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/curtain.glb" id="p_curtain"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/locker.glb" id="p_locker"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/table.glb" id="p_table"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/panel.glb" id="p_panel"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/sconce.glb" id="p_sconce"]
+[ext_resource type="PackedScene" path="res://third_party/kenney_food/wine-red.glb" id="p_wine-red"]
+[ext_resource type="PackedScene" path="res://third_party/kenney_food/wine-white.glb" id="p_wine-white"]
+[ext_resource type="PackedScene" path="res://third_party/kenney_food/bottle-oil.glb" id="p_bottle-oil"]
+[ext_resource type="PackedScene" path="res://third_party/kenney_food/cocktail.glb" id="p_cocktail"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("5_floor")
@@ -25,33 +35,23 @@ roughness = 0.8
 albedo_color = Color(0.42, 0.25, 0.14, 1)
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="mat_curtain"]
-albedo_color = Color(0.36, 0.07, 0.12, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="mat_counter"]
-albedo_color = Color(0.3, 0.15, 0.08, 1)
-roughness = 0.8
-
 [sub_resource type="StandardMaterial3D" id="mat_top"]
 albedo_color = Color(0.55, 0.34, 0.18, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="mat_table"]
-albedo_color = Color(0.4, 0.23, 0.13, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="mat_locker"]
-albedo_color = Color(0.3, 0.34, 0.36, 1)
 roughness = 0.8
 
 [sub_resource type="StandardMaterial3D" id="mat_paper"]
 albedo_color = Color(0.86, 0.82, 0.7, 1)
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="mat_bottle"]
-albedo_color = Color(0.25, 0.4, 0.3, 1)
-roughness = 0.8
+[sub_resource type="BoxShape3D" id="box_counter"]
+size = Vector3(0.9, 1, 7)
+
+[sub_resource type="BoxShape3D" id="box_locker"]
+size = Vector3(0.5, 1.9, 1.35)
+
+[sub_resource type="CylinderShape3D" id="round_table"]
+radius = 0.6
+height = 0.7
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -118,22 +118,6 @@ use_collision = true
 size = Vector3(7.6, 0.4, 3)
 material = SubResource("mat_stage")
 
-[node name="Curtain" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.8, 1.7, -6.9)
-size = Vector3(7.6, 2.6, 0.15)
-material = SubResource("mat_curtain")
-
-[node name="Counter" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.6, 0.5, 0.8)
-use_collision = true
-size = Vector3(0.9, 1, 7)
-material = SubResource("mat_counter")
-
-[node name="CounterTop" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.6, 1.04, 0.8)
-size = Vector3(1.1, 0.08, 7.2)
-material = SubResource("mat_top")
-
 [node name="Shelf" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 1.5, 0.8)
 size = Vector3(0.4, 0.08, 6)
@@ -143,46 +127,6 @@ material = SubResource("mat_top")
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 2.1, 0.8)
 size = Vector3(0.4, 0.08, 6)
 material = SubResource("mat_top")
-
-[node name="Bottle0" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 2.32, -1.7)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle1" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 1.72, -1)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle2" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 2.32, -0.3)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle3" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 1.72, 0.4)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle4" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 2.32, 1.1)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle5" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 1.72, 1.8)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle6" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 2.32, 2.5)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
-
-[node name="Bottle7" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.85, 1.72, 3.2)
-size = Vector3(0.16, 0.36, 0.16)
-material = SubResource("mat_bottle")
 
 [node name="Board" type="CSGBox3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 1.7, -6.95)
@@ -204,57 +148,253 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.35, 1.95, -6.87)
 size = Vector3(0.45, 0.55, 0.05)
 material = SubResource("mat_paper")
 
-[node name="Locker0" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.75, 0.95, 5.55)
-use_collision = true
-size = Vector3(0.5, 1.9, 0.65)
-material = SubResource("mat_locker")
+[node name="Decor" type="Node3D" parent="."]
 
-[node name="Locker1" type="CSGBox3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.75, 0.95, 6.27)
-use_collision = true
-size = Vector3(0.5, 1.9, 0.65)
-material = SubResource("mat_locker")
+[node name="counter1" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, -2.2)
 
-[node name="Table0" type="CSGCylinder3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0.35, -0.8)
-use_collision = true
-radius = 0.6
-height = 0.7
-sides = 16
-material = SubResource("mat_table")
+[node name="counter2" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, -1.2)
 
-[node name="Table1" type="CSGCylinder3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.6, 0.35, -0.6)
-use_collision = true
-radius = 0.6
-height = 0.7
-sides = 16
-material = SubResource("mat_table")
+[node name="counter3" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, -0.2)
 
-[node name="Table2" type="CSGCylinder3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.6, 0.35, 0.2)
-use_collision = true
-radius = 0.6
-height = 0.7
-sides = 16
-material = SubResource("mat_table")
+[node name="counter4" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, 0.8)
 
-[node name="Table3" type="CSGCylinder3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.6, 0.35, 4.6)
-use_collision = true
-radius = 0.6
-height = 0.7
-sides = 16
-material = SubResource("mat_table")
+[node name="counter5" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, 1.8)
 
-[node name="Table4" type="CSGCylinder3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.8, 0.35, 4.7)
-use_collision = true
-radius = 0.6
-height = 0.7
-sides = 16
-material = SubResource("mat_table")
+[node name="counter6" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, 2.8)
+
+[node name="counter7" parent="Decor" instance=ExtResource("p_counter")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.6, 0, 3.8)
+
+[node name="curtain8" parent="Decor" instance=ExtResource("p_curtain")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, 3.8, 0.4, -6.85)
+
+[node name="panel9" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -8.5, 0, -6.97)
+
+[node name="panel10" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -7.5, 0, -6.97)
+
+[node name="panel11" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -6.5, 0, -6.97)
+
+[node name="panel12" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -5.5, 0, -6.97)
+
+[node name="panel13" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -4.5, 0, -6.97)
+
+[node name="panel14" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -3.5, 0, -6.97)
+
+[node name="panel15" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -2.5, 0, -6.97)
+
+[node name="panel16" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -1.5, 0, -6.97)
+
+[node name="panel17" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -0.5, 0, -6.97)
+
+[node name="panel18" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -6.5)
+
+[node name="panel19" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -5.5)
+
+[node name="panel20" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -4.5)
+
+[node name="panel21" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -3.5)
+
+[node name="panel22" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -2.5)
+
+[node name="panel23" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -1.5)
+
+[node name="panel24" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, -0.5)
+
+[node name="panel25" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 0.5)
+
+[node name="panel26" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 1.5)
+
+[node name="panel27" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 2.5)
+
+[node name="panel28" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 3.5)
+
+[node name="panel29" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 4.5)
+
+[node name="panel30" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 5.5)
+
+[node name="panel31" parent="Decor" instance=ExtResource("p_panel")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.97, 0, 6.5)
+
+[node name="sconce32" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -7.6, 1.75, -6.98)
+
+[node name="sconce33" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -2.4, 1.75, -6.98)
+
+[node name="sconce34" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -0.6, 1.75, -6.98)
+
+[node name="sconce35" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.98, 1.75, -4.6)
+
+[node name="sconce36" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.98, 1.75, -2.9)
+
+[node name="sconce37" parent="Decor" instance=ExtResource("p_sconce")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.98, 1.75, 4.6)
+
+[node name="locker38" parent="Decor" instance=ExtResource("p_locker")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.72, 0, 5.55)
+
+[node name="locker39" parent="Decor" instance=ExtResource("p_locker")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1.0, 0, -1.0, 0, 0.0, -8.72, 0, 6.27)
+
+[node name="table40" parent="Decor" instance=ExtResource("p_table")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -2.2, 0, -0.8)
+
+[node name="table41" parent="Decor" instance=ExtResource("p_table")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, 2.6, 0, -0.6)
+
+[node name="table42" parent="Decor" instance=ExtResource("p_table")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, 6.6, 0, 0.2)
+
+[node name="table43" parent="Decor" instance=ExtResource("p_table")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, 5.6, 0, 4.6)
+
+[node name="table44" parent="Decor" instance=ExtResource("p_table")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1.0, 0, -0.0, 0, 1.0, -1.8, 0, 4.7)
+
+[node name="wine_red45" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(0.62, 0, 0.0, 0, 0.62, 0, -0.0, 0, 0.62, -8.85, 1.54, -1.9)
+
+[node name="wine_white46" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(0.4952, 0, 0.3731, 0, 0.62, 0, -0.3731, 0, 0.4952, -8.8, 1.54, -1.37)
+
+[node name="bottle_oil47" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(0.1709, 0, 0.596, 0, 0.62, 0, -0.596, 0, 0.1709, -8.85, 1.54, -0.84)
+
+[node name="wine_red48" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(-0.2222, 0, 0.5788, 0, 0.62, 0, -0.5788, 0, -0.2222, -8.8, 1.54, -0.31)
+
+[node name="wine_red49" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(-0.5258, 0, 0.3285, 0, 0.62, 0, -0.3285, 0, -0.5258, -8.85, 1.54, 0.22)
+
+[node name="wine_white50" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(-0.6176, 0, -0.054, 0, 0.62, 0, 0.054, 0, -0.6176, -8.8, 1.54, 0.75)
+
+[node name="bottle_oil51" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(-0.4607, 0, -0.4149, 0, 0.62, 0, 0.4149, 0, -0.4607, -8.85, 1.54, 1.28)
+
+[node name="wine_red52" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(-0.1183, 0, -0.6086, 0, 0.62, 0, 0.6086, 0, -0.1183, -8.8, 1.54, 1.81)
+
+[node name="wine_red53" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(0.2718, 0, -0.5573, 0, 0.62, 0, 0.5573, 0, 0.2718, -8.85, 1.54, 2.34)
+
+[node name="wine_white54" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(0.5524, 0, -0.2815, 0, 0.62, 0, 0.2815, 0, 0.5524, -8.8, 1.54, 2.87)
+
+[node name="bottle_oil55" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(0.6106, 0, 0.1077, 0, 0.62, 0, -0.1077, 0, 0.6106, -8.85, 1.54, 3.4)
+
+[node name="bottle_oil56" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(0.62, 0, 0.0, 0, 0.62, 0, -0.0, 0, 0.62, -8.85, 2.14, -1.75)
+
+[node name="wine_red57" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(0.4952, 0, 0.3731, 0, 0.62, 0, -0.3731, 0, 0.4952, -8.8, 2.14, -1.22)
+
+[node name="wine_white58" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(0.1709, 0, 0.596, 0, 0.62, 0, -0.596, 0, 0.1709, -8.85, 2.14, -0.69)
+
+[node name="bottle_oil59" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(-0.2222, 0, 0.5788, 0, 0.62, 0, -0.5788, 0, -0.2222, -8.8, 2.14, -0.16)
+
+[node name="bottle_oil60" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(-0.5258, 0, 0.3285, 0, 0.62, 0, -0.3285, 0, -0.5258, -8.85, 2.14, 0.37)
+
+[node name="wine_red61" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(-0.6176, 0, -0.054, 0, 0.62, 0, 0.054, 0, -0.6176, -8.8, 2.14, 0.9)
+
+[node name="wine_white62" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(-0.4607, 0, -0.4149, 0, 0.62, 0, 0.4149, 0, -0.4607, -8.85, 2.14, 1.43)
+
+[node name="bottle_oil63" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(-0.1183, 0, -0.6086, 0, 0.62, 0, 0.6086, 0, -0.1183, -8.8, 2.14, 1.96)
+
+[node name="bottle_oil64" parent="Decor" instance=ExtResource("p_bottle-oil")]
+transform = Transform3D(0.2718, 0, -0.5573, 0, 0.62, 0, 0.5573, 0, 0.2718, -8.85, 2.14, 2.49)
+
+[node name="wine_red65" parent="Decor" instance=ExtResource("p_wine-red")]
+transform = Transform3D(0.5524, 0, -0.2815, 0, 0.62, 0, 0.2815, 0, 0.5524, -8.8, 2.14, 3.02)
+
+[node name="wine_white66" parent="Decor" instance=ExtResource("p_wine-white")]
+transform = Transform3D(0.6106, 0, 0.1077, 0, 0.62, 0, -0.1077, 0, 0.6106, -8.85, 2.14, 3.55)
+
+[node name="cocktail67" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5168, 0, 0.1881, 0, 0.55, 0, -0.1881, 0, 0.5168, -6.6, 0.873, -1.4)
+
+[node name="glass_wine68" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5168, 0, 0.1881, 0, 0.55, 0, -0.1881, 0, 0.5168, -6.55, 0.873, 1.75)
+
+[node name="cocktail69" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5168, 0, 0.1881, 0, 0.55, 0, -0.1881, 0, 0.5168, -6.5, 0.873, 3.4)
+
+[node name="glass_wine70" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5, 0, 0.0, 0, 0.5, 0, -0.0, 0, 0.5, 2.85, 0.54, -0.4)
+
+[node name="glass_wine71" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5, 0, 0.0, 0, 0.5, 0, -0.0, 0, 0.5, 6.85, 0.54, 0.4)
+
+[node name="glass_wine72" parent="Decor" instance=ExtResource("p_cocktail")]
+transform = Transform3D(0.5, 0, 0.0, 0, 0.5, 0, -0.0, 0, 0.5, 5.85, 0.54, 4.8)
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Counter" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.5, 0.8)
+shape = SubResource("box_counter")
+
+[node name="Lockers" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 0.95, 5.9)
+shape = SubResource("box_locker")
+
+[node name="Table0" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.35, -0.8)
+shape = SubResource("round_table")
+
+[node name="Table1" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.35, -0.6)
+shape = SubResource("round_table")
+
+[node name="Table2" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.35, 0.2)
+shape = SubResource("round_table")
+
+[node name="Table3" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.35, 4.6)
+shape = SubResource("round_table")
+
+[node name="Table4" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.35, 4.7)
+shape = SubResource("round_table")
 
 [node name="Patrons" type="Node3D" parent="."]
 
@@ -348,6 +488,7 @@ script = ExtResource("2_patron")
 tag = "4E"
 activity = 1
 seated = true
+seat_lift = 0.22
 
 [node name="Patron14" type="Node3D" parent="Patrons"]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -5.55, 0, -0.6)
@@ -355,6 +496,7 @@ script = ExtResource("2_patron")
 tag = "3F"
 activity = 1
 seated = true
+seat_lift = 0.22
 
 [node name="Patron15" type="Node3D" parent="Patrons"]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -5.55, 0, 1)
@@ -362,6 +504,7 @@ script = ExtResource("2_patron")
 tag = "5D"
 activity = 2
 seated = true
+seat_lift = 0.22
 
 [node name="Patron16" type="Node3D" parent="Patrons"]
 transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -5.55, 0, 2.4)
@@ -369,6 +512,7 @@ script = ExtResource("2_patron")
 tag = "2D"
 activity = 1
 seated = true
+seat_lift = 0.22
 
 [node name="Patron17" type="Node3D" parent="Patrons"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.8, 0, 0.4)
@@ -408,7 +552,7 @@ seated = false
 [node name="StageLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.8, 3.2, -3.6)
 light_color = Color(1, 0.72, 0.45, 1)
-light_energy = 3.0
+light_energy = 2.2
 omni_range = 6
 
 [node name="BarLight" type="OmniLight3D" parent="."]
