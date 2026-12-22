@@ -6,6 +6,7 @@ Documentos (fonte de verdade fica no Claude Docs; as cópias em `docs/` nunca s�
 - `docs/gdd.md`: o jogo (regras, números, mecânicas)
 - `docs/producao.md`: ferramentas, ordem de construção, portas de validação
 - `docs/qualidade.md`: regras de animação, efeitos, câmera, UI, gore, desempenho
+- `docs/ideias.md`: ideias do dono esperando a etapa certa (este se edita à mão)
 - `references/`: imagens de referência. Abrir a imagem antes de criar ou pedir qualquer personagem.
 
 ## Motor e linguagem
