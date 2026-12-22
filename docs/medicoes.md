@@ -1,0 +1,12 @@
+# Medições
+
+Etapa 6, protótipo de cubos. 21/12/2026, no PC do dono (AMD Radeon RX 7600), renderizador Mobile (Vulkan),
+janela de 1152x648, vsync desligado, rodando pelo Godot sem exportar. A meta é 60 quadros por segundo (16,7 ms por quadro).
+
+| Cena | Média | Quadro p99 | Pior quadro | Quadros acima de 16,7 ms | Chamadas de desenho |
+| --- | --- | --- | --- | --- | --- |
+| Sala de teste (2 agentes, 2 inimigos), 12 s | 2160 qps | 1,9 ms | 3,9 ms | 0 | 24 |
+| Carga (5 agentes, 22 inimigos), 10 s | 1838 qps | 2,3 ms | 4,5 ms | 0 | 63 |
+
+São cubos sem modelos, gás, sangue nem kill cam: não valem como previsão do jogo final nem do celular.
+O renderizador Compatibility não foi medido.
