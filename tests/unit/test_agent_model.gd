@@ -119,3 +119,13 @@ func _deadly() -> AttackData:
 	var hit: AttackData = AttackData.new()
 	hit.damage = 10000.0
 	return hit
+
+
+func test_animacao_guarda_os_60_quadros_por_segundo() -> void:
+	# O Godot importa a 30 por padrão e emenda em linha reta: o movimento parece travar.
+	var players: Array[Node] = _model.find_children("*", "AnimationPlayer", true, false)
+	var run: Animation = (players[0] as AnimationPlayer).get_animation("run")
+	var most: int = 0
+	for track: int in run.get_track_count():
+		most = maxi(most, run.track_get_key_count(track))
+	assert_gt(most, roundi(run.length * 60.0) - 3)

@@ -359,3 +359,5 @@ O dono aprovou o agente 1 no jogo (22/12/2026).
 O dono aprovou a pistola e os braços corrigidos (22/12/2026).
 
 O dono aprovou o modelo do agente 2 (22/12/2026).
+
+Animações importadas a 60 quadros por segundo: `animation/fps=60` no `.import` de cada personagem. O padrão do Godot (30) deixava o movimento travado (22/12/2026).

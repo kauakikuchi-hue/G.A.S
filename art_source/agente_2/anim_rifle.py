@@ -220,8 +220,8 @@ def attack_heavy(body):
     return frames(
         body,
         "attack_heavy",
-        [(0, pose(tronco=(-18, 0, 2)), ""), (6, wind, "sai"), (7, wind, "linear")]
-        + [(9, hit, "entra"), (11, follow, "sai"), (17, settle, "suave"), (31, pose(), "suave")],
+        [(0, pose(tronco=(-18, 0, 2)), ""), (5, wind, "sai")]
+        + [(9, hit, "entra"), (12, follow, "sai"), (17, settle, "suave"), (31, pose(), "suave")],
     )
 
 
@@ -310,7 +310,7 @@ def run(body):
         p = pose(**{k: base[k] for k in ("quadril", "bacia", "cabeca", "pe_d", "pe_e")})
         p["tronco"] = (-14 - 9 * reach, base["tronco"][1], base["tronco"][2])
         p["arma"] = (
-            (0.130 + 0.012 * reach, 0.222, 0.350 - 0.010 * bob),
+            (0.130 + 0.018 * reach, 0.222, 0.346 - 0.016 * bob),
             (-0.80 - 0.05 * reach, 0.55, 0.06 + 0.05 * reach),
             0.0,
             HOLD,
@@ -359,6 +359,14 @@ def run_aim(body):
         p = {
             **AIM,
             "quadril": (0.010 * math.cos(a), 0.0, -0.040 + 0.005 * math.cos(2 * a)),
+            "tronco": (-34 - 2.0 * math.cos(a), 6 + 1.0 * math.cos(2 * a - 0.6), 1.5 * math.cos(a)),
+            "arma": (
+                (0.122 + 0.004 * math.cos(a), 0.125, 0.411 + 0.005 * math.cos(2 * a - 0.6)),
+                (-0.02 + 0.015 * math.cos(a), 1, 0.010 * math.cos(2 * a)),
+                0.0,
+                HOLD,
+                0.0,
+            ),
             "pe_d": (0.070, right[0], right[1], -6, right[2]),
             "pe_e": (-0.070, left[0], left[1], 6, left[2]),
         }
