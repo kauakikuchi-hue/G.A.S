@@ -57,11 +57,7 @@ func test_missao_do_e_e_mais_forte_e_o_aliado_e_da_equipe() -> void:
 	await wait_until(func() -> bool: return director.alive_count() > 0, 3.0)
 	assert_eq(director.wave, 1)
 	var data: WaveData = director.data
-	var expected: int = (
-		WaveData.count_at(data.grunts, 3)
-		+ WaveData.count_at(data.chargers, 3)
-		+ WaveData.count_at(data.brutes, 3)
-	)
+	var expected: int = data.total_at(3)
 	assert_eq(director.alive_count(), expected, "onda 1 do E = onda 3 da tabela")
 	var tags: Array = (room.get_node("Squad") as Squad).members.map(
 		func(a: AgentCube) -> String: return a.tag

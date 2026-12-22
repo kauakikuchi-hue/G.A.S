@@ -15,6 +15,7 @@ signal wave_started(number: int)
 @export var grunt: PackedScene
 @export var charger: PackedScene
 @export var brute: PackedScene
+@export var shooter: PackedScene
 
 var wave: int = 0
 ## A missão acabou; falta só sair.
@@ -66,6 +67,8 @@ func _start_wave(number: int) -> void:
 	var list: Array[PackedScene] = []
 	for i: int in WaveData.count_at(data.brutes, wave + _wave_offset):
 		list.append(brute)
+	for i: int in WaveData.count_at(data.shooters, wave + _wave_offset):
+		list.append(shooter)
 	for i: int in WaveData.count_at(data.chargers, wave + _wave_offset):
 		list.append(charger)
 	for i: int in WaveData.count_at(data.grunts, wave + _wave_offset):

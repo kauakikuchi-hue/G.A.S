@@ -203,3 +203,34 @@ O GDD define que o jogo salva entre missões e permite sair e voltar.
 - O arquivo é `run.json`, na pasta de dados do jogo (`user://`). Apagar o arquivo recomeça da equipe F.
 - Provisório: fechar o jogo no meio da missão volta ao clube como estava antes dela, sem punição.
 - O vestiário só é salvo na próxima ida para a missão.
+
+## 22/12/2026: rodada tática, primeira parte (cobertura, atirador e tanque)
+
+O dono achou o combate divertido, mas simples: "um action RPG comum, não parece tanto tático". Os papéis estão no GDD,
+seção Inimigos. Esta parte tem três peças; controlador de grupo, mutação e Devorador vêm depois.
+
+| Peça | Como ficou |
+| --- | --- |
+| Cobertura | Cinco caixas de 1,1 m que param tiros dos dois lados |
+| Atirador | Linha de mira segue o alvo por 0,8 s, trava 0,23 s e atira: 32 de dano, até 11 m |
+| Tanque | O bruto ganhou placa: para tiros num arco de 130 graus à frente. Gira a 95 graus por segundo |
+| Grupos | De 5 a 7 inimigos misturados, no lugar de até 10 |
+| Fogo amigo entre mutantes | A investida e o golpe em círculo do bruto ferem outros mutantes |
+
+- Parede ou caixa no meio solta a mira do atirador. Golpe pesado também. Depois de atirar, ele muda de lugar.
+- O tanque baixa a placa ao golpear. De lado, por trás ou de perto ele sempre apanha.
+- A mira automática e os aliados preferem quem não está bloqueando. Os aliados andam em volta do tanque.
+
+**Cada inimigo pesa mais**, porque são menos por onda:
+
+| Inimigo | Vida | Velocidade | Dano dos golpes |
+| --- | --- | --- | --- |
+| Perseguidor | 40 para 75 | 3,8 para 5,2 | 20 para 26 e 15 para 22 |
+| Investida | 30 para 60 | igual | 25 para 32 |
+| Tanque | 150 para 280 | 2,4 para 3,0 | 40 para 48 e 30 para 38 |
+| Atirador | 60 | 3,6 | 32 |
+
+A chance de esquiva dos aliados caiu de 60% para 45%.
+
+**Dificuldade medida** (IA no lugar do jogador, sem gás nem loja): F 4 em 4, E 3 em 4, D 1 em 4. São poucas partidas por
+grau, então serve de direção, não de número exato.

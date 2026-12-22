@@ -38,6 +38,10 @@ extends Resource
 ## Golpe grande de inimigo: marca o chão durante o aviso. Golpe comum (falso) é lido
 ## só pela pose e pelo tempo, e ocupa uma das vagas de atacante do alvo.
 @export var ground_mark: bool = true
+## Tiro: o bloqueio frontal do tanque para.
+@export var is_shot: bool = false
+## Golpe de inimigo que também fere outros mutantes no caminho.
+@export var hurts_mutants: bool = false
 
 
 ## Golpe pesado pela regra da aba Qualidade (6 a 10 quadros de hitstop).

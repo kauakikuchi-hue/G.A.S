@@ -5,6 +5,7 @@ extends Resource
 @export var grunts: PackedInt32Array = [3]
 @export var chargers: PackedInt32Array = [0]
 @export var brutes: PackedInt32Array = [0]
+@export var shooters: PackedInt32Array = [0]
 ## Ondas até a missão terminar.
 @export var mission_waves: int = 5
 ## Quadros de respiro entre uma onda e outra.
@@ -18,3 +19,11 @@ static func count_at(table: PackedInt32Array, wave: int) -> int:
 	if table.is_empty():
 		return 0
 	return table[clampi(wave - 1, 0, table.size() - 1)]
+
+
+## Tamanho do grupo na onda.
+func total_at(wave: int) -> int:
+	var total: int = 0
+	for table: PackedInt32Array in [grunts, chargers, brutes, shooters]:
+		total += count_at(table, wave)
+	return total

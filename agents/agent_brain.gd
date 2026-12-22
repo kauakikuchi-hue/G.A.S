@@ -128,6 +128,8 @@ func _fight_position(here: Vector3) -> Vector3:
 	if _out_of_ammo():
 		return dir if dist > 1.2 else Vector3.ZERO
 	var wanted: float = _agent.shot.magazine.data.ai_distance
+	if _target.blocks(dir):
+		return (side + dir * 0.2).normalized()
 	if dist < wanted - 1.5:
 		return (side * 0.7 - dir).normalized()
 	if dist > wanted + 1.0:
@@ -176,6 +178,9 @@ func _shoot(in_danger: bool) -> void:
 		return
 	var dir: Vector3 = to.normalized().rotated(Vector3.UP, _error)
 	_aim.forced_direction = dir
+	if _target.blocks(dir):
+		gun.cancel()
+		return
 	if not gun.is_aiming():
 		_pause -= 1
 		if _pause <= 0 and to.length() <= gun.shot.reach and not _ally_in_line(dir):

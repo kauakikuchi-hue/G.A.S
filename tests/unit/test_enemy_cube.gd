@@ -3,6 +3,7 @@ extends GutTest
 
 const ENEMY: PackedScene = preload("res://enemies/enemy_cube.tscn")
 const LIGHT: AttackData = preload("res://data/attack_light.tres")
+const SLAM: AttackData = preload("res://data/attack_enemy_slam.tres")
 const HEAVY: AttackData = preload("res://data/attack_heavy.tres")
 
 var _agent: AgentCube
@@ -40,7 +41,7 @@ func test_dano_so_quando_o_aviso_termina() -> void:
 	await wait_physics_frames(_enemy.attack.startup_frames - 5)
 	assert_eq(_health(_agent), 100.0, "nada antes do fim do aviso")
 	await wait_physics_frames(10)
-	assert_eq(_health(_agent), 80.0, "um golpe só")
+	assert_eq(_health(_agent), 100.0 - SLAM.damage, "um golpe só")
 
 
 func test_sair_da_area_evita_o_dano() -> void:
@@ -58,7 +59,7 @@ func test_apanhar_nao_atrasa_o_aviso_nem_move_a_area() -> void:
 	await wait_physics_frames(12)
 	assert_eq(_enemy.strike_center(), center)
 	await wait_physics_frames(_enemy.attack.startup_frames - 7)
-	assert_eq(_health(_agent), 80.0)
+	assert_eq(_health(_agent), 100.0 - SLAM.damage)
 
 
 func test_inimigo_cai_e_some_com_o_aviso() -> void:

@@ -4,6 +4,8 @@ extends Node
 
 signal damaged(attack: AttackData, direction: Vector3, point: Vector3)
 signal died
+## Um tiro parou no bloqueio e não feriu.
+signal blocked(direction: Vector3, point: Vector3)
 
 enum Team { AGENT, ENEMY }
 
@@ -27,6 +29,10 @@ var extra_radius: float = 0.0
 var aggro: float = 1.0
 ## Quantos golpes comuns, sem marca no chão, podem vir ao mesmo tempo.
 var max_attackers: int = 2
+## Para onde o bloqueio de tiros aponta; zero = aberto.
+var guard: Vector3 = Vector3.ZERO
+## Abertura total do bloqueio, em graus.
+var guard_deg: float = 0.0
 
 var _attackers: Array[int] = []
 
@@ -86,8 +92,18 @@ func heal(amount: float) -> void:
 		health = minf(health + amount, max_health)
 
 
+## Se o bloqueio para um tiro que voa nessa direção.
+func blocks(direction: Vector3) -> bool:
+	if guard == Vector3.ZERO:
+		return false
+	return (-direction).angle_to(guard) <= deg_to_rad(guard_deg * 0.5)
+
+
 func take_hit(attack: AttackData, direction: Vector3, point: Vector3) -> void:
 	if not can_be_hit():
+		return
+	if attack.is_shot and blocks(direction):
+		blocked.emit(direction, point)
 		return
 	health = maxf(health - attack.damage * damage_multiplier * weakness, 0.0)
 	damaged.emit(attack, direction, point)

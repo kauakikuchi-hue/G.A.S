@@ -212,9 +212,10 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	_sfx.pitch_scale = magazine.data.sound_pitch
 	_sfx.play()
 	var target: Damageable = AgentAim.damageable_of(hit)
+	var stopped: bool = target != null and shot.is_shot and target.blocks(dir)
 	if target:
 		target.take_hit(shot, dir, hit["position"])
-	if not hit.is_empty():
+	if not hit.is_empty() and not stopped:
 		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
 	if _agent.get_camera():
 		_agent.get_camera().add_trauma(shot.shake_trauma, -dir)

@@ -103,16 +103,12 @@ func test_cura_nao_passa_do_maximo_nem_levanta_quem_caiu() -> void:
 	assert_eq(_damageable().health, 0.0)
 
 
-func test_ondas_crescem_e_a_ultima_se_repete() -> void:
+func test_ondas_nao_encolhem_e_a_ultima_se_repete() -> void:
 	var data: WaveData = load("res://data/waves.tres")
 	var last: int = 0
 	for wave: int in range(1, data.grunts.size() + 1):
-		var total: int = (
-			WaveData.count_at(data.grunts, wave)
-			+ WaveData.count_at(data.chargers, wave)
-			+ WaveData.count_at(data.brutes, wave)
-		)
-		assert_gt(total, last, "onda %d" % wave)
+		var total: int = data.total_at(wave)
+		assert_gte(total, last, "onda %d" % wave)
 		last = total
 	assert_eq(WaveData.count_at(data.grunts, 99), data.grunts[-1])
 
@@ -124,7 +120,7 @@ func test_sala_manda_onda_longe_do_jogador_e_acaba_com_a_equipe() -> void:
 	var player: AgentCube = room.get_node("Player")
 	await wait_physics_frames(director.data.pause_frames + 5)
 	assert_eq(director.wave, 1)
-	assert_eq(director.alive_count(), 4)
+	assert_eq(director.alive_count(), director.data.total_at(1))
 	for node: Node in room.get_children():
 		if node is EnemyCube:
 			var gap: float = (node as EnemyCube).global_position.distance_to(player.global_position)

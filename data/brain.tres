@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-dodge_chance = 0.6
+dodge_chance = 0.45
 dodge_lead = 5
 notice_frames = 28
 aim_error_deg = 9.0

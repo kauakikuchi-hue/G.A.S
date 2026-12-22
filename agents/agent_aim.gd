@@ -36,9 +36,10 @@ func direction() -> Vector3:
 
 
 ## Inimigo escolhido pela mira automática, sem parede no meio; null se não houver.
+## Quem está bloqueando deste lado só é escolhido se não houver outro.
 func find_target() -> Node3D:
 	var bodies: Array[Node3D] = []
-	var positions: Array[Vector3] = []
+	var open: Array[Node3D] = []
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var d: Damageable = node as Damageable
 		if d == null or d.team != Damageable.Team.ENEMY or not d.is_alive():
@@ -46,7 +47,13 @@ func find_target() -> Node3D:
 		if _wall_between(d.body()):
 			continue
 		bodies.append(d.body())
-		positions.append(d.body().global_position)
+		if not d.blocks(_flat(d.body().global_position - _agent.global_position)):
+			open.append(d.body())
+	if not open.is_empty():
+		bodies = open
+	var positions: Array[Vector3] = []
+	for body: Node3D in bodies:
+		positions.append(body.global_position)
 	var i: int = AutoAim.pick(_agent.global_position, _agent.facing(), positions, settings)
 	return bodies[i] if i >= 0 else null
 

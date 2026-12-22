@@ -17,3 +17,4 @@ knockback = 12.0
 move_multiplier = 0.25
 lunge_speed = 0.0
 staggers = true
+is_shot = true
