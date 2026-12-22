@@ -34,7 +34,7 @@ const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 @export var other_attacks: Array[AttackData] = []
 
 var hitstop: HitstopClock = HitstopClock.new()
-var mutation: EnemyMutation = EnemyMutation.new()
+var mutation: EnemyMutation
 
 var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
@@ -64,9 +64,9 @@ var _shield: MeshInstance3D
 var _body_material: StandardMaterial3D = StandardMaterial3D.new()
 var _eyes_material: StandardMaterial3D = StandardMaterial3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
-var _sfx_warn: AudioStreamPlayer = AudioStreamPlayer.new()
-var _sfx_slam: AudioStreamPlayer = AudioStreamPlayer.new()
-var _sfx_block: AudioStreamPlayer = AudioStreamPlayer.new()
+var _sfx_warn: AudioStreamPlayer
+var _sfx_slam: AudioStreamPlayer
+var _sfx_block: AudioStreamPlayer
 
 @onready var _body: Node3D = $Body
 @onready var _eyes: MeshInstance3D = $Body/Eyes
@@ -92,6 +92,11 @@ static func nearest_agent(from: Vector3, nodes: Array[Node], sight: float) -> Da
 
 
 func _ready() -> void:
+	# Criados aqui: cena herdada troca o script e perderia os criados na declaração.
+	mutation = EnemyMutation.new()
+	_sfx_warn = AudioStreamPlayer.new()
+	_sfx_slam = AudioStreamPlayer.new()
+	_sfx_block = AudioStreamPlayer.new()
 	_attacks.append(attack)
 	_attacks.append_array(other_attacks)
 	_damageable.revive(stats.max_health)
@@ -602,7 +607,13 @@ func _check_hits() -> void:
 		var point: Vector3 = pos + Vector3.UP * 0.45 - dir * 0.4
 		hitstop.add_frames(attack.hitstop_frames)
 		target.take_hit(attack, dir, point)
+		_on_struck(target)
 		HitSpark.spawn(get_parent(), point, SPARK_COLOR, 1.3, dir)
+
+
+## Depois de acertar alguém; cada tipo pode somar um efeito.
+func _on_struck(_target_hit: Damageable) -> void:
+	pass
 
 
 func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
@@ -624,6 +635,7 @@ func _on_blocked(direction: Vector3, point: Vector3) -> void:
 
 ## Congela branco por um instante e estoura.
 func _on_died() -> void:
+	mutation.unstoppable = false
 	mutation.cancel()
 	_end_attack()
 	_death_left = DEATH_FRAMES
@@ -679,6 +691,8 @@ func _make_shield(base: Vector3) -> void:
 	mat.metallic = 0.4
 	mat.roughness = 0.5
 	mesh.material = mat
+	if _shield:
+		_shield.queue_free()
 	_shield = MeshInstance3D.new()
 	_shield.mesh = mesh
 	_shield.position = Vector3(0.0, base.y * 0.36, -base.z * 0.5 - 0.16)

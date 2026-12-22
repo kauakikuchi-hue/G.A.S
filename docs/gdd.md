@@ -353,6 +353,13 @@ O Devorador começa como um mutante comum e vira mini-chefe se a equipe deixar.
 
 A equipe escolhe: gastar tudo nele cedo, matar os outros antes que ele coma, ou deixá-lo crescer pela recompensa maior. Aparece no máximo um por andar.
 
+**Em teste no protótipo (proposta):**
+
+- **Entrada:** na última onda da missão, no lugar de outro inimigo.
+- **Presa:** qualquer mutante com menos de 90% da vida. Matar a presa durante a refeição também deixa o Devorador sem nada.
+- **Traços:** perseguidor dá velocidade; investida dá a investida; tanque dá a placa; atirador dá um cuspe em área; controlador faz o acerto deixar lento.
+- **Recompensa:** ele guarda o dobro do dinheiro de cada presa e solta mais 60 se cair como mini-chefe.
+
 ### Mini-chefes
 
 O mini-chefe vence quem aperta botão sem olhar e perde para quem aprende o ritmo dele.

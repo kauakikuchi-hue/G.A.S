@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="DevourerData" format=3]
+
+[ext_resource type="Script" path="res://enemies/devourer_data.gd" id="1"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/attack_enemy_charge.tres" id="3"]
+[ext_resource type="Resource" path="res://data/attack_devourer_spit.tres" id="4"]
+[ext_resource type="Resource" path="res://data/attack_boss_slam.tres" id="5"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_a.tres" id="6"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_b.tres" id="7"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_c.tres" id="8"]
+[ext_resource type="Resource" path="res://data/attack_boss_leap.tres" id="9"]
+[ext_resource type="Resource" path="res://data/attack_boss_wave.tres" id="10"]
+[ext_resource type="Resource" path="res://data/attack_boss_punish.tres" id="11"]
+
+[resource]
+script = ExtResource("1")
+hungry_below = 0.9
+smell = 20.0
+hungry_speed = 1.6
+meal_frames = 180
+rest_frames = 90
+meals_to_boss = 3
+growth = 1.16
+health_gain = 0.6
+heal_fraction = 0.5
+speed_gain = 1.1
+guard_deg = 130.0
+guard_turn_deg = 150.0
+grip_frames = 75
+money_gain = 2.0
+charge = ExtResource("3")
+spit = ExtResource("4")
+boss_health = 1300.0
+boss_speed = 5.0
+boss_money = 60
+phase_two_at = 0.5
+phase_one = Array[ExtResource("2")]([ExtResource("5")])
+phase_two = Array[ExtResource("2")]([ExtResource("9"), ExtResource("10")])
+combo = Array[ExtResource("2")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+endings = PackedInt32Array(22, 52)
+posture = 100.0
+posture_drain = 8.0
+posture_heavy = 20.0
+posture_back = 6.0
+posture_stun = 40.0
+kneel_frames = 180
+punish = ExtResource("11")
+punish_wait = 180
+punish_reach = 9.0

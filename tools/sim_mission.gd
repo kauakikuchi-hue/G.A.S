@@ -4,6 +4,7 @@ extends SceneTree
 ## brain = a IA joga pelo jogador; idle = o jogador fica parado. Depois, a letra e a semente.
 ## Um quarto número dá a cada agente essa quantidade de pontos, gastos ao acaso.
 ## Com "gas" no fim, o agente do jogador usa o gás no começo de cada onda; com "gasall", a equipe.
+## Com "boss", o Devorador já entra como mini-chefe.
 
 
 func _initialize() -> void:
@@ -24,12 +25,15 @@ func _go() -> void:
 	if a.size() > 3:
 		_teach(sq, int(a[3]))
 	var shop: Shop = room.get_node("Shop")
+	d.training = a.size() > 4 and a[4] == "boss"
 	if a[0] == "brain":
 		for m: AgentCube in sq.members:
 			(m.get_node("Brain") as AgentBrain).plays_for_player = true
 	var falls: int = 0
 	var mutants: Dictionary = {}
 	var clouds: Dictionary = {}
+	var meals: int = 0
+	var boss_frames: int = 0
 	var frames: int = 0
 	var out: String = ""
 	var wave_at: int = 0
@@ -45,13 +49,18 @@ func _go() -> void:
 			elif a.size() > 4 and a[4] == "gasall":
 				for m: AgentCube in sq.members:
 					m.gas.request()
+		for enemy: EnemyCube in d._alive:
+			var eater: EnemyDevourer = enemy as EnemyDevourer
+			if eater:
+				meals = eater.meals()
+				boss_frames += int(eater.is_boss())
 		for node: Node in sq.get_children() + room.get_children():
 			if node is MutantCloud:
 				clouds[node.get_instance_id()] = true
 		for node: Node in get_nodes_in_group(EnemyMutation.GROUP):
 			if (node as EnemyMutation).is_mutated():
 				mutants[node.get_instance_id()] = true
-		if last > 0 and not shop.is_open() and not d.leaving and frames - wave_at > 5400:
+		if last > 0 and not shop.is_open() and not d.leaving and frames - wave_at > 9000:
 			out += " | PRESO o%d" % last
 			for e: EnemyCube in d._alive:
 				out += (
@@ -82,6 +91,10 @@ func _go() -> void:
 		d.won,
 		" baixas=",
 		sq.casualties(),
+		" refeicoes=",
+		meals,
+		" chefe_s=",
+		boss_frames / 60,
 		" nuvens=",
 		clouds.size(),
 		" mutantes=",

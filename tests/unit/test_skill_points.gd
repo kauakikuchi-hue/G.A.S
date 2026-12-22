@@ -80,7 +80,12 @@ func test_vitoria_da_um_ponto_e_reconhecimento_mostra_a_onda() -> void:
 			(node.get_node("Damageable") as Damageable).take_hit(hit, Vector3.ZERO, Vector3.ZERO)
 	assert_eq(director._ghosts.size(), director.data.total_at(2))
 	for scene: PackedScene in [
-		director.grunt, director.charger, director.shooter, director.binder, director.brute
+		director.grunt,
+		director.charger,
+		director.shooter,
+		director.binder,
+		director.brute,
+		director.devourer
 	]:
 		assert_not_null(director._stats_of(scene))
 	director.won = true

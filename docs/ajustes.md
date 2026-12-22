@@ -316,3 +316,31 @@ e o poder sorteado continua o mesmo.
 | A equipe toda | 28 | 14 | 0 / 1 / 0 de 4 |
 
 São poucas partidas. A última linha também paga a vida máxima do gás em cinco agentes, então a queda não vem só dos mutantes.
+
+O dono jogou e aprovou a mutação ("Ficou boa", 22/12/2026).
+
+## 22/12/2026: Devorador e mini-chefe
+
+**Devorador** (baixo, vermelho-escuro, dentes à mostra): entra na onda 5 no lugar de outro inimigo, uma vez por missão.
+
+- **Fome:** larga a equipe por qualquer mutante com menos de 90% da vida, a até 20 m. Com 70% ele quase nunca comia: a equipe matava a presa antes.
+- **Refeição:** 3 s. Golpe pesado, sobrecarga ou matar a presa interrompem; ele espera 1,5 s para tentar de novo.
+- **Crescimento:** cura metade da vida, fica 16% maior e guarda o dobro do dinheiro da presa. Traço por papel: perseguidor = velocidade; investida =
+  investida; tanque = placa; atirador = cuspe em área; controlador = acerto deixa lento.
+- **Mini-chefe:** com três refeições, rugido com foco da câmera, que ninguém corta. 1300 de vida e mais 60 de dinheiro.
+
+**Golpes do mini-chefe** (em quadros de aviso): pancada atrasada 84; sequência 28, 22 e um final sorteado entre 22 e 52. Com metade da vida troca a
+pancada por um salto que segue o alvo (72, dano 65, o golpe mortal) e uma onda em volta dele (66). Bote de 30 em quem recarrega, cura ou levanta alguém
+na frente dele, no máximo a cada 3 s.
+
+**Postura:** 100. Golpe pesado soma 20; acerto pelas costas, 6; sobrecarga, 40. Cheia, ele ajoelha por 3 s.
+
+**Treino:** `-- chefe` no fim do comando abre a sala já na onda dele, com um save separado.
+
+**Medido** (IA no lugar do jogador, sem ordens, gás nem loja):
+
+- Já mini-chefe na onda 5: 7 vitórias em 12, com luta de 11 a mais de 148 s e mediana perto de 70 s (o GDD pede 60 a 90). As longas são de poucos
+  sobreviventes atirando na placa de frente.
+- Missões normais: F 5 em 9, E 4 em 9, D 1 em 6. Virou mini-chefe em 4 das 24.
+
+**Defeitos corrigidos:** a loja abria se a equipe e o último mutante caíssem no mesmo golpe; inimigos de cena herdada vazavam nós de som.

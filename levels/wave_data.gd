@@ -9,6 +9,8 @@ extends Resource
 @export var binders: PackedInt32Array = [0]
 ## Reforço que entra pelas costas da equipe quando metade do grupo caiu. Fora da conta do grupo.
 @export var flank: PackedInt32Array = [0]
+## Onda em que o Devorador entra no lugar de um perseguidor, uma vez por missão; 0 = nunca.
+@export var devourer_wave: int = 0
 ## Ondas até a missão terminar.
 @export var mission_waves: int = 5
 ## Quadros de respiro entre uma onda e outra.

@@ -199,7 +199,10 @@ func _physics_process(_delta: float) -> void:
 	for agent: AgentCube in members:
 		agent.gas.state.cost_scale = cheaper
 		_set_aggro(agent)
-		match clock_of(agent).tick(_can_revive(healer, agent), 1.0 / (1.0 - quick)):
+		var reviving: bool = _can_revive(healer, agent)
+		if reviving and clock_of(agent).down:
+			healer.last_aid_frame = Engine.get_physics_frames()
+		match clock_of(agent).tick(reviving, 1.0 / (1.0 - quick)):
 			DownClock.Event.SAVED:
 				agent.get_up(data.revive_health + quick * 0.7)
 				if agent.gas.state.flush():

@@ -12,4 +12,5 @@ brutes = PackedInt32Array(0, 0, 0, 1, 1, 1, 1, 2)
 flank = PackedInt32Array(0, 1, 2, 2, 3, 4, 5, 5)
 pause_frames = 90
 heal_on_clear = 35.0
+devourer_wave = 5
 mission_waves = 5

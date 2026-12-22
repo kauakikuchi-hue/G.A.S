@@ -8,6 +8,9 @@ signal finished
 const DATA: MutationData = preload("res://data/mutation.tres")
 const GROUP: StringName = &"mutation"
 
+## Rugido do mini-chefe: ninguém corta, e a câmera sempre mostra.
+var unstoppable: bool = false
+
 var _roar_left: int = 0
 var _focus_left: int = 0
 var _mutated: bool = false
@@ -22,6 +25,8 @@ static func alive_in(tree: SceneTree) -> int:
 	var total: int = 0
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var one: EnemyMutation = node as EnemyMutation
+		if one._enemy.stats.mutation == EnemyStats.Mutation.NONE:
+			continue
 		if one._enemy.is_alive() and (one.is_roaring() or one.is_mutated()):
 			total += 1
 	return total
@@ -54,7 +59,7 @@ func begin() -> void:
 	_sfx.play()
 	GasFx.ring(_enemy.get_parent(), _enemy.global_position, 2.5)
 	_camera = get_viewport().get_camera_3d() as IsoCamera
-	if _camera and not _camera.focus_used:
+	if _camera and (unstoppable or not _camera.focus_used):
 		_camera.focus_on(_enemy)
 		_focus_left = DATA.focus_frames
 		get_tree().paused = true
@@ -62,7 +67,7 @@ func begin() -> void:
 
 ## Golpe pesado ou queda: não muda.
 func cancel() -> void:
-	if not is_roaring():
+	if not is_roaring() or unstoppable:
 		return
 	_roar_left = 0
 	_sfx.stop()

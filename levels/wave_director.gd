@@ -10,6 +10,8 @@ signal wave_started(number: int)
 const FLANK_WARNING: int = 60
 ## O reforço não entra mais perto que isto do jogador.
 const FLANK_MIN: float = 6.0
+## Depois de "--" na linha de comando: começa na onda do Devorador, já mini-chefe.
+const TRAINING_ARG: String = "chefe"
 const GHOST_COLOR: Color = Color(0.95, 0.2, 0.15, 0.4)
 
 @export var data: WaveData
@@ -23,11 +25,14 @@ const GHOST_COLOR: Color = Color(0.95, 0.2, 0.15, 0.4)
 @export var brute: PackedScene
 @export var shooter: PackedScene
 @export var binder: PackedScene
+@export var devourer: PackedScene
 
 var wave: int = 0
 ## A missão acabou; falta só sair.
 var leaving: bool = false
 var won: bool = false
+## O Devorador entra já como mini-chefe.
+var training: bool = false
 
 var _wave_offset: int = 0
 var _pause_left: int = 0
@@ -47,6 +52,11 @@ var _ghosts: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
+	if TRAINING_ARG in OS.get_cmdline_user_args():
+		# Treino não mexe na run de verdade.
+		RunSave.path = "user://treino_run.json"
+		training = true
+		wave = data.devourer_wave - 1
 	Session.restore(_player)
 	_wave_offset = GradeTable.load_table().of_tag(_player.tag).wave_offset
 	_pause_left = data.pause_frames
@@ -90,6 +100,10 @@ func _start_wave(number: int) -> void:
 	_flank_left = WaveData.count_at(data.flank, wave + _wave_offset)
 	_plan.clear()
 	_clear_ghosts()
+	if training and wave == data.devourer_wave:
+		for enemy: EnemyCube in _alive.duplicate():
+			if enemy is EnemyDevourer:
+				(enemy as EnemyDevourer).feast(_alive.duplicate())
 	wave_started.emit(wave)
 
 
@@ -107,6 +121,8 @@ func _make_plan(number: int) -> void:
 		list.append(charger)
 	for i: int in WaveData.count_at(data.grunts, at):
 		list.append(grunt)
+	if number == data.devourer_wave and list.size() > 3:
+		list[-1] = devourer
 	var points: Array[Vector3] = _far_points()
 	for i: int in list.size():
 		var spread: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * (i / points.size()) * 1.3
@@ -170,6 +186,9 @@ func _spawn(scene: PackedScene, index: int, pos: Vector3) -> void:
 
 
 func _on_enemy_died(enemy: EnemyCube) -> void:
+	# A equipe caiu no mesmo golpe: a missão já acabou.
+	if leaving:
+		return
 	_alive.erase(enemy)
 	Coin.drop(get_parent(), enemy.global_position, enemy.stats.money, _player)
 	if _flank_left > 0 and _flank_wait == 0 and _alive.size() * 2 <= _group_size:

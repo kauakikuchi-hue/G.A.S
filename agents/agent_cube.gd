@@ -18,6 +18,8 @@ const BODY_LAYER: int = 4
 
 ## A câmera, só em quem o jogador controla.
 var camera: IsoCamera
+## Último quadro em que curou ou levantou alguém.
+var last_aid_frame: int = -1000
 ## Congela só este agente por alguns quadros no acerto.
 var hitstop: HitstopClock = HitstopClock.new()
 var wallet: Wallet = Wallet.new()
