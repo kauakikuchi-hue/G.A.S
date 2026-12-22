@@ -1,0 +1,12 @@
+class_name AgentStats
+extends Resource
+## Números de movimento do agente. Valores reais ficam em data/.
+
+## Velocidade máxima andando, em metros por segundo.
+@export var move_speed: float = 5.0
+## Quão rápido chega na velocidade máxima (m/s²).
+@export var acceleration: float = 40.0
+## Quão rápido para quando solta o comando (m/s²).
+@export var deceleration: float = 60.0
+## Quão rápido o corpo vira para a direção do movimento (maior = mais seco).
+@export var turn_sharpness: float = 18.0

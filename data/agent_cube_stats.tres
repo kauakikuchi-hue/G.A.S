@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AgentStats" format=3]
+
+[ext_resource type="Script" path="res://agents/agent_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+move_speed = 5.0
+acceleration = 40.0
+deceleration = 60.0
+turn_sharpness = 18.0
