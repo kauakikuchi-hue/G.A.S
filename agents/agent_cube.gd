@@ -7,10 +7,17 @@ const BODY_LAYER: int = 4
 
 @export var stats: AgentStats
 @export var camera_path: NodePath
-@export var is_player: bool = true
+## Controlado pelo jogador. Pode mudar no meio do combate.
+@export var is_player: bool = true:
+	set(value):
+		is_player = value
+		if is_node_ready():
+			_marker.setup(is_player, tag)
 ## Número e nota do agente, ex.: "1A".
 @export var tag: String = "1A"
 
+## A câmera, só em quem o jogador controla.
+var camera: IsoCamera
 ## Congela só este agente por alguns quadros no acerto.
 var hitstop: HitstopClock = HitstopClock.new()
 var wallet: Wallet = Wallet.new()
@@ -27,7 +34,6 @@ var squad_speed: float = 1.0
 ## Velocidade somada por fora (passo à frente do golpe, empurrão).
 var extra_velocity: Vector3 = Vector3.ZERO
 
-var _camera: IsoCamera
 var _guard: WallGuard = WallGuard.new()
 var _spawn: Vector3 = Vector3.ZERO
 var _down_left: int = 0
@@ -47,7 +53,7 @@ func _ready() -> void:
 	if stats == null:
 		stats = AgentStats.new()
 	if not camera_path.is_empty():
-		_camera = get_node_or_null(camera_path) as IsoCamera
+		camera = get_node_or_null(camera_path) as IsoCamera
 	_marker.setup(is_player, tag)
 	_spawn = global_position
 	damageable.revive(stats.max_health)
@@ -91,7 +97,7 @@ func input_direction() -> Vector3:
 	if not is_player:
 		return move_intent
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var yaw: float = _camera.get_yaw_deg() if _camera else 45.0
+	var yaw: float = camera.get_yaw_deg() if camera else 45.0
 	return MovementMath.input_to_world(input, yaw)
 
 
@@ -190,7 +196,7 @@ func leave_ghost() -> void:
 
 
 func get_camera() -> IsoCamera:
-	return _camera
+	return camera
 
 
 func _reload_slow() -> float:
@@ -206,8 +212,8 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 	hitstop.add_frames(hit.hitstop_frames)
 	velocity += direction * hit.knockback
 	_flash.flash()
-	if _camera:
-		_camera.add_trauma(hit.shake_trauma, direction)
+	if camera:
+		camera.add_trauma(hit.shake_trauma, direction)
 
 
 ## Cai deitado, sem agir, até voltar no ponto de início.

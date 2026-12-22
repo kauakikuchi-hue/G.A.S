@@ -46,6 +46,13 @@ func _ready() -> void:
 	_update()
 
 
+## Quem estiver em cima precisa sair e voltar, para nada ser comprado na troca.
+func set_agent(agent: AgentCube) -> void:
+	_agent = agent
+	_hold = 0
+	_armed = false
+
+
 func set_title(title: String) -> void:
 	_title = title
 

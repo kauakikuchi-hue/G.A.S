@@ -8,11 +8,11 @@ extends Resource
 @export var buy_frames: int = 24
 
 
-## Sorteia ofertas diferentes entre as que servem para o agente agora.
-func pick(agent: AgentCube, rng: RandomNumberGenerator) -> Array[ShopItem]:
+## Sorteia ofertas diferentes entre as que servem agora para alguém da equipe.
+func pick(agents: Array[AgentCube], rng: RandomNumberGenerator) -> Array[ShopItem]:
 	var pool: Array[ShopItem] = []
 	for item: ShopItem in items:
-		if item.is_useful(agent):
+		if agents.any(item.is_useful):
 			pool.append(item)
 	var picked: Array[ShopItem] = []
 	while picked.size() < offers and not pool.is_empty():

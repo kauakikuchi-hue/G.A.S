@@ -30,3 +30,10 @@ extends Resource
 @export var hold_count: int = 2
 ## O líder de IA fecha a retranca quando a vida média cai abaixo disto.
 @export var ai_turtle_below: float = 0.6
+
+## Quanto o aliado se afasta do lugar com a ordem de avançar ou focar, recuar e defender.
+@export var advance_leash: float = 9.0
+@export var retreat_leash: float = 0.8
+@export var defend_leash: float = 2.5
+## Recuando, o grupo se fecha: fração da distância normal da formação.
+@export var retreat_scale: float = 0.6

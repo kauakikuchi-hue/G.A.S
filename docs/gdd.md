@@ -110,6 +110,29 @@ O líder escolhe uma formação para a equipe, como nos jogos de futebol (4-4-2,
 
 **Em aberto:** Decidido: todos os agentes do GAS são descartáveis, são só números. Quando um número morre, o 5 pode revivê-lo (levantá-lo) durante a missão. Se não der tempo, um recruta ocupa aquele número na missão seguinte. Tempo para levantar (decidido): o aliado caído pode ser levantado em até 60 segundos na primeira queda. A cada nova queda do mesmo agente, o tempo cai pela metade (60, 30, 15 e assim por diante). O tempo mínimo é 3 segundos (decidido). Item de emergência: o item que chama o herói sem o 3 existe no mundo do jogo, mas ainda não pode ser comprado e não será feito agora; preço e mecânica ficam para uma etapa futura. Se o 5 e o 3 morrerem juntos, nada muda: a missão segue até todo mundo morrer. Se o herói pode ser chamado, o jogador chama; se não pode, continua jogando sem ele. Sem tela de escolha e sem explicação (decidido).
 
+### Jogando solo: a equipe é sua
+
+Quem joga sozinho comanda os cinco agentes, não só um. Decidido por você: o jogador solo mexe nas builds da própria equipe e alterna entre quem controla durante o combate.
+
+- **Trocar de agente (decidido):** a qualquer momento da missão, o jogador assume outro número que esteja de pé. Quem ele deixa passa para a IA.
+- **Quando o controlado cai (proposta):** o controle passa sozinho para outro agente de pé. O 5 fica por último, para seguir livre e levantar os outros.
+- **Builds da equipe (decidido):** cada número guarda o próprio corpo, poder, doença e melhorias entre missões. O que se compra na loja vale para quem está sendo controlado. O dinheiro é da equipe.
+- **Quem não foi salvo:** perde a build e volta como recruta. Se a equipe inteira cai, só metade do dinheiro passa adiante.
+- **Aliados previsíveis (decidido):** sem ordem, a IA fica no lugar da formação e atira dali. Ela não sai atrás de inimigo por conta própria.
+
+Ordens para os aliados (proposta):
+
+| Ordem | O que os aliados fazem |
+| --- | --- |
+| Focar | Todos atacam o inimigo marcado, até ele cair |
+| Avançar | Saem da formação e vão até os inimigos |
+| Recuar | Voltam para perto do jogador, com o grupo fechado |
+| Defender | Seguram o lugar onde a ordem foi dada, mesmo se o jogador sair |
+
+As ordens passam pela voz do 1: com ele no chão, ninguém obedece. Por isso as quatro ordens deixam de ser compradas no caminho Comando do 1, que passa a melhorar a obediência e a resposta dos aliados.
+
+**Em aberto:** como se escolhe entre os 3 caminhos de cada número, e quando. No co-op, falta definir se o jogador pode assumir um agente da IA.
+
 ## Caminhos de habilidade por número (rascunho)
 
 Tudo aqui é proposta minha, a partir do que você descreveu para cada número. Cada número tem 3 caminhos; o jogador escolhe em qual investir ao subir de nível. As habilidades de base (dano, vida, velocidade, tolerância ao gás) ficam fora desta tabela.

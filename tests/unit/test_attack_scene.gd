@@ -41,12 +41,15 @@ func test_nada_acerta_antes_do_ativo() -> void:
 
 func test_acerto_congela_os_dois_e_empurra_o_boneco() -> void:
 	var start_z: float = _dummy.global_position.z
-	watch_signals(_attack())
+	# Conferido no instante do acerto: com o computador ocupado, a espera volta tarde demais.
+	var frozen: Array[bool] = []
+	var note: Callable = func() -> void:
+		frozen.append(_agent.hitstop.is_frozen())
+		frozen.append(_dummy.hitstop.is_frozen())
+	_dummy.get_node("Damageable").connect("damaged", note.unbind(3), CONNECT_DEFERRED)
 	_attack().request()
-	await wait_for_signal(_attack().hit_landed, 1.0)
-	assert_true(_agent.hitstop.is_frozen(), "quem bate congela")
-	assert_true(_dummy.hitstop.is_frozen(), "quem apanha congela")
-	await wait_physics_frames(6)
+	await wait_physics_frames(30)
+	assert_eq(frozen, [true, true] as Array[bool], "quem bate e quem apanha congelam")
 	assert_lt(_dummy.global_position.z, start_z - 0.1, "boneco foi empurrado para longe")
 
 

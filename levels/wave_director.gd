@@ -38,6 +38,7 @@ func _ready() -> void:
 	if _squad:
 		_squad.assemble(_player)
 		_squad.wiped.connect(_fail)
+		_squad.control_changed.connect(_on_control_changed)
 	else:
 		_player.damageable.died.connect(_fail)
 
@@ -50,8 +51,6 @@ func _physics_process(_delta: float) -> void:
 	if not _alive.is_empty():
 		return
 	if _shop and _shop.is_open():
-		if _is_player_out():
-			_shop.close()
 		return
 	if leaving:
 		_leave()
@@ -116,13 +115,20 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 	get_tree().call_group(Coin.GROUP, "rush")
 	leaving = wave >= data.mission_waves
 	won = leaving
-	if _shop and not _is_player_out():
-		_shop.open(_player, "VOLTAR AO CLUBE" if leaving else "ONDA %d" % (wave + 1))
+	if _squad:
+		_squad.control.leave_fallen()
+	if _shop:
+		var team: Array[AgentCube] = []
+		if _squad:
+			team = _squad.standing()
+		_shop.open(_player, "VOLTAR AO CLUBE" if leaving else "ONDA %d" % (wave + 1), team)
 
 
-## Se o jogador não volta mais nesta missão (os aliados seguem sem ele).
-func _is_player_out() -> bool:
-	return _squad != null and _squad.is_lost(_player)
+func _on_control_changed(agent: AgentCube) -> void:
+	_player = agent
+	get_tree().call_group(Coin.GROUP, "retarget", agent)
+	if _shop:
+		_shop.set_agent(agent)
 
 
 func _fail() -> void:
@@ -138,18 +144,20 @@ func _fail() -> void:
 	_pause_left = data.pause_frames
 
 
-## Volta ao clube. Quem ficou no chão é trocado por um recruta, que herda parte do
-## dinheiro; o pagamento da missão vem depois disso, inteiro.
+## Volta ao clube. Quem se perdeu é trocado por um recruta. Se a equipe inteira caiu, só
+## parte do dinheiro passa adiante.
 func _leave() -> void:
 	_pause_left -= 1
 	if _pause_left > 0 and not won:
 		return
 	leaving = false
 	wave = 0
+	if _squad:
+		_squad.control.leave_fallen()
 	var lost: int = _squad.casualties() if _squad else int(not won)
 	if _player.is_down():
 		_player.get_up(1.0)
 		_player.wallet.inherit(_player.stats.money_kept)
 		_player.new_recruit()
 	Session.finish_mission(_player, won, lost)
-	Session.travel(get_parent(), _player, Session.LOBBY)
+	Session.travel(get_parent(), _player, Session.LOBBY, _squad)

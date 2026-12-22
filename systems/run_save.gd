@@ -9,22 +9,66 @@ const DATA_DIR: String = "res://data/"
 static var path: String = "user://run.json"
 
 
-static func write(tag: String, money: int, reload_time: float, old: String, gas: GasState) -> void:
-	var data: Dictionary = {
-		"version": VERSION,
-		"tag": tag,
-		"money": money,
-		"reload_time": reload_time,
-		"promoted_from": old,
+static func write(tag: String, money: int, old: String, members: Dictionary) -> void:
+	var saved: Dictionary = {}
+	for number: int in members:
+		saved[str(number)] = _member_data(members[number])
+	# O número do jogador também fica na raiz, como nos arquivos antigos.
+	var data: Dictionary = _member_data(members[tag.to_int()])
+	(
+		data
+		. merge(
+			{
+				"version": VERSION,
+				"tag": tag,
+				"money": money,
+				"promoted_from": old,
+				"members": saved,
+			}
+		)
+	)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data, "\t"))
+
+
+static func _member_data(member: Dictionary) -> Dictionary:
+	var gas: GasState = member["gas"]
+	return {
+		"reload_time": member["reload_time"],
 		"body": gas.body.resource_path,
 		"power": gas.power.resource_path,
 		"disease": gas.disease.resource_path if gas.disease else "",
 		"max_fraction": gas.max_fraction,
 		"revealed": gas.revealed,
 	}
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data, "\t"))
+
+
+## A equipe guardada, por número. Vazio se nem o número do jogador se aproveita.
+static func members_from(data: Dictionary, settings: GasSettings) -> Dictionary:
+	if data.is_empty():
+		return {}
+	var own: Dictionary = _member_from(data, settings)
+	if own.is_empty():
+		return {}
+	var members: Dictionary = {}
+	var saved: Dictionary = data["members"] if data.get("members") is Dictionary else {}
+	for number: int in range(1, 6):
+		if not saved.get(str(number)) is Dictionary:
+			continue
+		var member: Dictionary = _member_from(saved[str(number)], settings)
+		if not member.is_empty():
+			members[number] = member
+	members[str(data["tag"]).to_int()] = own
+	return members
+
+
+static func _member_from(data: Dictionary, settings: GasSettings) -> Dictionary:
+	var gas: GasState = gas_from(data, settings)
+	if gas == null:
+		return {}
+	var reload: float = clampf(float(data.get("reload_time", 1.0)), 0.1, 1.0)
+	return {"gas": gas, "reload_time": reload}
 
 
 ## Vazio se não há run guardada ou se o arquivo não serve.

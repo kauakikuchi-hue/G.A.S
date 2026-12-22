@@ -4,6 +4,8 @@ extends Node3D
 ## levantar. Sem ninguém de pé, a missão acabou.
 
 signal wiped
+## O jogador passou a controlar outro agente.
+signal control_changed(agent: AgentCube)
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
 const LEADER: int = 1
@@ -15,9 +17,18 @@ const SIZE: int = 5
 
 var player: AgentCube
 var members: Array[AgentCube] = []
+var control: SquadControl = SquadControl.new()
+var orders: SquadOrders = SquadOrders.new()
+
+## O jogador escolheu a formação; a IA do 1 não troca mais nesta missão.
+var formation_chosen: bool = false
 
 var _clocks: Dictionary = {}
 var _formation: int = 0
+## Lugares da formação: quem sai do controle fica com o lugar de quem entrou.
+var _slots: Array[AgentCube] = []
+## Quem o jogador controlou nesta onda (gasta as próprias balas).
+var _driven: Array[AgentCube] = []
 ## Para onde o grupo anda: a frente da formação.
 var _heading: Vector3 = Vector3.FORWARD
 
@@ -25,7 +36,8 @@ var _heading: Vector3 = Vector3.FORWARD
 ## Monta a equipe em volta do jogador, com os números que faltam.
 func assemble(player_agent: AgentCube) -> void:
 	player = player_agent
-	_enlist(player)
+	_driven = [player]
+	_enlist(player, Squad.SIZE)
 	var slot: int = 0
 	for n: int in range(1, SIZE + 1):
 		if n == player.number():
@@ -34,14 +46,32 @@ func assemble(player_agent: AgentCube) -> void:
 		ally.is_player = false
 		ally.tag = "%d%s" % [n, player.tag.right(1)]
 		var around: Vector3 = Vector3.BACK.rotated(Vector3.UP, slot * TAU / 4.0 + 0.4) * 2.2
+		ally.wallet = player.wallet
 		ally.position = to_local(player.global_position + around)
 		add_child(ally)
-		var mind: AgentBrain = AgentBrain.new()
-		mind.setup(self, brain, slot)
-		mind.name = "Brain"
-		ally.add_child(mind)
-		_enlist(ally)
+		_enlist(ally, slot)
+		_slots.append(ally)
 		slot += 1
+	control.setup(self)
+	add_child(control)
+	orders.setup(self)
+	add_child(orders)
+
+
+## Chamado por SquadControl: `agent` vira o centro do grupo.
+func change_player(agent: AgentCube) -> void:
+	var old: AgentCube = player
+	player = agent
+	_slots[_slots.find(agent)] = old
+	if agent not in _driven:
+		_driven.append(agent)
+	_set_aggro(old)
+	_set_aggro(agent)
+	control_changed.emit(agent)
+
+
+func has_leader() -> bool:
+	return _standing_number(LEADER) != null
 
 
 func standing() -> Array[AgentCube]:
@@ -83,9 +113,13 @@ func slot_spot(agent: AgentCube) -> Vector3:
 	var anchor: AgentCube = leader_for(agent)
 	if anchor == null:
 		return agent.global_position
-	var index: int = maxi(members.find(agent) - 1, 0)
-	var turn: Basis = Basis.looking_at(_heading, Vector3.UP)
-	return anchor.global_position + turn * formation().slots[index]
+	var center: Vector3 = anchor.global_position
+	if orders.kind == SquadOrders.Kind.DEFEND:
+		center = orders.point
+	var offset: Vector3 = formation().slots[maxi(_slots.find(agent), 0)]
+	if orders.kind == SquadOrders.Kind.RETREAT:
+		offset *= data.retreat_scale
+	return center + Basis.looking_at(_heading, Vector3.UP) * offset
 
 
 func in_place(agent: AgentCube) -> bool:
@@ -96,7 +130,7 @@ func in_place(agent: AgentCube) -> bool:
 
 ## A formação vale com o 1 de pé e gente bastante na posição.
 func formation_holds() -> bool:
-	if _standing_number(LEADER) == null or player.is_down():
+	if not has_leader() or player.is_down():
 		return false
 	var count: int = 0
 	for agent: AgentCube in members:
@@ -139,12 +173,13 @@ func leader_for(agent: AgentCube) -> AgentCube:
 	return null
 
 
-## Respiro entre ondas: vida para quem está de pé e balas para os aliados.
+## Respiro entre ondas: vida para quem está de pé e balas para quem só a IA controlou.
 func rest(health: float) -> void:
 	for agent: AgentCube in standing():
 		agent.damageable.heal(health)
-		if agent != player:
+		if agent not in _driven:
 			agent.shot.refill_reserve()
+	_driven = [player]
 
 
 func _physics_process(_delta: float) -> void:
@@ -154,16 +189,18 @@ func _physics_process(_delta: float) -> void:
 		match clock_of(agent).tick(_can_revive(healer, agent)):
 			DownClock.Event.SAVED:
 				agent.get_up(data.revive_health)
-				_update_camera()
 			DownClock.Event.LOST:
 				_bury(agent)
 
 
-func _enlist(agent: AgentCube) -> void:
+func _enlist(agent: AgentCube, think_order: int) -> void:
 	members.append(agent)
 	agent.waits_for_medic = true
-	if agent != player and agent.number() == MEDIC:
-		agent.damageable.aggro = data.medic_aggro
+	_set_aggro(agent)
+	var mind: AgentBrain = AgentBrain.new()
+	mind.setup(self, brain, think_order)
+	mind.name = "Brain"
+	agent.add_child(mind)
 	_clocks[agent] = DownClock.new(data)
 	agent.damageable.died.connect(_on_fell.bind(agent))
 	var ability: AgentAbility = AgentAbility.new()
@@ -188,7 +225,6 @@ func _on_fell(agent: AgentCube) -> void:
 			if clock_of(other).down:
 				clock_of(other).give_up()
 				_bury(other)
-	_update_camera()
 	if standing().is_empty():
 		wiped.emit()
 
@@ -197,19 +233,14 @@ func _bury(agent: AgentCube) -> void:
 	(agent.get_node("Marker") as Node3D).visible = false
 
 
-## Com o jogador no chão, a câmera acompanha quem ainda luta.
-func _update_camera() -> void:
-	var camera: IsoCamera = player.get_camera()
-	if camera == null:
-		return
-	var watched: AgentCube = player
-	if player.is_down():
-		var up: Array[AgentCube] = standing()
-		if medic():
-			watched = medic()
-		elif not up.is_empty():
-			watched = up[0]
-	camera.follow(watched)
+## Quem o jogador controla chama mais atenção dos inimigos.
+func _set_aggro(agent: AgentCube) -> void:
+	if agent == player:
+		agent.damageable.aggro = 1.0
+	elif agent.number() == MEDIC:
+		agent.damageable.aggro = data.medic_aggro
+	else:
+		agent.damageable.aggro = agent.stats.ally_aggro
 
 
 func _closer(from: Vector3, a: AgentCube, b: AgentCube) -> bool:
@@ -232,10 +263,20 @@ func _update_formation() -> void:
 	var walk: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
 	if walk.length() > 1.0:
 		var angle: float = _heading.signed_angle_to(walk, Vector3.UP)
-		_heading = _heading.rotated(Vector3.UP, angle * 0.08).normalized()
+		# Em combate o grupo gira devagar: o jogador anda para todo lado e eles não.
+		var turn: float = 0.015 if _in_combat() else 0.08
+		_heading = _heading.rotated(Vector3.UP, angle * turn).normalized()
 	for agent: AgentCube in members:
 		agent.squad_speed = formation().speed if _has_bonus(agent) else 1.0
 	var camera: IsoCamera = player.get_camera()
 	if camera:
 		var eyes: float = data.sniper_vision if player.number() == 2 else 1.0
 		camera.vision = eyes * (formation().vision if _has_bonus(player) else 1.0)
+
+
+func _in_combat() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var body: Damageable = node as Damageable
+		if body and body.team == Damageable.Team.ENEMY and body.is_alive():
+			return true
+	return false

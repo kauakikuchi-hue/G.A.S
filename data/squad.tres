@@ -23,3 +23,7 @@ formations = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtRes
 hold_distance = 2.2
 hold_count = 2
 ai_turtle_below = 0.6
+advance_leash = 9.0
+retreat_leash = 0.8
+defend_leash = 2.5
+retreat_scale = 0.6

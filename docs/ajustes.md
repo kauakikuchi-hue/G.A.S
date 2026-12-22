@@ -234,3 +234,29 @@ A chance de esquiva dos aliados caiu de 60% para 45%.
 
 **Dificuldade medida** (IA no lugar do jogador, sem gás nem loja): F 4 em 4, E 3 em 4, D 1 em 4. São poucas partidas por
 grau, então serve de direção, não de número exato.
+
+## 22/12/2026: a equipe na mão do jogador
+
+O dono jogou a primeira parte da rodada tática: dificuldade boa, mas ainda pouco tático, atirador injusto ou chato e aliados "muito
+aleatórios". Pediu para o jogador solo mexer nas builds da equipe e alternar entre quem controla no combate.
+
+- **Trocar de agente** a qualquer momento. Se o controlado cai, 0,7 s depois o controle passa para o mais perto de pé, com o 5 por último.
+- **Ordens** focar, avançar, recuar e defender, só com o 1 de pé. Estavam no GDD como caminho comprado do 1.
+- **Aliados previsíveis:** ficam no lugar da formação e atiram dali, mantêm o mesmo alvo até ele cair e só vão atrás com ordem. Em combate,
+  a formação gira devagar. Se o jogador escolhe a formação, a IA do 1 não troca mais.
+- **Cada número guarda** gás, doença e melhorias entre missões e no vestiário. O dinheiro é da equipe. Entre ondas, só quem a IA controlou a onda
+  inteira ganha balas de graça.
+- **Tanque preso:** ele empurrava a ponta do muro fino para sempre, e a onda não acabava. Corrigido, com teste.
+
+| Atirador | Antes | Agora |
+| --- | --- | --- |
+| Dano | 32 | 26 |
+| Linha seguindo, depois travada | 0,8 s e 0,23 s | 0,83 s e 0,37 s |
+| Espera depois do tiro | 0,6 s | 1,25 s |
+| Velocidade | 3,6 | 3,2 |
+
+A linha ficou mais grossa. Ele não atira de fora da tela, só um por vez mira em cada agente, e para de fugir de quem chega a 2,4 m.
+
+**Dificuldade medida** (IA no lugar do jogador, sem ordens, gás nem loja): F 3 em 4, E 4 em 4, D 1 em 4.
+
+**Falta:** os 3 caminhos de cada número e a tela para escolhê-los, e botões de ordem no toque.

@@ -7,6 +7,8 @@ const THINK_FRAMES: int = 12
 const PERSONAL_SPACE: float = 1.3
 
 var data: BrainData
+## Joga também pelo agente do jogador (simulação de missão).
+var plays_for_player: bool = false
 
 var _squad: Squad
 var _target: Damageable
@@ -19,6 +21,8 @@ var _strafe: float = 1.0
 var _threat: EnemyCube
 var _will_dodge: bool = false
 var _busy_reviving: bool = false
+## Voltando para o lugar na formação.
+var _returning: bool = false
 var _steer: WallSteer = WallSteer.new()
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
@@ -37,14 +41,15 @@ func setup(squad: Squad, brain_data: BrainData, slot_index: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _is_controlled() and not plays_for_player:
+		return
 	_agent.move_intent = Vector3.ZERO
 	if _agent.is_down():
 		return
 	_think -= 1
 	if _think <= 0:
 		_think = THINK_FRAMES
-		var body: Node3D = _aim.find_target()
-		_target = body.get_node("Damageable") as Damageable if body else null
+		_target = _choose_target()
 	if not is_instance_valid(_target) or not _target.is_alive():
 		_target = null
 	_use_ability()
@@ -52,6 +57,22 @@ func _physics_process(_delta: float) -> void:
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
 	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
 	_shoot(left >= 0)
+
+
+func _is_controlled() -> bool:
+	return _squad.player == _agent
+
+
+## O alvo da ordem primeiro. Sem ordem, fica no mesmo até ele cair ou se esconder.
+func _choose_target() -> Damageable:
+	var marked: Damageable = _squad.orders.target
+	if marked and is_instance_valid(marked) and marked.is_alive():
+		return marked
+	if is_instance_valid(_target) and _target.is_alive() and _aim.can_see(_target.body()):
+		if not _target.blocks(_target.body().global_position - _agent.global_position):
+			return _target
+	var body: Node3D = _aim.find_target()
+	return body.get_node("Damageable") as Damageable if body else null
 
 
 ## Quadros até o golpe mais próximo que vai acertar este agente; -1 se não há perigo.
@@ -78,7 +99,7 @@ func _use_ability() -> void:
 		if _think == THINK_FRAMES and _ability().most_wounded(_squad.data.ai_heal_below):
 			_ability().request()
 		return
-	if _agent.number() != Squad.LEADER:
+	if _agent.number() != Squad.LEADER or _squad.formation_chosen:
 		return
 	_formation_wait -= 1
 	if _formation_wait > 0:
@@ -111,13 +132,21 @@ func _travel() -> Vector3:
 		_busy_reviving = here.distance_to(fallen.global_position) < 3.0
 		return _go_to(fallen.global_position, 1.0)
 	var spot: Vector3 = _squad.slot_spot(_agent)
-	if _target == null or here.distance_to(spot) > _squad.formation().leash:
+	if _is_controlled():
+		return _fight_position(here, true) if _target else Vector3.ZERO
+	var away: float = here.distance_to(spot)
+	if away > _squad.orders.leash():
+		_returning = true
+	elif away < 0.8:
+		_returning = false
+	if _target == null or _returning:
 		return _go_to(spot, 0.5)
-	return _fight_position(here)
+	return _fight_position(here, _squad.orders.chases())
 
 
-## Perto demais recua, longe demais chega, e anda de lado se a linha de tiro está tapada.
-func _fight_position(here: Vector3) -> Vector3:
+## Perto demais recua, e anda de lado se a linha de tiro está tapada. Só vai até um alvo
+## longe quando `chase`; senão, atira do lugar.
+func _fight_position(here: Vector3, chase: bool) -> Vector3:
 	var to: Vector3 = _target.body().global_position - here
 	to.y = 0.0
 	var dist: float = to.length()
@@ -132,8 +161,8 @@ func _fight_position(here: Vector3) -> Vector3:
 		return (side + dir * 0.2).normalized()
 	if dist < wanted - 1.5:
 		return (side * 0.7 - dir).normalized()
-	if dist > wanted + 1.0:
-		return dir
+	if chase and (dist > wanted + 1.0 or not _aim.can_see(_target.body())):
+		return _steer.steer(_agent, dir, dist, 0.45)
 	return side * 0.7 if _ally_in_line(dir) else Vector3.ZERO
 
 

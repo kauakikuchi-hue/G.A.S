@@ -10,6 +10,7 @@ const LOW_AMMO_COLOR: Color = Color(1.0, 0.55, 0.2)
 
 @export var player_path: NodePath
 @export var director_path: NodePath
+@export var squad_path: NodePath = ^"../Squad"
 
 var _hurt: float = 0.0
 
@@ -19,20 +20,31 @@ var _hurt: float = 0.0
 @onready var _weapon: Label = $Weapon
 @onready var _money: Label = $Money
 @onready var _player: AgentCube = get_node(player_path)
-@onready var _shot: AgentShot = get_node(player_path).get_node("Shot")
-@onready var _damageable: Damageable = get_node(player_path).get_node("Damageable")
 
 
 func _ready() -> void:
-	_damageable.damaged.connect(_on_damaged)
+	_player.damageable.damaged.connect(_on_damaged)
+	var squad: Squad = get_node_or_null(squad_path)
+	if squad:
+		squad.control_changed.connect(_bind)
 	var director: WaveDirector = get_node(director_path)
 	director.wave_started.connect(_on_wave)
+
+
+## O jogador trocou de agente.
+func _bind(agent: AgentCube) -> void:
+	_player.damageable.damaged.disconnect(_on_damaged)
+	_player = agent
+	_player.damageable.damaged.connect(_on_damaged)
+	_hurt = 0.0
+	($Gas as GasPanel).bind(agent)
 
 
 func _process(delta: float) -> void:
 	_hurt = move_toward(_hurt, 0.0, delta * 2.2)
 	var low: float = 0.0
-	if _damageable.health <= _damageable.max_health * LOW_HEALTH:
+	var life: Damageable = _player.damageable
+	if life.health <= life.max_health * LOW_HEALTH:
 		low = 0.3 + 0.12 * sin(Time.get_ticks_msec() / 130.0)
 	(_overlay.material as ShaderMaterial).set_shader_parameter("strength", maxf(_hurt, low))
 	_update_ammo()
@@ -40,7 +52,7 @@ func _process(delta: float) -> void:
 
 
 func _update_ammo() -> void:
-	var mag: WeaponMagazine = _shot.magazine
+	var mag: WeaponMagazine = _player.shot.magazine
 	_weapon.text = mag.data.display_name
 	if mag.reserve >= 0:
 		_weapon.text += "  +%d" % mag.reserve

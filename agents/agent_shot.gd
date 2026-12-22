@@ -49,10 +49,8 @@ func _ready() -> void:
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
 	_sfx.stream = SfxSynth.make_hit()
-	_sfx.volume_db = -8.0 if _agent.is_player else -18.0
 	add_child(_sfx)
 	_sfx_reload.stream = SfxSynth.make_click()
-	_sfx_reload.volume_db = -8.0 if _agent.is_player else -24.0
 	add_child(_sfx_reload)
 	equip_for_number(_agent.number())
 
@@ -191,6 +189,7 @@ func play_coin() -> void:
 
 func _click(pitch: float) -> void:
 	_sfx_reload.pitch_scale = pitch
+	_sfx_reload.volume_db = -8.0 if _agent.is_player else -24.0
 	_sfx_reload.play()
 
 
@@ -210,6 +209,7 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	_tracer_left = TRACER_FRAMES
 	_agent.recoil(dir)
 	_sfx.pitch_scale = magazine.data.sound_pitch
+	_sfx.volume_db = -8.0 if _agent.is_player else -18.0
 	_sfx.play()
 	var target: Damageable = AgentAim.damageable_of(hit)
 	var stopped: bool = target != null and shot.is_shot and target.blocks(dir)

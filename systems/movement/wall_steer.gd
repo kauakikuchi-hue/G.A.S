@@ -25,7 +25,8 @@ func steer(body: CharacterBody3D, dir: Vector3, distance: float, half_width: flo
 func _is_clear(body: CharacterBody3D, dir: Vector3, distance: float, half_width: float) -> bool:
 	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state
 	var side: Vector3 = dir.cross(Vector3.UP) * half_width
-	for offset: Vector3 in [Vector3.ZERO, side, -side]:
+	# Raios mais juntos que a parede mais fina: senão, a ponta dela passa entre dois.
+	for offset: Vector3 in [Vector3.ZERO, side, -side, side * 0.5, side * -0.5]:
 		var from: Vector3 = body.global_position + HEIGHT + offset
 		var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 			from, from + dir * distance, WALLS

@@ -109,7 +109,7 @@ func test_ofertas_sao_uteis_e_diferentes() -> void:
 	_agent.gas.request()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	for i: int in 20:
-		var offers: Array[ShopItem] = _data.pick(_agent, rng)
+		var offers: Array[ShopItem] = _data.pick([_agent] as Array[AgentCube], rng)
 		assert_eq(offers.size(), 3)
 		assert_true(offers[0] != offers[1] and offers[1] != offers[2] and offers[0] != offers[2])
 

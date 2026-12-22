@@ -70,7 +70,9 @@ func _next_of(number: int) -> int:
 
 
 func _next_number() -> void:
-	_player.become_number(_next_of(_player.number()))
+	Session.swap_number(_player, _next_of(_player.number()))
+	if get_tree().current_scene == self:
+		Session.save()
 	_update_lockers()
 
 

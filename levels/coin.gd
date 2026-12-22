@@ -36,6 +36,11 @@ func rush() -> void:
 	_flying = true
 
 
+## O jogador trocou de agente: a moeda procura o novo.
+func retarget(agent: AgentCube) -> void:
+	_agent = agent
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	var disc: CylinderMesh = CylinderMesh.new()

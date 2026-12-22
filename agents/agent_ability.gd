@@ -19,7 +19,6 @@ func setup(squad: Squad) -> void:
 func _ready() -> void:
 	_sfx.stream = SfxSynth.make_click()
 	_sfx.pitch_scale = 0.7
-	_sfx.volume_db = -6.0 if _agent.is_player else -20.0
 	add_child(_sfx)
 
 
@@ -41,7 +40,8 @@ func request() -> void:
 		_heal()
 	elif _agent.number() == Squad.LEADER:
 		_squad.next_formation()
-		_sfx.play()
+		_squad.formation_chosen = true
+		_play()
 
 
 ## Quem está pior por perto, contando o próprio médico; null se ninguém precisa.
@@ -68,4 +68,9 @@ func _heal() -> void:
 	GasFx.ring(_agent.get_parent(), spot, 1.6, HEAL_COLOR)
 	var chest: Vector3 = Vector3.UP * 0.5
 	GasFx.bolt(_agent.get_parent(), _agent.global_position + chest, spot + chest, HEAL_COLOR)
+	_play()
+
+
+func _play() -> void:
+	_sfx.volume_db = -6.0 if _agent.is_player else -20.0
 	_sfx.play()

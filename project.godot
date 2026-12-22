@@ -70,6 +70,46 @@ ability={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":3)]
 }
+member_1={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":49)]
+}
+member_2={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":50)]
+}
+member_3={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":51)]
+}
+member_4={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":52)]
+}
+member_5={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":53)]
+}
+next_member={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
+}
+order_focus={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":90), Object(InputEventJoypadButton,"device":-1,"button_index":13)]
+}
+order_advance={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":88), Object(InputEventJoypadButton,"device":-1,"button_index":11)]
+}
+order_retreat={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":67), Object(InputEventJoypadButton,"device":-1,"button_index":12)]
+}
+order_defend={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":86), Object(InputEventJoypadButton,"device":-1,"button_index":14)]
+}
 new_recruit={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":84)]

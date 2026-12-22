@@ -2,6 +2,7 @@ extends GutTest
 ## Equipe de cinco: janela de levantar, só o 5 levanta, e a IA não fere aliado.
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
+const BRUTE: PackedScene = preload("res://enemies/enemy_brute.tscn")
 const ROOM: PackedScene = preload("res://levels/test_room.tscn")
 
 var _squad: Squad
@@ -192,8 +193,25 @@ func test_bruto_contorna_a_parede_comprida() -> void:
 	var player: AgentCube = room.get_node("Player")
 	player.global_position = Vector3(-2.6, 0.0, 6.4)
 	player.damageable.invulnerable = true
-	var brute: EnemyCube = (load("res://enemies/enemy_brute.tscn") as PackedScene).instantiate()
+	var brute: EnemyCube = BRUTE.instantiate()
 	brute.position = Vector3(-5.7, 0.0, -4.6)
 	room.add_child(brute)
 	await wait_until(func() -> bool: return brute.global_position.z > -1.0, 15.0)
 	assert_gt(brute.global_position.z, -1.0)
+
+
+func test_bruto_nao_trava_na_ponta_da_parede_fina() -> void:
+	_squad.free()
+	_player.free()
+	var room: Node = ROOM.instantiate()
+	(room.get_node("WaveDirector") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	(room.get_node("Squad") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(room)
+	for agent: AgentCube in (room.get_node("Squad") as Squad).members:
+		agent.global_position = Vector3(-10.2, 0.0, -2.5)
+		agent.damageable.invulnerable = true
+	var brute: EnemyCube = BRUTE.instantiate()
+	brute.position = Vector3(1.4, 0.0, -2.456)
+	room.add_child(brute)
+	await wait_until(func() -> bool: return brute.global_position.x < -1.0, 8.0)
+	assert_lt(brute.global_position.x, -1.0)

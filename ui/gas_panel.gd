@@ -12,6 +12,10 @@ const OUTLINE: Color = Color(0.08, 0.08, 0.1)
 @onready var _gas: AgentGas = get_node(player_path).get_node("Gas")
 
 
+func bind(agent: AgentCube) -> void:
+	_gas = agent.gas
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 

@@ -6,14 +6,16 @@ extends EnemyCube
 const HEIGHT: Vector3 = Vector3(0.0, 0.5, 0.0)
 ## Paredes e agentes. Outros mutantes não param o tiro.
 const SHOT_MASK: int = 5
-const THIN: float = 0.05
-const LOCKED: float = 0.16
+const THIN: float = 0.09
+const LOCKED: float = 0.22
 const FIRED: float = 0.3
 ## Folga em volta da linha travada em que um agente ainda apanha.
 const DANGER_WIDTH: float = 1.2
 ## Espera quando perde o alvo sem atirar.
 const LOST_FRAMES: int = 25
 const FADE_FRAMES: int = 8
+## Alcançado a esta distância, ele para de fugir.
+const CORNERED: float = 2.4
 
 var _rest: int = 0
 var _fired: bool = false
@@ -71,7 +73,8 @@ func _chase() -> Vector3:
 		dir = _steer.steer(self, dir, dist, stats.body_size.x * 0.5)
 		_face(dir)
 		return dir * stats.move_speed
-	if _rest == 0 and target.claim_attack(self):
+	var ready_to_aim: bool = _rest == 0 and _is_on_screen() and _is_free(target)
+	if ready_to_aim and target.claim_attack(self):
 		_target = target
 		_start_attack(dir)
 		return Vector3.ZERO
@@ -79,11 +82,29 @@ func _chase() -> Vector3:
 	return _reposition(dir, dist)
 
 
-## Recua se o alvo chegou perto; senão, anda de lado para não atirar do mesmo lugar.
+## Ninguém leva tiro de quem não dá para ver.
+func _is_on_screen() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	return camera == null or camera.is_position_in_frustum(global_position + HEIGHT)
+
+
+## Um atirador por vez em cada agente.
+func _is_free(target: Damageable) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var other: EnemyShooter = node.get_parent() as EnemyShooter
+		if other and other != self and other.is_attacking() and other._target == target:
+			return false
+	return true
+
+
+## Recua se o alvo chegou perto, mas não foge de quem o alcançou; senão, anda
+## de lado para não atirar do mesmo lugar.
 func _reposition(dir: Vector3, dist: float) -> Vector3:
 	if is_on_wall() and get_wall_normal().dot(dir.cross(Vector3.UP) * _circle_side) < -0.3:
 		_circle_side = -_circle_side
 	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
+	if dist < CORNERED:
+		return Vector3.ZERO
 	if dist < stats.keep_distance:
 		return (side * 0.5 - dir).normalized() * stats.move_speed
 	return side * stats.move_speed * 0.7

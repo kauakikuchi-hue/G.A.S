@@ -21,9 +21,8 @@ func _go() -> void:
 	var d: WaveDirector = room.get_node("WaveDirector")
 	var shop: Shop = room.get_node("Shop")
 	if a[0] == "brain":
-		var b: AgentBrain = AgentBrain.new()
-		b.setup(sq, sq.brain, 1)
-		p.add_child(b)
+		for m: AgentCube in sq.members:
+			(m.get_node("Brain") as AgentBrain).plays_for_player = true
 	var falls: int = 0
 	var frames: int = 0
 	var out: String = ""

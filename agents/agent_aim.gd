@@ -58,6 +58,12 @@ func find_target() -> Node3D:
 	return bodies[i] if i >= 0 else null
 
 
+## Se dá para atirar neste corpo: ao alcance da mira e sem parede no meio.
+func can_see(body: Node3D) -> bool:
+	var dist: float = _agent.global_position.distance_to(body.global_position)
+	return dist <= settings.assist_range and not _wall_between(body)
+
+
 ## Primeira coisa que o tiro encontra nessa direção (vazio se nada).
 func cast(dir: Vector3, reach: float) -> Dictionary:
 	var from: Vector3 = _agent.global_position + EYE
