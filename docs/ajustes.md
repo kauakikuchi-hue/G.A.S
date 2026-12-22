@@ -37,3 +37,24 @@ A pesquisa não achou os tempos exatos dos golpes do Hades: os números acima s�
 
 O dono jogou depois da segunda rodada e respondeu "Está divertido". Os quadros por segundo passam da meta no PC
 (ver `medicoes.md`). Próximo passo do plano: item 5 dos Primeiros passos, núcleo de regras e dados.
+
+## 21/12/2026: munição e recarga por arma, pedido do dono
+
+Armas por número, como no GDD: pistola (1, 3 e 5), rifle de precisão (2) e rifle de assalto (4). Dados em
+`data/weapon_*.tres` (pente e recarga) e `data/attack_pistol.tres`, `attack_sniper.tres`, `attack_rifle.tres` (tiro).
+
+| Arma | Pente | Recarga | De onde vem |
+| --- | --- | --- | --- |
+| Pistola | 10 | 1,2 s, pente inteiro | Iguais aos da Marine Sidearm do Enter the Gungeon |
+| Rifle de assalto | 30 | 2,0 s, pente inteiro | Liberator do Helldivers 2 com pente de 30: 2,5 s. Encurtado por nós |
+| Rifle de precisão | 5 | 0,6 s por bala (3,0 s do zero) | Bala em bala como o Diligence CS do Helldivers 2. Os números são nossos |
+
+- Pente vazio recarrega sozinho; dá para recarregar antes. As duas formas existem no rifle do Hades.
+- Esquivar e andar não interrompem a recarga; golpe corpo a corpo interrompe. Andar fica mais lento, conforme a arma.
+- No rifle de precisão, atirar no meio da recarga aproveita as balas que já entraram.
+- A reserva é infinita por enquanto: comprar ou achar munição depende da loja, que ainda não existe.
+- Dano, cadência e desvio de cada arma são números nossos, a testar.
+
+Fontes: [Marine Sidearm](https://enterthegungeon.wiki.gg/wiki/Marine_Sidearm),
+[AR-23 Liberator](https://helldivers.wiki.gg/AR-23_Liberator),
+[rifle do Hades](https://hades.wiki.fextralife.com/Exagryph,+the+Adamant+Rail).

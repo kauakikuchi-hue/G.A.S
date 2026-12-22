@@ -103,6 +103,7 @@ func _start() -> void:
 	attack = _combo[_combo_index]
 	_swipe.mesh = _swipe_meshes[_combo_index]
 	_shot.cancel()
+	_shot.interrupt_reload()
 	_agent.face_now(_aim_direction())
 	_sfx_swing.pitch_scale = 0.7 if attack.is_heavy() else 1.0 + 0.12 * _combo_index
 	_frame = 0

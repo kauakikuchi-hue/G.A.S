@@ -80,3 +80,23 @@ static func make_warning() -> AudioStreamWAV:
 	wav.data = data
 	_cache["warning"] = wav
 	return wav
+
+
+## Encaixe do pente ou da bala: estalo metálico muito curto.
+static func make_click() -> AudioStreamWAV:
+	if _cache.has("click"):
+		return _cache["click"]
+	var length: int = int(RATE * 0.05)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var s: float = (sin(TAU * 2100.0 * t) + sin(TAU * 3170.0 * t)) * 0.4 * exp(-t * 110.0)
+		data.encode_s16(i * 2, int(s * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	_cache["click"] = wav
+	return wav

@@ -1,7 +1,8 @@
 class_name AgentShot
 extends Node3D
-## Tiro com laser de mira: segurar mira, soltar atira. O laser fica ligado pelo menos
-## a preparação inteira, para o aliado ver. Acerta o primeiro corpo, aliado ou não.
+## Tiro com laser de mira: segurar mira, soltar atira. A arma automática atira enquanto
+## segura. O laser aparece pelo menos a preparação inteira, para o aliado ver.
+## Acerta o primeiro corpo, aliado ou não.
 
 signal fired(target: Damageable)
 
@@ -9,9 +10,16 @@ signal fired(target: Damageable)
 const COLOR: Color = Color(1.0, 0.86, 0.2, 0.75)
 const TRACER_FRAMES: int = 5
 
-## Preparação = tempo mínimo de laser; recuperação = espera entre tiros; alcance = do tiro.
-@export var shot: AttackData
+## Todas as armas; o número do agente escolhe a dele.
+@export var weapons: Array[WeaponData] = []
 
+var magazine: WeaponMagazine
+## Tiro da arma atual.
+var shot: AttackData:
+	get:
+		return magazine.data.shot
+
+var _magazines: Dictionary = {}
 var _aim_frames: int = -1
 var _release_asked: bool = false
 var _cooldown: int = 0
@@ -20,6 +28,7 @@ var _warned: AgentMarker
 var _beam: MeshInstance3D = MeshInstance3D.new()
 var _beam_mat: StandardMaterial3D = StandardMaterial3D.new()
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
+var _sfx_reload: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
 @onready var _aim: AgentAim = $"../Aim"
@@ -38,9 +47,41 @@ func _ready() -> void:
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
 	_sfx.stream = SfxSynth.make_hit()
-	_sfx.pitch_scale = 1.8
 	_sfx.volume_db = -8.0
 	add_child(_sfx)
+	_sfx_reload.stream = SfxSynth.make_click()
+	_sfx_reload.volume_db = -8.0
+	add_child(_sfx_reload)
+	equip_for_number(_agent.number())
+
+
+## Pega a arma do número. Cada arma guarda as balas que tinha.
+func equip_for_number(number: int) -> void:
+	if magazine:
+		cancel()
+		magazine.interrupt()
+	var weapon: WeaponData = WeaponData.for_number(weapons, number)
+	if not _magazines.has(weapon):
+		_magazines[weapon] = WeaponMagazine.new(weapon)
+	magazine = _magazines[weapon]
+
+
+## Começa a recarregar, soltando a mira. Andar e esquivar não interrompem; golpe, sim.
+func reload() -> void:
+	if _agent.is_down() or _agent.is_attacking() or not magazine.start_reload():
+		return
+	cancel()
+	_click(0.8)
+
+
+func interrupt_reload() -> void:
+	magazine.interrupt()
+
+
+## Todas as armas cheias (o agente voltou).
+func refill() -> void:
+	for m: WeaponMagazine in _magazines.values():
+		m.refill()
 
 
 func is_aiming() -> bool:
@@ -50,6 +91,9 @@ func is_aiming() -> bool:
 func begin_aim() -> void:
 	if is_aiming() or _cooldown > 0 or _agent.is_down() or _agent.is_busy():
 		return
+	if not magazine.can_fire():
+		return
+	magazine.interrupt()
 	_aim_frames = 0
 	_release_asked = false
 
@@ -66,23 +110,29 @@ func cancel() -> void:
 func _physics_process(_delta: float) -> void:
 	_cooldown = maxi(_cooldown - 1, 0)
 	_fade_tracer()
+	_tick_reload()
 	if _agent.is_player:
 		_read_input()
 	if not is_aiming() or _agent.hitstop.is_frozen():
 		return
 	var dir: Vector3 = _aim.direction()
 	_agent.face_now(dir)
-	_agent.move_multiplier = _aim.settings.aim_move_multiplier
+	_agent.move_multiplier = shot.move_multiplier
 	var hit: Dictionary = _aim.cast(dir, shot.reach)
 	_show_laser(dir, hit)
 	_aim_frames += 1
-	if _release_asked and _aim_frames >= shot.startup_frames:
+	var wants_fire: bool = _release_asked or magazine.data.automatic
+	if wants_fire and _cooldown == 0 and _aim_frames >= shot.startup_frames:
 		_fire(dir, hit)
 
 
 func _read_input() -> void:
+	if Input.is_action_just_pressed("reload"):
+		reload()
 	if Input.is_action_pressed("shoot"):
-		begin_aim()
+		# Botão já apertado não corta a recarga de bala em bala; um aperto novo, sim.
+		if not magazine.is_reloading() or Input.is_action_just_pressed("shoot"):
+			begin_aim()
 	elif is_aiming():
 		release()
 
@@ -92,16 +142,45 @@ func _show_laser(dir: Vector3, hit: Dictionary) -> void:
 	var ally: bool = target != null and target.team == Damageable.Team.AGENT
 	_warn(target.body().get_node_or_null("Marker") as AgentMarker if ally else null)
 	var s: AimSettings = _aim.settings
+	if _tracer_left > 0:
+		return
 	_place_beam(dir, hit, s.laser_warn_width if ally else s.laser_width)
 	_beam_mat.albedo_color = COLOR
 
 
+func _tick_reload() -> void:
+	if _agent.is_down():
+		return
+	if magazine.is_empty() and not magazine.is_reloading() and _cooldown == 0:
+		reload()
+	match magazine.tick():
+		WeaponMagazine.Event.ROUND_IN:
+			_click(1.2)
+		WeaponMagazine.Event.DONE:
+			_click(1.6)
+
+
+func _click(pitch: float) -> void:
+	_sfx_reload.pitch_scale = pitch
+	_sfx_reload.play()
+
+
+## Um tiro. Com desvio, o raio é refeito na direção torta.
 func _fire(dir: Vector3, hit: Dictionary) -> void:
-	_end_aim()
+	if not magazine.spend():
+		_end_aim()
+		return
+	if _release_asked or not magazine.data.automatic or magazine.is_empty():
+		_end_aim()
+	var spread: float = magazine.data.spread_deg
+	if spread > 0.0:
+		dir = dir.rotated(Vector3.UP, deg_to_rad(randf_range(-spread, spread)))
+		hit = _aim.cast(dir, shot.reach)
 	_cooldown = shot.recovery_frames
 	_place_beam(dir, hit, 0.12)
 	_tracer_left = TRACER_FRAMES
 	_agent.recoil(dir)
+	_sfx.pitch_scale = magazine.data.sound_pitch
 	_sfx.play()
 	var target: Damageable = AgentAim.damageable_of(hit)
 	if target:

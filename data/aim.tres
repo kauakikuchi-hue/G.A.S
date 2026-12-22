@@ -6,6 +6,5 @@
 script = ExtResource("1")
 assist_range = 10.0
 angle_bias = 5.0
-aim_move_multiplier = 0.5
 laser_width = 0.035
 laser_warn_width = 0.08

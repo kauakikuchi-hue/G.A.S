@@ -4,7 +4,8 @@ extends Control
 
 @export var action: StringName = &"attack"
 ## Símbolo desenhado: leque (golpe), mira (tiro) ou setas (esquiva).
-@export_enum("leque", "mira", "esquiva") var icon: String = "leque"
+## "nenhum" = só a área de toque (o contador de balas recarrega).
+@export_enum("leque", "mira", "esquiva", "nenhum") var icon: String = "leque"
 @export var color: Color = Color(0.92, 0.92, 0.95, 1.0)
 
 var _finger: int = -1
@@ -32,6 +33,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
+	if icon == "nenhum":
+		return
 	var c: Vector2 = size * 0.5
 	var r: float = size.x * 0.5
 	var held: bool = _finger != -1

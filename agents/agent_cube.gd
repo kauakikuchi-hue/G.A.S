@@ -2,6 +2,9 @@ class_name AgentCube
 extends CharacterBody3D
 ## Agente do protótipo (um cubo). Lê o mapa de ações quando é o jogador.
 
+## Troca do protótipo: um número de cada arma.
+const NEXT_NUMBER: Dictionary = {1: 2, 2: 4, 4: 1}
+
 @export var stats: AgentStats
 @export var camera_path: NodePath
 @export var is_player: bool = true
@@ -44,6 +47,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_player and Input.is_action_just_pressed("swap_number"):
+		become_number(NEXT_NUMBER.get(number(), 1))
 	if is_down():
 		_tick_down()
 		return
@@ -54,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var dir: Vector3 = input_direction()
-	var wanted: Vector3 = dir * stats.move_speed * move_multiplier
+	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * _reload_slow()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)
@@ -80,6 +85,22 @@ func input_direction() -> Vector3:
 ## Direção para onde o agente está virado, no chão.
 func facing() -> Vector3:
 	return -_body.global_basis.z.normalized()
+
+
+## Número do agente (o papel dele), tirado da placa.
+func number() -> int:
+	return tag.to_int()
+
+
+## Só para o protótipo: vira outro número, com a arma dele.
+func become_number(value: int) -> void:
+	tag = "%d%s" % [value, tag.right(1)]
+	_marker.setup(is_player, tag)
+	_shot.equip_for_number(value)
+
+
+func is_attacking() -> bool:
+	return _attack.is_attacking()
 
 
 ## Vira na hora para uma direção do chão (golpe e mira).
@@ -138,6 +159,11 @@ func get_camera() -> IsoCamera:
 	return _camera
 
 
+func _reload_slow() -> float:
+	var mag: WeaponMagazine = _shot.magazine
+	return mag.data.reload_move_multiplier if mag.is_reloading() else 1.0
+
+
 func is_down() -> bool:
 	return not _damageable.is_alive()
 
@@ -166,6 +192,7 @@ func _tick_down() -> void:
 	global_position = _spawn
 	_body.rotation.x = 0.0
 	_damageable.revive()
+	_shot.refill()
 
 
 func _face(dir: Vector3, delta: float) -> void:

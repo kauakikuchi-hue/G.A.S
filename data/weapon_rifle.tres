@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://systems/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_rifle.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+shot = ExtResource("2")
+display_name = "Rifle de assalto"
+agent_numbers = PackedInt32Array(4)
+magazine_size = 30
+reload_frames = 120
+reloads_per_round = false
+automatic = true
+spread_deg = 3.0
+reload_move_multiplier = 0.75
+sound_pitch = 1.4

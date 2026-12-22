@@ -1,8 +1,12 @@
 class_name CombatHud
 extends CanvasLayer
-## Borda vermelha de dano e número da onda.
+## Borda vermelha de dano, número da onda e balas da arma.
 
 const LOW_HEALTH: float = 0.3
+## Fração do pente em que o número muda de cor.
+const LOW_AMMO: float = 0.3
+const AMMO_COLOR: Color = Color(0.95, 0.95, 0.92)
+const LOW_AMMO_COLOR: Color = Color(1.0, 0.55, 0.2)
 
 @export var player_path: NodePath
 @export var director_path: NodePath
@@ -11,6 +15,9 @@ var _hurt: float = 0.0
 
 @onready var _overlay: ColorRect = $Hurt
 @onready var _wave: Label = $Wave
+@onready var _ammo: Label = $Ammo
+@onready var _weapon: Label = $Weapon
+@onready var _shot: AgentShot = get_node(player_path).get_node("Shot")
 @onready var _damageable: Damageable = get_node(player_path).get_node("Damageable")
 
 
@@ -26,6 +33,15 @@ func _process(delta: float) -> void:
 	if _damageable.health <= _damageable.max_health * LOW_HEALTH:
 		low = 0.3 + 0.12 * sin(Time.get_ticks_msec() / 130.0)
 	(_overlay.material as ShaderMaterial).set_shader_parameter("strength", maxf(_hurt, low))
+	_update_ammo()
+
+
+func _update_ammo() -> void:
+	var mag: WeaponMagazine = _shot.magazine
+	_weapon.text = mag.data.display_name
+	_ammo.text = "%d / %d" % [mag.rounds, mag.data.magazine_size]
+	var low: bool = mag.rounds <= mag.data.magazine_size * LOW_AMMO
+	_ammo.modulate = LOW_AMMO_COLOR if low else AMMO_COLOR
 
 
 func _on_damaged(_attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
