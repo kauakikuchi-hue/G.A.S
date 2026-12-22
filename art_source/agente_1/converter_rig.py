@@ -1,12 +1,11 @@
 """agente_1_rig.glb + anim/*.glb (Tripo) -> agente_1_rig_godot.glb, que o Godot abre.
 
-Cada clipe vira uma animação com o nome do arquivo. O avanço do quadril sai (o movimento vem do
-código); o balanço para cima, para baixo e para os lados fica.
+Recorta o trecho útil de cada clipe, segura no lugar os que se movem e fecha a emenda dos que
+repetem.
 
     blender -b --factory-startup --python art_source/agente_1/converter_rig.py
 """
 
-import glob
 import os
 
 import bpy
@@ -14,97 +13,118 @@ from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMPORT = {"disable_bone_shape": True}
-LOOPS = ("run", "walk", "idle")
 SEAM_FRAMES = 10
+# nome no jogo: (arquivo, primeiro quadro, último quadro ou None, repete, no lugar)
+CLIPS = {
+    "idle": ("idle", 0, None, True, False),
+    "run": ("run", 0, None, True, True),
+    "attack_basic": ("slash", 24, 96, False, False),
+    "shoot": ("shoot", 95, 160, True, True),
+    "death": ("fall", 0, 66, False, False),
+    "downed": ("hurt", 0, None, True, True),
+}
 
 
 def bind(rig, action):
-    rig.animation_data_create()
+    if rig.animation_data is None:
+        rig.animation_data_create()
     rig.animation_data.action = action
-    rig.animation_data.action_slot = action.slots[0]
+    if action.slots:
+        rig.animation_data.action_slot = action.slots[0]
 
 
-def keep_in_place(rig, action):
-    """Tira do quadril o deslocamento médio na horizontal e centra o ciclo na origem."""
-    scene = bpy.context.scene
-    first, last = (round(f) for f in action.frame_range)
-    hip = rig.pose.bones["Hip"]
-    rest = rig.data.bones["Hip"].matrix_local.translation
-    frames = range(first, last + 1)
-    poses = []
-    for frame in frames:
-        scene.frame_set(frame)
-        poses.append(hip.matrix.copy())
-    drift = (poses[-1].translation - poses[0].translation) / (last - first)
+def sample(rig, source, first, last):
+    """Pose de cada osso, quadro a quadro, e a posição do quadril no espaço do esqueleto."""
+    bind(rig, source)
+    first_key, last_key = (round(f) for f in source.frame_range)
+    last = last_key if last is None else last
+    assert first_key <= first < last <= last_key, source.name
+    poses, hips = [], []
+    for frame in range(first, last + 1):
+        bpy.context.scene.frame_set(frame)
+        poses.append(
+            {
+                b.name: [b.matrix_basis.to_translation(), b.matrix_basis.to_quaternion()]
+                for b in rig.pose.bones
+            }
+        )
+        hips.append(rig.pose.bones["Hip"].matrix.copy())
+    return poses, hips
+
+
+def hold_in_place(rig, poses, hips):
+    """Tira o avanço médio do quadril na horizontal e centra o ciclo na origem."""
     up = rig.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1))
+    up.normalize()
+    count = len(hips) - 1
+    drift = (hips[-1].translation - hips[0].translation) / count
     drift -= up * drift.dot(up)
-    moved = [p.translation - drift * i for i, p in enumerate(poses)]
-    center = sum(moved[:-1], Vector()) / (len(moved) - 1) - rest
+    places = [h.translation - drift * i for i, h in enumerate(hips)]
+    center = sum(places[:-1], Vector()) / count - rig.data.bones["Hip"].matrix_local.translation
     center -= up * center.dot(up)
-    for frame, pose, place in zip(frames, poses, moved):
-        scene.frame_set(frame)
-        hip.matrix = Matrix.Translation(place - center - pose.translation) @ pose
-        hip.keyframe_insert("location", frame=frame)
-    seconds = (last - first) / scene.render.fps
-    print(f"ANIM {action.name}: {seconds:.2f} s, avanço retirado {drift.length * (last - first):.3f}")
+    bone = rig.pose.bones["Hip"]
+    for pose, hip, place in zip(poses, hips, places):
+        wanted = Matrix.Translation(place - center - hip.translation) @ hip
+        # O pai do quadril (BoneRoot) não se mexe, então a conversão vale para todo quadro.
+        basis = rig.convert_space(
+            pose_bone=bone, matrix=wanted, from_space="POSE", to_space="LOCAL"
+        )
+        pose["Hip"][0] = basis.to_translation()
 
 
-def close_loop(rig, action):
+def close_loop(poses):
     """Leva os últimos quadros até a pose do primeiro, para a repetição não dar tranco."""
-    scene = bpy.context.scene
-    first, last = (round(f) for f in action.frame_range)
-
-    def read(frame):
-        scene.frame_set(frame)
-        return {
-            b.name: (b.matrix_basis.to_translation(), b.matrix_basis.to_quaternion())
-            for b in rig.pose.bones
-        }
-
-    start, end = read(first), read(last)
-    blended = {f: read(f) for f in range(last - SEAM_FRAMES + 1, last + 1)}
-    before = read(last - SEAM_FRAMES)
-    for bone in rig.pose.bones:
-        bone["last_turn"] = before[bone.name][1][:]
-        curve_turn = bone.rotation_quaternion
-        if curve_turn.dot(before[bone.name][1]) < 0:
-            bone["last_turn"] = [-x for x in before[bone.name][1]]
-    for frame, pose in blended.items():
-        t = (frame - last + SEAM_FRAMES) / SEAM_FRAMES
+    start, last = poses[0], len(poses) - 1
+    end = {name: (place.copy(), turn.copy()) for name, (place, turn) in poses[-1].items()}
+    for step in range(1, SEAM_FRAMES + 1):
+        t = step / SEAM_FRAMES
         t = t * t * (3 - 2 * t)
-        for name, (place, turn) in pose.items():
-            bone = rig.pose.bones[name]
+        for name, pair in poses[last - SEAM_FRAMES + step].items():
             fix = start[name][1] @ end[name][1].inverted()
             if fix.w < 0:
                 fix.negate()
-            bone.rotation_mode = "QUATERNION"
-            bone.location = place + (start[name][0] - end[name][0]) * t
-            new_turn = Quaternion().slerp(fix, t) @ turn
-            if Quaternion(bone["last_turn"]).dot(new_turn) < 0:
-                new_turn.negate()
-            bone["last_turn"] = new_turn[:]
-            bone.rotation_quaternion = new_turn
+            pair[0] = pair[0] + (start[name][0] - end[name][0]) * t
+            pair[1] = Quaternion().slerp(fix, t) @ pair[1]
+
+
+def write(rig, name, poses):
+    action = bpy.data.actions.new(name)
+    action.use_fake_user = True
+    rig.animation_data.action = action
+    for bone in rig.pose.bones:
+        bone.rotation_mode = "QUATERNION"
+        previous = None
+        for frame, pose in enumerate(poses):
+            place, turn = pose[bone.name]
+            if previous and previous.dot(turn) < 0:
+                turn = -turn
+            previous = turn
+            bone.location, bone.rotation_quaternion = place, turn
             bone.keyframe_insert("location", frame=frame)
             bone.keyframe_insert("rotation_quaternion", frame=frame)
-    for bone in rig.pose.bones:
-        del bone["last_turn"]
+    seconds = (len(poses) - 1) / bpy.context.scene.render.fps
+    print(f"ANIM {name}: {seconds:.2f} s")
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "agente_1_rig.glb"), **IMPORT)
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-for path in sorted(glob.glob(os.path.join(HERE, "anim", "*.glb"))):
+for name, (source_name, first, last, loops, in_place) in CLIPS.items():
     old_objects, old_actions = set(bpy.data.objects), set(bpy.data.actions)
+    path = os.path.join(HERE, "anim", source_name + ".glb")
     bpy.ops.import_scene.gltf(filepath=path, **IMPORT)
-    action = (set(bpy.data.actions) - old_actions).pop()
+    source = (set(bpy.data.actions) - old_actions).pop()
     for extra in set(bpy.data.objects) - old_objects:
         bpy.data.objects.remove(extra)
-    action.name = os.path.splitext(os.path.basename(path))[0]
-    action.use_fake_user = True
-    bind(rig, action)
-    keep_in_place(rig, action)
-    if action.name in LOOPS:
-        close_loop(rig, action)
+    poses, hips = sample(rig, source, first, last)
+    if in_place:
+        hold_in_place(rig, poses, hips)
+    if loops:
+        close_loop(poses)
+    source.name = "origem_" + source_name
+    write(rig, name, poses)
+    rig.animation_data.action = None
+    bpy.data.actions.remove(source)
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(HERE, "agente_1_rig_godot.glb"),
     export_format="GLB",
