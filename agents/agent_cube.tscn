@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/agent_markers.tres" id="4_markdata"]
 [ext_resource type="Script" path="res://agents/agent_attack.gd" id="5_attack"]
 [ext_resource type="Resource" path="res://data/attack_light.tres" id="6_atkdata"]
+[ext_resource type="Script" path="res://systems/combat/damageable.gd" id="7_dmg"]
+[ext_resource type="Script" path="res://systems/combat/hit_flash.gd" id="8_flash"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(0.8, 0.9, 0.8)
@@ -54,3 +56,11 @@ settings = ExtResource("4_markdata")
 [node name="Attack" type="Node3D" parent="."]
 script = ExtResource("5_attack")
 attack = ExtResource("6_atkdata")
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("7_dmg")
+team = 0
+
+[node name="HitFlash" type="Node" parent="."]
+script = ExtResource("8_flash")
+mesh_path = NodePath("../Body/Mesh")

@@ -16,10 +16,15 @@ var move_multiplier: float = 1.0
 var extra_velocity: Vector3 = Vector3.ZERO
 
 var _camera: IsoCamera
+var _spawn: Vector3 = Vector3.ZERO
+var _down_left: int = 0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
 @onready var _body: Node3D = $Body
 @onready var _marker: AgentMarker = $Marker
+@onready var _attack: AgentAttack = $Attack
+@onready var _damageable: Damageable = $Damageable
+@onready var _flash: HitFlash = $HitFlash
 
 
 func _ready() -> void:
@@ -28,9 +33,16 @@ func _ready() -> void:
 	if not camera_path.is_empty():
 		_camera = get_node_or_null(camera_path) as IsoCamera
 	_marker.setup(is_player, tag)
+	_spawn = global_position
+	_damageable.revive(stats.max_health)
+	_damageable.damaged.connect(_on_damaged)
+	_damageable.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
+	if is_down():
+		_tick_down()
+		return
 	if hitstop.tick():
 		return
 	var input: Vector2 = Vector2.ZERO
@@ -58,6 +70,35 @@ func facing() -> Vector3:
 
 func get_camera() -> IsoCamera:
 	return _camera
+
+
+func is_down() -> bool:
+	return not _damageable.is_alive()
+
+
+func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
+	hitstop.add_frames(hit.hitstop_frames)
+	velocity += direction * hit.knockback
+	_flash.flash()
+	if _camera:
+		_camera.add_trauma(hit.shake_trauma, direction)
+
+
+## Cai deitado, sem agir, até voltar no ponto de início.
+func _on_died() -> void:
+	_attack.cancel()
+	_down_left = stats.respawn_frames
+	velocity = Vector3.ZERO
+	_body.rotation.x = PI * 0.5
+
+
+func _tick_down() -> void:
+	_down_left -= 1
+	if _down_left > 0:
+		return
+	global_position = _spawn
+	_body.rotation.x = 0.0
+	_damageable.revive()
 
 
 func _face(dir: Vector3, delta: float) -> void:

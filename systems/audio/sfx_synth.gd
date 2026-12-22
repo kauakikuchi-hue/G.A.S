@@ -48,3 +48,23 @@ static func make_swing() -> AudioStreamWAV:
 	wav.stereo = false
 	wav.data = data
 	return wav
+
+
+## Aviso de ataque: dois bipes curtos subindo, sempre iguais.
+static func make_warning() -> AudioStreamWAV:
+	var length: int = int(RATE * 0.2)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var second: bool = t >= 0.1
+		var local: float = t - 0.1 if second else t
+		var freq: float = 660.0 if second else 440.0
+		var s: float = sin(TAU * freq * local) * sin(PI * local / 0.1)
+		data.encode_s16(i * 2, int(s * 0.7 * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	return wav

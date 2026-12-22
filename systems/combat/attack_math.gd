@@ -11,7 +11,7 @@ static func in_arc(
 	var flat_facing: Vector3 = Vector3(facing.x, 0.0, facing.z)
 	if to_target.length() > reach:
 		return false
-	if to_target.length() < 0.001:
+	if to_target.length() < 0.001 or arc_deg >= 360.0:
 		return true
 	if flat_facing.length() < 0.001:
 		return false

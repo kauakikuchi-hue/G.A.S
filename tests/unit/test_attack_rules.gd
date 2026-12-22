@@ -42,6 +42,12 @@ func test_alcance_frente_sim_costas_nao() -> void:
 	assert_false(AttackMath.in_arc(o, f, Vector3(1.2, 0, -0.2), 1.6, 110.0))
 
 
+func test_golpe_em_circulo_acerta_todos_os_lados() -> void:
+	for i: int in 16:
+		var pos: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		assert_true(AttackMath.in_arc(Vector3.ZERO, Vector3.FORWARD, pos, 1.5, 360.0))
+
+
 func test_hitstop_congela_e_solta() -> void:
 	var clock: HitstopClock = HitstopClock.new()
 	clock.add_frames(3)

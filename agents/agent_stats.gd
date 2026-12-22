@@ -10,3 +10,7 @@ extends Resource
 @export var deceleration: float = 60.0
 ## Quão rápido o corpo vira para a direção do movimento (maior = mais seco).
 @export var turn_sharpness: float = 18.0
+## Vida máxima.
+@export var max_health: float = 100.0
+## Quadros caído até voltar (só no protótipo).
+@export var respawn_frames: int = 90

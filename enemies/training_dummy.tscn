@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://enemies/training_dummy.gd" id="1_dummy"]
 [ext_resource type="Script" path="res://systems/combat/damageable.gd" id="2_dmg"]
+[ext_resource type="Script" path="res://systems/combat/hit_flash.gd" id="3_flash"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(0.9, 1.1, 0.9)
@@ -30,3 +31,7 @@ mesh = SubResource("mesh_body")
 [node name="Damageable" type="Node" parent="."]
 script = ExtResource("2_dmg")
 max_health = 1000000.0
+
+[node name="HitFlash" type="Node" parent="."]
+script = ExtResource("3_flash")
+mesh_path = NodePath("../Body/Mesh")

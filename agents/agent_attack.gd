@@ -44,10 +44,21 @@ func is_attacking() -> bool:
 
 ## Pede um golpe. Se não dá para começar agora, guarda o pedido até poder cancelar.
 func request() -> void:
+	if _agent.is_down():
+		return
 	if AttackTimeline.can_cancel(attack, _frame):
 		_start()
 	else:
 		_buffered = true
+
+
+## Interrompe o golpe na hora (ex.: o agente caiu).
+func cancel() -> void:
+	_frame = -1
+	_buffered = false
+	_agent.move_multiplier = 1.0
+	_agent.extra_velocity = Vector3.ZERO
+	_swipe.visible = false
 
 
 func _physics_process(_delta: float) -> void:
@@ -82,17 +93,14 @@ func _step() -> void:
 	if _buffered and AttackTimeline.can_cancel(attack, _frame):
 		_start()
 	elif get_phase() == AttackTimeline.Phase.IDLE:
-		_frame = -1
-		_agent.move_multiplier = 1.0
-		_agent.extra_velocity = Vector3.ZERO
-		_swipe.visible = false
+		cancel()
 
 
 func _check_hits(forward: Vector3) -> void:
 	var origin: Vector3 = _agent.global_position
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var target: Damageable = node as Damageable
-		if target == null or _already_hit.has(target):
+		if target == null or not target.is_alive() or _already_hit.has(target):
 			continue
 		var body: Node3D = target.body()
 		if body == null or body == _agent:

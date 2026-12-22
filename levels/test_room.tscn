@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://agents/agent_cube.tscn" id="4_agent"]
 [ext_resource type="PackedScene" path="res://ui/touch_stick.tscn" id="5_touch"]
 [ext_resource type="PackedScene" path="res://enemies/training_dummy.tscn" id="6_dummy"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cube.tscn" id="7_enemy"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_floor")
@@ -112,3 +113,9 @@ tag = "2B"
 
 [node name="Dummy" parent="." instance=ExtResource("6_dummy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
+
+[node name="EnemyA" parent="." instance=ExtResource("7_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -7)
+
+[node name="EnemyB" parent="." instance=ExtResource("7_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
