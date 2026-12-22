@@ -1,0 +1,98 @@
+class_name AgentAim
+extends Node
+## Para onde o agente mira: cursor quando há mouse; alvo automático no toque,
+## no controle e só com teclado.
+
+const EYE: Vector3 = Vector3(0.0, 0.5, 0.0)
+
+@export var settings: AimSettings
+
+var uses_pointer: bool = false
+
+@onready var _agent: AgentCube = get_parent() as AgentCube
+
+
+func _input(event: InputEvent) -> void:
+	if not _agent.is_player:
+		return
+	if event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
+		uses_pointer = true
+	elif event is InputEventScreenTouch or event is InputEventJoypadButton:
+		uses_pointer = false
+
+
+## Direção da mira no chão. Sem alvo, a frente do agente.
+func direction() -> Vector3:
+	if uses_pointer:
+		return _pointer_direction() if _agent.get_camera() else _agent.facing()
+	var target: Node3D = find_target()
+	if target == null:
+		return _agent.facing()
+	return _flat(target.global_position - _agent.global_position)
+
+
+## Inimigo escolhido pela mira automática, sem parede no meio; null se não houver.
+func find_target() -> Node3D:
+	var bodies: Array[Node3D] = []
+	var positions: Array[Vector3] = []
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var d: Damageable = node as Damageable
+		if d == null or d.team != Damageable.Team.ENEMY or not d.is_alive():
+			continue
+		if _wall_between(d.body()):
+			continue
+		bodies.append(d.body())
+		positions.append(d.body().global_position)
+	var i: int = AutoAim.pick(_agent.global_position, _agent.facing(), positions, settings)
+	return bodies[i] if i >= 0 else null
+
+
+## Primeira coisa que o tiro encontra nessa direção (vazio se nada).
+func cast(dir: Vector3, reach: float) -> Dictionary:
+	var from: Vector3 = _agent.global_position + EYE
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, from + dir * reach
+	)
+	query.exclude = [_agent.get_rid()]
+	return _agent.get_world_3d().direct_space_state.intersect_ray(query)
+
+
+## Componente de vida do corpo atingido pelo raio, ou null (parede, nada).
+static func damageable_of(hit: Dictionary) -> Damageable:
+	if hit.is_empty():
+		return null
+	var node: Node = hit["collider"] as Node
+	return node.get_node_or_null("Damageable") as Damageable if node else null
+
+
+## Só parede atrapalha a mira; personagens no caminho, não.
+func _wall_between(body: Node3D) -> bool:
+	var from: Vector3 = _agent.global_position + EYE
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, body.global_position + EYE
+	)
+	var exclude: Array[RID] = []
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var other: CollisionObject3D = node.get_parent() as CollisionObject3D
+		if other:
+			exclude.append(other.get_rid())
+	query.exclude = exclude
+	return not _agent.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _pointer_direction() -> Vector3:
+	var cam: IsoCamera = _agent.get_camera()
+	var mouse: Vector2 = _agent.get_viewport().get_mouse_position()
+	var ground: Plane = Plane(Vector3.UP, _agent.global_position.y + EYE.y)
+	var point: Variant = ground.intersects_ray(
+		cam.project_ray_origin(mouse), cam.project_ray_normal(mouse)
+	)
+	if point == null:
+		return _agent.facing()
+	var spot: Vector3 = point
+	return _flat(spot - _agent.global_position)
+
+
+func _flat(v: Vector3) -> Vector3:
+	v.y = 0.0
+	return v.normalized() if v.length() > 0.05 else _agent.facing()

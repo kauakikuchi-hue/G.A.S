@@ -10,6 +10,7 @@ var tag: String = ""
 var _ring: MeshInstance3D
 var _label: Label3D
 var _arrow: MeshInstance3D
+var _in_fire_line: bool = false
 
 
 ## Cor e espessura do anel para o agente do jogador ou de outro agente.
@@ -41,7 +42,25 @@ func setup(player: bool, agent_tag: String) -> void:
 		add_child(_arrow)
 
 
+## Pisca o anel em amarelo enquanto um tiro amigo aponta para este agente.
+func set_in_fire_line(on: bool) -> void:
+	_in_fire_line = on
+	if not on:
+		_paint_ring(ring_style(settings, is_player)["color"])
+
+
+func is_in_fire_line() -> bool:
+	return _in_fire_line
+
+
+func _paint_ring(color: Color) -> void:
+	((_ring.mesh as TorusMesh).material as StandardMaterial3D).albedo_color = color
+
+
 func _process(_delta: float) -> void:
+	if _in_fire_line:
+		var on: bool = (Time.get_ticks_msec() / 80) % 2 == 0
+		_paint_ring(HitSpark.COLOR_PLAYER if on else Color.WHITE)
 	if _arrow == null:
 		return
 	var t: float = Time.get_ticks_msec() / 1000.0

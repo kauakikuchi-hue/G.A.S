@@ -18,6 +18,9 @@ var _swipe_mat: StandardMaterial3D
 var _sfx_hit: AudioStreamPlayer
 var _sfx_swing: AudioStreamPlayer
 
+@onready var _aim: AgentAim = $"../Aim"
+@onready var _shot: AgentShot = $"../Shot"
+
 
 func _ready() -> void:
 	_agent = get_parent() as AgentCube
@@ -72,10 +75,25 @@ func _physics_process(_delta: float) -> void:
 
 
 func _start() -> void:
+	_shot.cancel()
+	_agent.face_now(_aim_direction())
 	_frame = 0
 	_buffered = false
 	_already_hit.clear()
 	_sfx_swing.play()
+
+
+## Mira do golpe: cursor, ou o inimigo automático quando ele está perto o bastante.
+func _aim_direction() -> Vector3:
+	if _aim.uses_pointer:
+		return _aim.direction()
+	var target: Node3D = _aim.find_target()
+	if target == null:
+		return _agent.facing()
+	var near: float = attack.reach * 1.5
+	if target.global_position.distance_to(_agent.global_position) > near:
+		return _agent.facing()
+	return _aim.direction()
 
 
 func _step() -> void:

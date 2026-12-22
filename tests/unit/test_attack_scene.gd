@@ -50,7 +50,8 @@ func test_acerto_congela_os_dois_e_empurra_o_boneco() -> void:
 	assert_lt(_dummy.global_position.z, start_z - 0.1, "boneco foi empurrado para longe")
 
 
-func test_golpe_nas_costas_erra() -> void:
+func test_sem_mira_automatica_golpe_nas_costas_erra() -> void:
+	(_agent.get_node("Aim") as AgentAim).uses_pointer = true
 	_dummy.global_position = _agent.global_position + Vector3(0, 0, 1.2)
 	_attack().request()
 	await wait_physics_frames(30)

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AimSettings" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/aim_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+assist_range = 10.0
+angle_bias = 5.0
+aim_move_multiplier = 0.5
+laser_width = 0.035
+laser_warn_width = 0.08

@@ -23,6 +23,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 @onready var _body: Node3D = $Body
 @onready var _marker: AgentMarker = $Marker
 @onready var _attack: AgentAttack = $Attack
+@onready var _shot: AgentShot = $Shot
 @onready var _damageable: Damageable = $Damageable
 @onready var _flash: HitFlash = $HitFlash
 
@@ -60,12 +61,22 @@ func _physics_process(delta: float) -> void:
 	velocity += extra_velocity
 	move_and_slide()
 	velocity = Vector3(walk.x, velocity.y, walk.z)
-	_face(dir, delta)
+	if not _shot.is_aiming() and not _attack.is_attacking():
+		_face(dir, delta)
 
 
 ## Direção para onde o agente está virado, no chão.
 func facing() -> Vector3:
 	return -_body.global_basis.z.normalized()
+
+
+## Vira na hora para uma direção do chão (golpe e mira).
+func face_now(dir: Vector3) -> void:
+	_body.rotation.y = atan2(-dir.x, -dir.z)
+
+
+func is_attacking() -> bool:
+	return _attack.is_attacking()
 
 
 func get_camera() -> IsoCamera:
@@ -87,6 +98,7 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 ## Cai deitado, sem agir, até voltar no ponto de início.
 func _on_died() -> void:
 	_attack.cancel()
+	_shot.cancel()
 	_down_left = stats.respawn_frames
 	velocity = Vector3.ZERO
 	_body.rotation.x = PI * 0.5

@@ -1,0 +1,56 @@
+class_name TouchButton
+extends Control
+## Botão de toque que segura uma ação do mapa. Só aparece em tela de toque.
+
+@export var action: StringName = &"attack"
+## Símbolo desenhado: leque (golpe) ou mira (tiro).
+@export_enum("leque", "mira") var icon: String = "leque"
+@export var color: Color = Color(0.92, 0.92, 0.95, 1.0)
+
+var _finger: int = -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = DisplayServer.is_touchscreen_available()
+
+
+func _exit_tree() -> void:
+	_release()
+
+
+func _input(event: InputEvent) -> void:
+	var touch: InputEventScreenTouch = event as InputEventScreenTouch
+	if touch == null:
+		return
+	if touch.pressed and _finger == -1 and _contains(touch.position):
+		_finger = touch.index
+		Input.action_press(action)
+		queue_redraw()
+	elif not touch.pressed and touch.index == _finger:
+		_release()
+
+
+func _draw() -> void:
+	var c: Vector2 = size * 0.5
+	var r: float = size.x * 0.5
+	var held: bool = _finger != -1
+	draw_circle(c, r, Color(color, 0.5 if held else 0.2))
+	var ink: Color = Color(color, 0.9)
+	if icon == "mira":
+		draw_arc(c, r * 0.35, 0.0, TAU, 24, ink, 4.0)
+		draw_circle(c, r * 0.09, ink)
+	else:
+		draw_arc(c + Vector2(0, r * 0.25), r * 0.5, -PI * 0.85, -PI * 0.15, 16, ink, 9.0)
+
+
+func _contains(pos: Vector2) -> bool:
+	return get_global_rect().get_center().distance_to(pos) <= size.x * 0.5
+
+
+func _release() -> void:
+	if _finger == -1:
+		return
+	_finger = -1
+	Input.action_release(action)
+	queue_redraw()
