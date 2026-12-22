@@ -124,3 +124,38 @@ static func make_gas() -> AudioStreamWAV:
 	wav.data = data
 	_cache["gas"] = wav
 	return wav
+
+
+## Toque de metais da promoção: três notas subindo e um acorde.
+static func make_fanfare() -> AudioStreamWAV:
+	if _cache.has("fanfare"):
+		return _cache["fanfare"]
+	var notes: Array[Vector3] = [  # frequência, início e duração
+		Vector3(349.2, 0.0, 0.14),
+		Vector3(440.0, 0.13, 0.14),
+		Vector3(523.3, 0.26, 0.14),
+		Vector3(440.0, 0.4, 0.7),
+		Vector3(523.3, 0.4, 0.7),
+		Vector3(698.5, 0.4, 0.7),
+	]
+	var length: int = int(RATE * 1.15)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var s: float = 0.0
+		for n: Vector3 in notes:
+			var into: float = t - n.y
+			if into < 0.0 or into > n.z:
+				continue
+			var env: float = minf(into * 60.0, 1.0) * (1.0 - into / n.z)
+			for k: int in range(1, 5):
+				s += sin(TAU * n.x * k * into) / k * env * 0.16
+		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	_cache["fanfare"] = wav
+	return wav

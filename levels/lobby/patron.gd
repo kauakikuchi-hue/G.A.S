@@ -17,6 +17,8 @@ const BLACK: Color = Color(0.11, 0.11, 0.13)
 @export var seated: bool = true
 
 var _phase: float = 0.0
+var _cheer_left: float = 0.0
+var _rest_y: float = 0.0
 var _body: Node3D = Node3D.new()
 var _prop: Node3D = Node3D.new()
 
@@ -24,7 +26,8 @@ var _prop: Node3D = Node3D.new()
 func _ready() -> void:
 	_phase = float(tag.hash() % 1000) / 100.0
 	add_child(_body)
-	_body.position.y = 0.4 if seated else 0.0
+	_rest_y = 0.4 if seated else 0.0
+	_body.position.y = _rest_y
 	if seated:
 		_box(self, Vector3(0.55, 0.4, 0.55), Vector3(0, 0.2, 0), WOOD)
 	_box(_body, BODY, Vector3(0, 0.45, 0), BLACK)
@@ -35,9 +38,17 @@ func _ready() -> void:
 	_block()
 
 
-func _process(_delta: float) -> void:
+## Pula de alegria por alguns segundos.
+func cheer(seconds: float) -> void:
+	_cheer_left = seconds
+
+
+func _process(delta: float) -> void:
+	_cheer_left = maxf(_cheer_left - delta, 0.0)
 	var t: float = Time.get_ticks_msec() / 1000.0
 	var beat: float = absf(sin(PI * t * BEATS_PER_SECOND))
+	var hop: float = absf(sin(t * 9.0 + _phase)) * 0.35 * minf(_cheer_left, 1.0)
+	_body.position.y = _rest_y + hop
 	match activity:
 		Activity.TALK:
 			# Fala em turnos: gesticula um tempo, depois só escuta.

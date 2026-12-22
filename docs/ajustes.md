@@ -110,3 +110,19 @@ Pedido do dono ("Fazer em cubos"); a ideia completa está em `ideias.md`.
 - `systems/session.gd` leva número, dinheiro, gás e melhorias de um mapa para outro. Entre missões a vida e as balas
   enchem e os usos do gás voltam; a vida máxima perdida continua até o recruta ser trocado.
 - O grau ainda não sobe: é o próximo item do núcleo.
+
+## 21/12/2026: subida de grau de F a D
+
+O dono aprovou o clube ("Ficou sim") e estas regras. Números em `data/grades.tres`.
+
+| Grau | Para subir | Missão começa na onda | Pagamento ao vencer |
+| --- | --- | --- | --- |
+| F | Vencer uma missão (GDD) | 1 da tabela | 40 |
+| E | Vencer sem baixas (GDD) | 3 da tabela | 70 |
+| D | Ainda não sobe: o GDD deixa para depois | 5 da tabela | 110 |
+
+- Cair não rebaixa: o recruta novo entra na mesma equipe. Leitura nossa do GDD.
+- Só a queda do jogador conta como baixa, até os aliados terem IA. Como cair encerra a missão, E para D pede, na prática,
+  vencer uma missão mais forte.
+- Na volta, a placa chega com o grau antigo e troca na frente do jogador, com toque de metais e o clube pulando.
+- O aliado parado passa a ser da equipe do jogador, com outro número.

@@ -109,11 +109,12 @@ material = SubResource("mat_wall")
 [node name="Player" parent="." instance=ExtResource("4_agent")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 camera_path = NodePath("../IsoCamera")
+tag = "1F"
 
 [node name="Ally" parent="." instance=ExtResource("4_agent")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)
 is_player = false
-tag = "2B"
+tag = "2F"
 
 [node name="TouchLayer" parent="." instance=ExtResource("5_touch")]
 
@@ -127,6 +128,7 @@ script = ExtResource("10_director")
 data = ExtResource("11_waves")
 player_path = NodePath("../Player")
 shop_path = NodePath("../Shop")
+ally_path = NodePath("../Ally")
 grunt = ExtResource("7_enemy")
 charger = ExtResource("8_charger")
 brute = ExtResource("9_brute")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GradeTable" format=3]
+
+[ext_resource type="Script" path="res://systems/progress/grade_table.gd" id="1"]
+[ext_resource type="Script" path="res://systems/progress/grade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="F"]
+script = ExtResource("2")
+letter = "F"
+wave_offset = 0
+reward = 40
+next_letter = "E"
+needs_no_casualties = false
+
+[sub_resource type="Resource" id="E"]
+script = ExtResource("2")
+letter = "E"
+wave_offset = 2
+reward = 70
+next_letter = "D"
+needs_no_casualties = true
+
+[sub_resource type="Resource" id="D"]
+script = ExtResource("2")
+letter = "D"
+wave_offset = 4
+reward = 110
+next_letter = ""
+needs_no_casualties = false
+
+[resource]
+script = ExtResource("1")
+grades = Array[ExtResource("2")]([SubResource("F"), SubResource("E"), SubResource("D")])
