@@ -141,6 +141,9 @@ STANCE = {
     "mao_e": ((-0.16, 0.13, 0.40), (0.35, 1, 0.3), (1, -0.3, 0), 0.9),
     "pe_d": (0.085, -0.055, 0.0, -18),
     "pe_e": (-0.080, 0.050, 0.0, 8),
+    # para onde cada cotovelo aponta (o lado de fora é sempre positivo)
+    "cotovelo_d": (0.75, -0.35, -0.8),
+    "cotovelo_e": (0.75, -0.35, -0.8),
     "mundo": 0.0,
 }
 
@@ -162,6 +165,7 @@ def apply(body, p):
     for side, key, sign in (("R", "mao_d", 1), ("L", "mao_e", -1)):
         place, fingers, palm, grip = p[key]
         keep = p["mundo"]
+        bend = p["cotovelo" + key[-2:]]
         target = (chest @ world(*place)).lerp(world(*place), keep)
         fingers = (spin @ world(*fingers)).lerp(world(*fingers), keep)
         palm = (spin @ world(*palm)).lerp(world(*palm), keep)
@@ -175,7 +179,7 @@ def apply(body, p):
             side + "_Forearm",
             side + "_Hand",
             target,
-            spin @ world(0.75 * sign, -0.35, -0.8),
+            spin @ world(bend[0] * sign, bend[1], bend[2]),
         )
         body.hand(side, fingers, palm, grip)
     look = turn(*p["cabeca"])
@@ -396,26 +400,32 @@ def hurt(body):
 
 
 def dodge(body):
-    """Arranco baixo e esticado, 13 quadros (data/dodge.tres)."""
+    """Arranco baixo e esticado, 13 quadros (data/dodge.tres). Mãos no mundo, longe das pernas."""
     crouch = pose(
         quadril=(0, 0.0, -0.085),
-        bacia=(0, 14, 0),
-        tronco=(0, 26, 0),
+        bacia=(0, 10, 0),
+        tronco=(0, 20, 0),
         cabeca=(0, 10, 0),
-        mao_d=((0.215, 0.080, 0.360), (0, 1, -0.4), (-1, 0, 0), 0.95),
-        mao_e=((-0.215, 0.080, 0.360), (0, 1, -0.4), (1, 0, 0), 0.9),
+        mao_d=((0.215, 0.120, 0.300), (0, 1, -0.2), (-1, 0, 0), 0.95),
+        mao_e=((-0.195, 0.170, 0.330), (0.3, 1, 0.2), (1, -0.3, 0), 0.9),
+        cotovelo_d=(0.8, -0.8, -0.1),
+        cotovelo_e=(0.9, -0.5, -0.2),
         pe_d=(0.085, -0.110, 0.030, -10, 40),
         pe_e=(-0.080, 0.080, 0.0, 6),
+        mundo=1.0,
     )
     leap = pose(
         quadril=(0, 0.060, -0.045),
-        bacia=(-8, 30, 0),
-        tronco=(-10, 34, 0),
+        bacia=(-8, 24, 0),
+        tronco=(-10, 26, 0),
         cabeca=(0, 8, 0),
-        mao_d=((0.230, -0.090, 0.400), (0.1, 0.4, -1), (-1, 0, 0), 0.95),
-        mao_e=((-0.150, 0.235, 0.480), (0.2, 1, 0.3), (1, -0.2, 0), 0.9),
+        mao_d=((0.255, -0.010, 0.330), (0.2, 0.3, -1), (-1, 0, 0), 0.95),
+        mao_e=((-0.150, 0.330, 0.330), (0.3, 1, 0.2), (1, -0.3, 0), 0.9),
+        cotovelo_d=(0.8, -0.6, 0.5),
+        cotovelo_e=(1.0, -0.2, -0.1),
         pe_d=(0.080, -0.175, 0.110, -6, 75),
         pe_e=(-0.080, 0.170, 0.060, 4, -8),
+        mundo=1.0,
     )
     return frames(
         body,
@@ -423,21 +433,38 @@ def dodge(body):
     )
 
 
+def idle(body):
+    """Pronto, arma baixa à frente e longe das bolsas; respira e olha para os lados."""
+    out = {**STANCE, "quadril": (0, 0, -0.034), "tronco": (0, 7.5, 0), "cabeca": (0, 1, 0)}
+    left = {**out, "cabeca": (14, 0, 0), "tronco": (4, 7.5, 0)}
+    right = {**out, "cabeca": (-12, 0, 0), "tronco": (-3, 7.5, 0)}
+    return frames(
+        body,
+        [(0, STANCE, ""), (45, out, "suave"), (90, STANCE, "suave"), (120, left, "suave")]
+        + [(165, left, "linear"), (205, right, "suave"), (250, right, "linear")]
+        + [(285, STANCE, "suave"), (330, out, "suave"), (375, STANCE, "suave")],
+    )
+
+
 def downed(body):
-    """Ferido, um joelho no chão e a mão na barriga, respirando pesado até o socorro chegar."""
+    """Ferido, um joelho no chão e a mão no outro joelho, respirando pesado até o socorro chegar."""
     thigh = (body.rest["R_Calf"].translation - body.rest["R_Thigh"].translation).length
     drop = body.rest["R_Thigh"].translation.z - thigh - KNEE_PAD
     low = pose(
         quadril=(0.0, -0.030, -drop),
-        bacia=(-6, 8, 2),
-        tronco=(-10, 26, 5),
-        cabeca=(-6, 16, 5),
-        mao_d=((0.200, 0.200, 0.330), (-0.1, 1, -0.5), (-1, 0, 0), 0.95),
-        mao_e=((-0.020, 0.135, 0.330), (1, 0.3, 0), (0.2, -1, 0), 0.5),
+        bacia=(-4, 5, 0),
+        tronco=(-4, 17, 3),
+        cabeca=(-4, 15, 4),
+        # No mundo, não no peito: a mão fica firme no joelho enquanto o tronco respira.
+        mao_d=((0.205, 0.085, 0.215), (0.05, 0.75, -0.75), (-1, 0, 0), 0.95),
+        mao_e=((-0.125, 0.125, 0.285), (0.25, 1, -0.55), (0.1, -0.5, -1), 0.45),
+        cotovelo_d=(0.7, -0.9, -0.1),
+        cotovelo_e=(1.0, -0.35, 0.05),
         pe_d=(0.095, -0.200, 0.088, -6, 78),
         pe_e=(-0.095, 0.110, 0.0, 10),
+        mundo=1.0,
     )
-    high = {**low, "tronco": (-9, 19, 4), "cabeca": (-5, 10, 3)}
+    high = {**low, "tronco": (-3, 11, 2), "cabeca": (-3, 9, 2)}
     return frames(body, [(0, low, ""), (40, high, "suave"), (100, low, "suave")])
 
 
@@ -554,6 +581,7 @@ def run_aim(body):
 
 
 MADE = {
+    "idle": idle,
     "run": run,
     "run_aim": run_aim,
     "aim": aim,

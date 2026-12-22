@@ -1,6 +1,6 @@
 """agente_1_rig.glb + anim/*.glb (Tripo) + anim_chibi.py -> agente_1_rig_godot.glb.
 
-Da Tripo ficam parado e morte, recortados. O resto é feito em anim_chibi.py.
+Da Tripo fica só a morte, recortada. O resto é feito em anim_chibi.py.
 
     blender -b --factory-startup --python art_source/agente_1/converter_rig.py
 """
@@ -9,7 +9,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -18,7 +18,6 @@ import anim_chibi  # noqa: E402
 
 IMPORT = {"disable_bone_shape": True}
 SOURCE_FPS = 24
-SEAM_FRAMES = 10
 
 
 def read_clip(rig, file_name, times):
@@ -47,21 +46,6 @@ def read_clip(rig, file_name, times):
     rig.animation_data.action = None
     bpy.data.actions.remove(action)
     return poses
-
-
-def close_loop(poses):
-    """Leva os últimos quadros até a pose do primeiro, para a repetição não dar tranco."""
-    start, last = poses[0], len(poses) - 1
-    end = {name: (place.copy(), turn.copy()) for name, (place, turn) in poses[-1].items()}
-    for step in range(1, SEAM_FRAMES + 1):
-        t = step / SEAM_FRAMES
-        t = t * t * (3 - 2 * t)
-        for name, pair in poses[last - SEAM_FRAMES + step].items():
-            fix = start[name][1] @ end[name][1].inverted()
-            if fix.w < 0:
-                fix.negate()
-            pair[0] = pair[0] + (start[name][0] - end[name][0]) * t
-            pair[1] = Quaternion().slerp(fix, t) @ pair[1]
 
 
 def load(body, pose):
@@ -121,7 +105,7 @@ def on_floor(body, points, poses):
             )
 
 
-def write(rig, name, poses, step=1):
+def write(rig, name, poses):
     action = bpy.data.actions.new(name)
     action.use_fake_user = True
     if rig.animation_data is None:
@@ -136,8 +120,8 @@ def write(rig, name, poses, step=1):
                 turn = -turn
             previous = turn
             bone.location, bone.rotation_quaternion = place, turn
-            bone.keyframe_insert("location", frame=index * step)
-            bone.keyframe_insert("rotation_quaternion", frame=index * step)
+            bone.keyframe_insert("location", frame=index)
+            bone.keyframe_insert("rotation_quaternion", frame=index)
     for layer in action.layers:
         for strip in layer.strips:
             for bag in strip.channelbags:
@@ -145,7 +129,7 @@ def write(rig, name, poses, step=1):
                     for key in curve.keyframe_points:
                         key.interpolation = "LINEAR"
     rig.animation_data.action = None
-    print(f"ANIM {name}: {(len(poses) - 1) * step} quadros")
+    print(f"ANIM {name}: {len(poses) - 1} quadros")
 
 
 def death_times():
@@ -163,11 +147,6 @@ bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "agente_1_rig.glb"), **IMP
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body, points = anim_chibi.Body(rig), mesh_points(rig)
 
-# Quadros de 24/s; um a cada 5 quadros do jogo basta para movimento lento.
-idle = read_clip(rig, "idle", range(0, 369, 2))
-close_loop(idle)
-on_floor(body, points, idle)
-write(rig, "idle", idle, step=5)
 death = read_clip(rig, "fall", death_times())
 on_floor(body, points, death)
 write(rig, "death", death)
