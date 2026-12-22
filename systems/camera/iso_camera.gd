@@ -53,6 +53,11 @@ func _physics_process(delta: float) -> void:
 	_update_shake(delta)
 
 
+## Passa a seguir outro corpo, deslizando até ele.
+func follow(target: Node3D) -> void:
+	_target = target
+
+
 ## Soma trauma (tremor) e um chute curto na direção do golpe, no plano do chão.
 func add_trauma(amount: float, world_dir: Vector3 = Vector3.ZERO) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)

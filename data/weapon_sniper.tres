@@ -16,3 +16,4 @@ spread_deg = 0.0
 reload_move_multiplier = 0.65
 sound_pitch = 0.8
 reserve_size = 15
+ai_distance = 8.5

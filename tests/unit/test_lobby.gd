@@ -100,5 +100,9 @@ func test_ultima_onda_e_queda_encerram_a_missao() -> void:
 	assert_true(director.leaving)
 	director.leaving = false
 	player.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	assert_false(director.leaving, "a equipe continua sem o jogador")
+	for ally: AgentCube in (room.get_node("Squad") as Squad).members:
+		ally.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
 	assert_true(director.leaving)
+	assert_false(director.won)
 	assert_eq(director.alive_count(), 0)

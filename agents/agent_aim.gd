@@ -8,6 +8,8 @@ const EYE: Vector3 = Vector3(0.0, 0.5, 0.0)
 @export var settings: AimSettings
 
 var uses_pointer: bool = false
+## Mira decidida pela IA; zero = mira normal.
+var forced_direction: Vector3 = Vector3.ZERO
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
 
@@ -23,6 +25,8 @@ func _input(event: InputEvent) -> void:
 
 ## Direção da mira no chão. Sem alvo, a frente do agente.
 func direction() -> Vector3:
+	if forced_direction != Vector3.ZERO:
+		return forced_direction
 	if uses_pointer:
 		return _pointer_direction() if _agent.get_camera() else _agent.facing()
 	var target: Node3D = find_target()

@@ -15,4 +15,4 @@ stagger_frames = 0
 knockback_taken = 0.25
 body_size = Vector3(1.8, 2.1, 1.8)
 body_color = Color(0.5, 0.45, 0.48, 1)
-money = 30
+money = 20

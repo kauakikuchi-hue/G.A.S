@@ -117,20 +117,21 @@ func test_ondas_crescem_e_a_ultima_se_repete() -> void:
 	assert_eq(WaveData.count_at(data.grunts, 99), data.grunts[-1])
 
 
-func test_sala_manda_onda_longe_do_jogador_e_reinicia_na_queda() -> void:
+func test_sala_manda_onda_longe_do_jogador_e_acaba_com_a_equipe() -> void:
 	var room: Node = (load("res://levels/test_room.tscn") as PackedScene).instantiate()
 	add_child_autofree(room)
 	var director: WaveDirector = room.get_node("WaveDirector")
 	var player: AgentCube = room.get_node("Player")
 	await wait_physics_frames(director.data.pause_frames + 5)
 	assert_eq(director.wave, 1)
-	assert_eq(director.alive_count(), 3)
+	assert_eq(director.alive_count(), 4)
 	for node: Node in room.get_children():
 		if node is EnemyCube:
 			var gap: float = (node as EnemyCube).global_position.distance_to(player.global_position)
 			assert_gt(gap, 6.0)
 	var kill: AttackData = AttackData.new()
 	kill.damage = 999.0
-	(player.get_node("Damageable") as Damageable).take_hit(kill, Vector3.RIGHT, Vector3.ZERO)
+	for agent: AgentCube in (room.get_node("Squad") as Squad).members:
+		agent.damageable.take_hit(kill, Vector3.RIGHT, Vector3.ZERO)
 	assert_eq(director.wave, 0)
 	assert_eq(director.alive_count(), 0)

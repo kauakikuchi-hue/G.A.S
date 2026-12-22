@@ -1,0 +1,186 @@
+class_name AgentBrain
+extends Node
+## Decide pelo aliado de IA: foge de golpe, levanta caído (o 5), mantém distância, atira
+## sem ninguém da equipe na linha e acompanha o jogador.
+
+const THINK_FRAMES: int = 12
+const PERSONAL_SPACE: float = 1.3
+
+var data: BrainData
+
+var _squad: Squad
+var _slot: Vector3 = Vector3.ZERO
+var _target: Damageable
+var _think: int = 0
+var _pause: int = 0
+var _burst: int = 0
+var _error: float = 0.0
+var _strafe: float = 1.0
+var _threat: EnemyCube
+var _will_dodge: bool = false
+var _busy_reviving: bool = false
+var _steer: WallSteer = WallSteer.new()
+
+@onready var _agent: AgentCube = get_parent() as AgentCube
+@onready var _aim: AgentAim = $"../Aim"
+@onready var _dodge: AgentDodge = $"../Dodge"
+@onready var _attack: AgentAttack = $"../Attack"
+
+
+func setup(squad: Squad, brain_data: BrainData, slot_index: int) -> void:
+	_squad = squad
+	data = brain_data
+	_slot = Vector3.BACK.rotated(Vector3.UP, (slot_index - 1.5) * 1.0 + PI * 0.25)
+	_think = slot_index * 3
+	_strafe = 1.0 if slot_index % 2 == 0 else -1.0
+	# Decide antes de o corpo e a arma andarem neste quadro.
+	process_physics_priority = -1
+
+
+func _physics_process(_delta: float) -> void:
+	_agent.move_intent = Vector3.ZERO
+	if _agent.is_down():
+		return
+	_think -= 1
+	if _think <= 0:
+		_think = THINK_FRAMES
+		var body: Node3D = _aim.find_target()
+		_target = body.get_node("Damageable") as Damageable if body else null
+	if not is_instance_valid(_target) or not _target.is_alive():
+		_target = null
+	var left: int = _find_threat()
+	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
+	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
+	_shoot(left >= 0)
+
+
+## Quadros até o golpe mais próximo que vai acertar este agente; -1 se não há perigo.
+func _find_threat() -> int:
+	var soonest: int = data.notice_frames + 1
+	var found: EnemyCube = null
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var enemy: EnemyCube = node.get_parent() as EnemyCube
+		if enemy == null:
+			continue
+		var left: int = enemy.frames_to_hit(_agent.damageable)
+		if left >= 0 and left < soonest:
+			soonest = left
+			found = enemy
+	if found and found != _threat:
+		_will_dodge = randf() < data.dodge_chance
+	_threat = found
+	return soonest if found else -1
+
+
+func _escape(left: int) -> Vector3:
+	var away: Vector3 = _threat.way_out(_agent.global_position) * 1.0
+	if left <= data.dodge_lead and _will_dodge and not _agent.is_dodging():
+		_will_dodge = false
+		_agent.move_intent = away
+		_dodge.request()
+	return away
+
+
+func _travel() -> Vector3:
+	var here: Vector3 = _agent.global_position
+	_busy_reviving = false
+	var fallen: AgentCube = _squad.nearest_down(here) if _agent.number() == Squad.MEDIC else null
+	if fallen:
+		_busy_reviving = here.distance_to(fallen.global_position) < 3.0
+		return _go_to(fallen.global_position, 1.0)
+	var leader: AgentCube = _squad.leader_for(_agent)
+	if leader == null:
+		leader = _agent
+	var spot: Vector3 = leader.global_position + _slot * data.follow_radius
+	if _target == null or here.distance_to(leader.global_position) > data.leash:
+		return _go_to(spot, 0.7)
+	return _fight_position(here)
+
+
+## Perto demais recua, longe demais chega, e anda de lado se a linha de tiro está tapada.
+func _fight_position(here: Vector3) -> Vector3:
+	var to: Vector3 = _target.body().global_position - here
+	to.y = 0.0
+	var dist: float = to.length()
+	var dir: Vector3 = to / dist if dist > 0.001 else _agent.facing()
+	var side: Vector3 = dir.cross(Vector3.UP) * _strafe
+	if _agent.is_on_wall() and randf() < 0.05:
+		_strafe = -_strafe
+	if _out_of_ammo():
+		return dir if dist > 1.2 else Vector3.ZERO
+	var wanted: float = _agent.shot.magazine.data.ai_distance
+	if dist < wanted - 1.5:
+		return (side * 0.7 - dir).normalized()
+	if dist > wanted + 1.0:
+		return dir
+	return side * 0.7 if _ally_in_line(dir) else Vector3.ZERO
+
+
+func _go_to(spot: Vector3, near: float) -> Vector3:
+	var to: Vector3 = spot - _agent.global_position
+	to.y = 0.0
+	if to.length() <= near:
+		return Vector3.ZERO
+	return _steer.steer(_agent, to.normalized(), to.length())
+
+
+## Ninguém da equipe se empilha.
+func _spread_out() -> Vector3:
+	var push: Vector3 = Vector3.ZERO
+	for other: AgentCube in _squad.standing():
+		var away: Vector3 = _agent.global_position - other.global_position
+		away.y = 0.0
+		if other != _agent and away.length() < PERSONAL_SPACE and away.length() > 0.01:
+			push += away.normalized() * (1.0 - away.length() / PERSONAL_SPACE)
+	return push
+
+
+func _out_of_ammo() -> bool:
+	var mag: WeaponMagazine = _agent.shot.magazine
+	return mag.is_empty() and not mag.has_reserve()
+
+
+func _shoot(in_danger: bool) -> void:
+	var gun: AgentShot = _agent.shot
+	if in_danger or _busy_reviving or _target == null:
+		if gun.is_aiming():
+			gun.cancel()
+		if _target == null and gun.magazine.rounds < gun.magazine.data.magazine_size:
+			gun.reload()
+		return
+	var to: Vector3 = _target.body().global_position - _agent.global_position
+	to.y = 0.0
+	if _out_of_ammo():
+		if to.length() < 1.6 + _target.extra_radius and not _agent.is_busy():
+			_aim.forced_direction = to.normalized()
+			_attack.request()
+		return
+	var dir: Vector3 = to.normalized().rotated(Vector3.UP, _error)
+	_aim.forced_direction = dir
+	if not gun.is_aiming():
+		_pause -= 1
+		if _pause <= 0 and to.length() <= gun.shot.reach and not _ally_in_line(dir):
+			_error = deg_to_rad(randf_range(-data.aim_error_deg, data.aim_error_deg))
+			_burst = data.burst_frames
+			gun.begin_aim()
+		return
+	if _ally_in_line(dir):
+		gun.cancel()
+		_pause = THINK_FRAMES
+		return
+	_burst -= 1
+	if not gun.magazine.data.automatic or _burst <= 0:
+		gun.release()
+		_pause = randi_range(data.pause_min, data.pause_max)
+
+
+## Se o tiro, com o desvio da arma, pode pegar alguém da equipe.
+func _ally_in_line(dir: Vector3) -> bool:
+	var gun: AgentShot = _agent.shot
+	var margin: float = deg_to_rad(gun.magazine.data.spread_deg + 3.0)
+	for angle: float in [0.0, margin, -margin]:
+		var hit: Dictionary = _aim.cast(dir.rotated(Vector3.UP, angle), gun.shot.reach)
+		var who: Damageable = AgentAim.damageable_of(hit)
+		if who and who.team == Damageable.Team.AGENT:
+			return true
+	return false

@@ -11,6 +11,6 @@ turn_sharpness = 26.0
 max_health = 100.0
 respawn_frames = 90
 shot_recoil = 3.0
-ally_aggro = 0.35
+ally_aggro = 0.7
 max_attackers = 2
 money_kept = 0.5

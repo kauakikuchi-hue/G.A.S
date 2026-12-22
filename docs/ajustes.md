@@ -126,3 +126,38 @@ O dono aprovou o clube ("Ficou sim") e estas regras. Números em `data/grades.tr
   vencer uma missão mais forte.
 - Na volta, a placa chega com o grau antigo e troca na frente do jogador, com toque de metais e o clube pulando.
 - O aliado parado passa a ser da equipe do jogador, com outro número.
+
+O dono aprovou a subida de grau ("Aprovada").
+
+## 21/12/2026: equipe de cinco com aliados de IA
+
+O dono mandou começar com a proposta apresentada. Números em `data/squad.tres` e `data/brain.tres`.
+
+**Do GDD:** sempre cinco números, a IA preenche os que o jogador não usa; só o 5 levanta; janela de 60, 30, 15... até 3 s;
+a missão acaba quando todos caem; quem não foi salvo é trocado por um recruta na missão seguinte.
+
+**Provisório, a conferir com o dono:**
+
+- Levantar leva 2 s com o 5 perto, e o agente volta com 40% da vida.
+- Se o 5 cai, ninguém o levanta, e quem já está no chão vira baixa na hora.
+- Baixa, para subir do E, é quem não foi levantado a tempo.
+- Com o jogador caído, a câmera segue o médico; se o jogador for baixa, os aliados continuam sem loja.
+- Os aliados acompanham o jogador, seguram o tiro com alguém da equipe na linha, erram até 9 graus e esquivam de 60% dos
+  golpes. Não usam o gás e não compram nada; a reserva deles enche entre ondas.
+- O Q saiu: o número só muda no vestiário do clube, porque agora outro agente já ocupa cada número.
+
+**Ondas maiores** para compensar os quatro aliados, com moedas menores (5, 8 e 20) para a renda total não subir.
+
+Medido com `tools/sim_mission.gd`, em que a IA joga pelo jogador, sem gás nem loja:
+
+| Missão | Resultado |
+| --- | --- |
+| F | 8 vitórias em 8, com 1 delas perdendo três agentes |
+| E | 0 em 7, quase sempre caindo na última onda |
+| D | 0 em 2 |
+| F com o jogador parado | 0 em 3: os aliados não vencem sozinhos |
+
+Falta o dono dizer se a E está justa para quem usa o gás, a loja e a esquiva.
+
+**Erro corrigido:** apertados entre corpos, inimigos entravam na parede ou caíam do mapa, e a onda nunca acabava. As paredes
+da sala agora são sólidas por dentro, e `WallGuard` devolve ao último lugar livre quem for empurrado para dentro.

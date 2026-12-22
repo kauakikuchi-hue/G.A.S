@@ -13,6 +13,9 @@
 [ext_resource type="Resource" path="res://data/waves.tres" id="11_waves"]
 [ext_resource type="Script" path="res://levels/shop.gd" id="12_shop"]
 [ext_resource type="Resource" path="res://data/shop.tres" id="13_shopdata"]
+[ext_resource type="Script" path="res://agents/squad.gd" id="14_squad"]
+[ext_resource type="Resource" path="res://data/squad.tres" id="15_squaddata"]
+[ext_resource type="Resource" path="res://data/brain.tres" id="16_brain"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_floor")
@@ -39,6 +42,30 @@ ambient_light_color = Color(0.55, 0.58, 0.65, 1)
 ambient_light_energy = 0.6
 tonemap_mode = 2
 
+[sub_resource type="BoxShape3D" id="solid_Floor"]
+size = Vector3(32, 2, 32)
+
+[sub_resource type="BoxShape3D" id="solid_WallNorth"]
+size = Vector3(32, 4, 4)
+
+[sub_resource type="BoxShape3D" id="solid_WallSouth"]
+size = Vector3(32, 4, 4)
+
+[sub_resource type="BoxShape3D" id="solid_WallWest"]
+size = Vector3(4, 4, 32)
+
+[sub_resource type="BoxShape3D" id="solid_WallEast"]
+size = Vector3(4, 4, 32)
+
+[sub_resource type="BoxShape3D" id="solid_Divider"]
+size = Vector3(8, 1.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="solid_PillarA"]
+size = Vector3(1.2, 1.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="solid_PillarB"]
+size = Vector3(1.2, 1.5, 1.2)
+
 [node name="TestRoom" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -60,61 +87,88 @@ target_path = NodePath("../Player")
 
 [node name="Floor" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-use_collision = true
 size = Vector3(24, 0.2, 24)
 material = SubResource("mat_floor")
 
 [node name="WallNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -12)
-use_collision = true
 size = Vector3(24.5, 1.5, 0.5)
 material = SubResource("mat_wall")
 
 [node name="WallSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 12)
-use_collision = true
 size = Vector3(24.5, 1.5, 0.5)
 material = SubResource("mat_wall")
 
 [node name="WallWest" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.75, 0)
-use_collision = true
 size = Vector3(0.5, 1.5, 24)
 material = SubResource("mat_wall")
 
 [node name="WallEast" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.75, 0)
-use_collision = true
 size = Vector3(0.5, 1.5, 24)
 material = SubResource("mat_wall")
 
 [node name="Divider" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.75, -3)
-use_collision = true
 size = Vector3(8, 1.5, 0.5)
 material = SubResource("mat_wall")
 
 [node name="PillarA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.75, 4)
-use_collision = true
 size = Vector3(1.2, 1.5, 1.2)
 material = SubResource("mat_wall")
 
 [node name="PillarB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.75, 6)
-use_collision = true
 size = Vector3(1.2, 1.5, 1.2)
 material = SubResource("mat_wall")
+
+[node name="Solid" type="StaticBody3D" parent="Geometry"]
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("solid_Floor")
+
+[node name="WallNorth" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -13.75)
+shape = SubResource("solid_WallNorth")
+
+[node name="WallSouth" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 13.75)
+shape = SubResource("solid_WallSouth")
+
+[node name="WallWest" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.75, 2, 0)
+shape = SubResource("solid_WallWest")
+
+[node name="WallEast" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 2, 0)
+shape = SubResource("solid_WallEast")
+
+[node name="Divider" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.75, -3)
+shape = SubResource("solid_Divider")
+
+[node name="PillarA" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.75, 4)
+shape = SubResource("solid_PillarA")
+
+[node name="PillarB" type="CollisionShape3D" parent="Geometry/Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.75, 6)
+shape = SubResource("solid_PillarB")
 
 [node name="Player" parent="." instance=ExtResource("4_agent")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 camera_path = NodePath("../IsoCamera")
 tag = "1F"
 
-[node name="Ally" parent="." instance=ExtResource("4_agent")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)
-is_player = false
-tag = "2F"
+[node name="Squad" type="Node3D" parent="."]
+script = ExtResource("14_squad")
+data = ExtResource("15_squaddata")
+brain = ExtResource("16_brain")
 
 [node name="TouchLayer" parent="." instance=ExtResource("5_touch")]
 
@@ -128,7 +182,7 @@ script = ExtResource("10_director")
 data = ExtResource("11_waves")
 player_path = NodePath("../Player")
 shop_path = NodePath("../Shop")
-ally_path = NodePath("../Ally")
+squad_path = NodePath("../Squad")
 grunt = ExtResource("7_enemy")
 charger = ExtResource("8_charger")
 brute = ExtResource("9_brute")

@@ -2,8 +2,8 @@ class_name AgentCube
 extends CharacterBody3D
 ## Agente do protótipo (um cubo). Lê o mapa de ações quando é o jogador.
 
-## Troca do protótipo: um número de cada arma.
-const NEXT_NUMBER: Dictionary = {1: 2, 2: 4, 4: 1}
+## Camada de colisão dos agentes; quem cai sai dela, para não barrar tiro nem passo.
+const BODY_LAYER: int = 4
 
 @export var stats: AgentStats
 @export var camera_path: NodePath
@@ -18,10 +18,15 @@ var wallet: Wallet = Wallet.new()
 var move_multiplier: float = 1.0
 ## Velocidade a mais ou a menos por causa do gás.
 var speed_multiplier: float = 1.0
+## Direção pedida pela IA (no jogador, quem manda é o comando).
+var move_intent: Vector3 = Vector3.ZERO
+## Caído, espera ser levantado em vez de voltar sozinho.
+var waits_for_medic: bool = false
 ## Velocidade somada por fora (passo à frente do golpe, empurrão).
 var extra_velocity: Vector3 = Vector3.ZERO
 
 var _camera: IsoCamera
+var _guard: WallGuard = WallGuard.new()
 var _spawn: Vector3 = Vector3.ZERO
 var _down_left: int = 0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -51,8 +56,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_player and Input.is_action_just_pressed("swap_number"):
-		become_number(NEXT_NUMBER.get(number(), 1))
+	_guard.keep_out(self)
 	if is_player and Input.is_action_just_pressed("new_recruit") and not is_down():
 		new_recruit()
 	if is_down():
@@ -82,9 +86,9 @@ func _physics_process(delta: float) -> void:
 
 ## Direção pedida no comando, já no chão do mundo.
 func input_direction() -> Vector3:
-	var input: Vector2 = Vector2.ZERO
-	if is_player:
-		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if not is_player:
+		return move_intent
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var yaw: float = _camera.get_yaw_deg() if _camera else 45.0
 	return MovementMath.input_to_world(input, yaw)
 
@@ -212,14 +216,24 @@ func _on_died() -> void:
 	_down_left = stats.respawn_frames
 	velocity = Vector3.ZERO
 	_body.rotation.x = PI * 0.5
+	collision_layer = 0
+
+
+## Fica de pé onde caiu, com parte da vida.
+func get_up(health_fraction: float) -> void:
+	_body.rotation.x = 0.0
+	collision_layer = BODY_LAYER
+	damageable.health = damageable.max_health * health_fraction
 
 
 func _tick_down() -> void:
+	if waits_for_medic:
+		return
 	_down_left -= 1
 	if _down_left > 0:
 		return
 	global_position = _spawn
-	_body.rotation.x = 0.0
+	get_up(1.0)
 	wallet.inherit(stats.money_kept)
 	new_recruit()
 

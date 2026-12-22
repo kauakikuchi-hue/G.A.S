@@ -1,7 +1,8 @@
 class_name WaveDirector
 extends Node3D
 ## Manda ondas cada vez mais difíceis. Cada filho Marker3D é um ponto de entrada.
-## A missão acaba na última onda ou quando o jogador cai, e os dois casos levam ao clube.
+## A missão acaba na última onda ou quando a equipe inteira cai, e os dois casos levam ao
+## clube.
 
 signal wave_started(number: int)
 
@@ -9,7 +10,8 @@ signal wave_started(number: int)
 @export var player_path: NodePath
 ## Vazio = as ondas seguem direto, sem loja.
 @export var shop_path: NodePath
-@export var ally_path: NodePath
+## Vazio = o jogador luta sozinho, e a queda dele encerra a missão.
+@export var squad_path: NodePath
 @export var grunt: PackedScene
 @export var charger: PackedScene
 @export var brute: PackedScene
@@ -18,8 +20,6 @@ var wave: int = 0
 ## A missão acabou; falta só sair.
 var leaving: bool = false
 var won: bool = false
-## Quedas nesta missão. Só o jogador conta, até os aliados terem IA.
-var casualties: int = 0
 
 var _wave_offset: int = 0
 var _pause_left: int = 0
@@ -27,16 +27,18 @@ var _alive: Array[EnemyCube] = []
 
 @onready var _player: AgentCube = get_node(player_path)
 @onready var _shop: Shop = get_node_or_null(shop_path)
+@onready var _squad: Squad = get_node_or_null(squad_path)
 
 
 func _ready() -> void:
 	Session.restore(_player)
 	_wave_offset = GradeTable.load_table().of_tag(_player.tag).wave_offset
-	var ally: AgentCube = get_node_or_null(ally_path)
-	if ally:
-		ally.become("%d%s" % [1 if _player.number() == 2 else 2, _player.tag.right(1)])
 	_pause_left = data.pause_frames
-	(_player.get_node("Damageable") as Damageable).died.connect(_restart)
+	if _squad:
+		_squad.assemble(_player)
+		_squad.wiped.connect(_fail)
+	else:
+		_player.damageable.died.connect(_fail)
 
 
 func alive_count() -> int:
@@ -44,13 +46,17 @@ func alive_count() -> int:
 
 
 func _physics_process(_delta: float) -> void:
-	if not _alive.is_empty() or (_shop and _shop.is_open()):
+	if not _alive.is_empty():
+		return
+	if _shop and _shop.is_open():
+		if _is_player_out():
+			_shop.close()
 		return
 	if leaving:
 		_leave()
 		return
 	_pause_left -= 1
-	if _pause_left <= 0 and not _player.is_down():
+	if _pause_left <= 0 and (_squad or not _player.is_down()):
 		_start_wave(wave + 1)
 
 
@@ -100,18 +106,25 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 	Coin.drop(get_parent(), enemy.global_position, enemy.stats.money, _player)
 	if not _alive.is_empty():
 		return
-	(_player.get_node("Damageable") as Damageable).heal(data.heal_on_clear)
+	if _squad:
+		_squad.rest(data.heal_on_clear)
+	else:
+		_player.damageable.heal(data.heal_on_clear)
 	get_tree().call_group(Coin.GROUP, "rush")
 	leaving = wave >= data.mission_waves
 	won = leaving
-	if _shop:
+	if _shop and not _is_player_out():
 		_shop.open(_player, "VOLTAR AO CLUBE" if leaving else "ONDA %d" % (wave + 1))
 
 
-func _restart() -> void:
+## Se o jogador não volta mais nesta missão (os aliados seguem sem ele).
+func _is_player_out() -> bool:
+	return _squad != null and _squad.is_lost(_player)
+
+
+func _fail() -> void:
 	leaving = true
 	won = false
-	casualties += 1
 	for enemy: EnemyCube in _alive:
 		enemy.queue_free()
 	_alive.clear()
@@ -122,11 +135,18 @@ func _restart() -> void:
 	_pause_left = data.pause_frames
 
 
-## Sai assim que o jogador estiver de pé (quem caiu já volta como recruta novo).
+## Volta ao clube. Quem ficou no chão é trocado por um recruta, que herda parte do
+## dinheiro; o pagamento da missão vem depois disso, inteiro.
 func _leave() -> void:
-	if _player.is_down():
+	_pause_left -= 1
+	if _pause_left > 0 and not won:
 		return
 	leaving = false
 	wave = 0
-	Session.finish_mission(_player, won, casualties)
+	var lost: int = _squad.casualties() if _squad else int(not won)
+	if _player.is_down():
+		_player.get_up(1.0)
+		_player.wallet.inherit(_player.stats.money_kept)
+		_player.new_recruit()
+	Session.finish_mission(_player, won, lost)
 	Session.travel(get_parent(), _player, Session.LOBBY)

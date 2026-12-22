@@ -20,6 +20,8 @@ extends Resource
 @export var spread_deg: float = 0.0
 ## Fração da velocidade de andar enquanto recarrega.
 @export var reload_move_multiplier: float = 0.8
+## Distância em que um aliado de IA gosta de lutar.
+@export var ai_distance: float = 5.0
 ## Tom do disparo (arma maior = mais grave).
 @export var sound_pitch: float = 1.8
 

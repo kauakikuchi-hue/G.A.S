@@ -193,7 +193,7 @@ func test_loja_abre_no_fim_da_onda_e_segura_a_proxima() -> void:
 	assert_true(shop.is_open())
 	await wait_physics_frames(director.data.pause_frames + 30)
 	assert_eq(director.wave, 1, "espera o jogador")
-	assert_eq((room.get_node("Player") as AgentCube).wallet.money, 24)
+	assert_eq((room.get_node("Player") as AgentCube).wallet.money, 20)
 	shop.close()
 	await wait_physics_frames(director.data.pause_frames + 5)
 	assert_eq(director.wave, 2)

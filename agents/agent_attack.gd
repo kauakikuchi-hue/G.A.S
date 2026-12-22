@@ -114,7 +114,7 @@ func _start() -> void:
 
 ## Mira do golpe: cursor, ou o inimigo automático quando ele está perto o bastante.
 func _aim_direction() -> Vector3:
-	if _aim.uses_pointer:
+	if _aim.uses_pointer or _aim.forced_direction != Vector3.ZERO:
 		return _aim.direction()
 	var target: Node3D = _aim.find_target()
 	if target == null:

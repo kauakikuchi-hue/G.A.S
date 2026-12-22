@@ -49,10 +49,10 @@ func _ready() -> void:
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
 	_sfx.stream = SfxSynth.make_hit()
-	_sfx.volume_db = -8.0
+	_sfx.volume_db = -8.0 if _agent.is_player else -18.0
 	add_child(_sfx)
 	_sfx_reload.stream = SfxSynth.make_click()
-	_sfx_reload.volume_db = -8.0
+	_sfx_reload.volume_db = -8.0 if _agent.is_player else -24.0
 	add_child(_sfx_reload)
 	equip_for_number(_agent.number())
 

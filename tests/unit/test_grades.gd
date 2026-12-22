@@ -56,8 +56,18 @@ func test_missao_do_e_e_mais_forte_e_o_aliado_e_da_equipe() -> void:
 	var director: WaveDirector = room.get_node("WaveDirector")
 	await wait_until(func() -> bool: return director.alive_count() > 0, 3.0)
 	assert_eq(director.wave, 1)
-	assert_eq(director.alive_count(), 6, "onda 1 do E = onda 3 da tabela")
-	assert_eq((room.get_node("Ally") as AgentCube).tag, "1E")
+	var data: WaveData = director.data
+	var expected: int = (
+		WaveData.count_at(data.grunts, 3)
+		+ WaveData.count_at(data.chargers, 3)
+		+ WaveData.count_at(data.brutes, 3)
+	)
+	assert_eq(director.alive_count(), expected, "onda 1 do E = onda 3 da tabela")
+	var tags: Array = (room.get_node("Squad") as Squad).members.map(
+		func(a: AgentCube) -> String: return a.tag
+	)
+	tags.sort()
+	assert_eq(tags, ["1E", "2E", "3E", "4E", "5E"])
 
 
 func test_clube_mostra_a_placa_antiga_e_depois_promove() -> void:

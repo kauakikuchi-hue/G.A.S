@@ -29,6 +29,7 @@ const SPAWN_FRAMES: int = 35
 
 var hitstop: HitstopClock = HitstopClock.new()
 
+var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
 var _attack_index: int = 0
 var _target: Damageable
@@ -106,6 +107,32 @@ func is_attacking() -> bool:
 	return _frame >= 0
 
 
+## Quadros até o golpe em curso acertar este alvo onde ele está; -1 se não vai acertar.
+func frames_to_hit(target: Damageable) -> int:
+	if not is_attacking() or _frame >= attack.startup_frames + attack.active_frames:
+		return -1
+	var left: int = maxi(attack.startup_frames - _frame, 0)
+	if attack.tracks_target:
+		return left if target == _target else -1
+	var pos: Vector3 = target.body().global_position
+	var inside: bool = false
+	if _is_lane():
+		inside = AttackMath.in_lane(_center, _dir, pos, _length + 0.5, attack.lane_width + 1.0)
+	else:
+		inside = AttackMath.in_arc(_center, Vector3.FORWARD, pos, attack.reach + 0.4, 360.0)
+	return left if inside else -1
+
+
+## Direção mais curta para sair da área do golpe em curso.
+func way_out(pos: Vector3) -> Vector3:
+	var to: Vector3 = pos - (global_position if attack.tracks_target else _center)
+	to.y = 0.0
+	if _is_lane() or attack.tracks_target:
+		var side: Vector3 = _dir.cross(Vector3.UP)
+		return side if to.dot(side) >= 0.0 else -side
+	return to.normalized() if to.length() > 0.05 else _dir
+
+
 func is_staggered() -> bool:
 	return _stagger_left > 0
 
@@ -114,6 +141,7 @@ func _physics_process(delta: float) -> void:
 	if not _damageable.is_alive():
 		_tick_death()
 		return
+	_guard.keep_out(self)
 	if _spawn_left > 0:
 		_spawn_left -= 1
 		_pose(Vector3.ONE * (1.0 - float(_spawn_left) / SPAWN_FRAMES))

@@ -15,3 +15,4 @@ automatic = false
 spread_deg = 0.0
 reload_move_multiplier = 0.9
 sound_pitch = 1.8
+ai_distance = 5.0
