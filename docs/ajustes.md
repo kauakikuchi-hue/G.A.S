@@ -274,3 +274,19 @@ O dono pediu os caminhos para montar as builds da equipe. Os nomes são do GDD; 
 
 **Dificuldade medida** (IA no lugar do jogador, caminhos ao acaso, sem ordens, gás nem loja): F com 1 ponto, 3 em 4; E com 2 pontos, 4 em 4;
 D com 3 pontos, 2 em 4. Sem caminhos era 3, 4 e 1. São poucas partidas, então serve de direção.
+
+## 22/12/2026: controlador de grupo e reforço pelas costas
+
+O dono jogou com os caminhos: ainda pouco tático e fácil demais, sem problema em um agente específico. As builds não tinham o que resolver, então
+a mudança foi nos inimigos, não nos números dos agentes.
+
+- **Controlador** (baixo e largo, com dois braços): marca um círculo de 2,6 m que segue um agente por 0,85 s e trava 0,4 s antes de fechar. Quem está
+  mais perto do centro fica preso por até 3,5 s; os outros no círculo são puxados e ficam lentos por 2 s.
+- **Preso:** não anda nem esquiva, mas atira, golpeia e usa a mecânica. Qualquer dano no controlador solta. Depois, 1,5 s sem poder ser preso.
+- **Em conjunto:** controlador e atirador se escondem atrás do tanque, e os mutantes preferem quem está preso.
+- **IA:** o aliado preso atira em quem o prendeu. Os outros não vão soltar ninguém sozinhos: isso é decisão do jogador (ordem de focar ou troca).
+- **Reforço:** quando metade do grupo cai, uma marca vermelha avisa por 1 s e outra leva entra do lado oposto ao da luta.
+- **Ondas:** cada papel novo aparece antes com perseguidores (atirador na 2, controlador na 3, investida e tanque na 4).
+
+**Dificuldade medida** (IA no lugar do jogador, caminhos ao acaso, sem ordens, gás nem loja): F com 1 ponto, 7 em 10; E com 2 pontos, 3 em 10;
+D com 3 pontos, 1 em 6. Antes desta rodada: 3 em 4, 4 em 4 e 2 em 4.

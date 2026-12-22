@@ -310,6 +310,13 @@ Os cinco primeiros são os 4 a 5 tipos de monstro previstos na primeira run.
 - **Leitura:** cada papel tem silhueta própria. Golpe comum avisa pela pose; golpe grande marca o chão.
 - **Fogo amigo entre mutantes:** a investida e o golpe do tanque ferem outros mutantes.
 
+**Em teste no protótipo (proposta):**
+
+- **Proteção:** controlador e atirador se escondem atrás do tanque.
+- **Preso vira alvo:** os mutantes preferem atacar quem está preso. O preso não anda nem esquiva, mas ainda atira e pode se soltar acertando o controlador.
+- **Soltar é decisão do jogador:** a IA não socorre um preso sozinha. O jogador manda focar o controlador ou assume outro agente.
+- **Reforço pelas costas:** quando metade do grupo cai, uma marca no chão avisa e uma segunda leva entra pelo lado oposto.
+
 ### Mutação pelo gás
 
 O gás que dá poder ao agente também fortalece o mutante, então salvar alguém tem um custo.

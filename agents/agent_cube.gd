@@ -23,6 +23,8 @@ var hitstop: HitstopClock = HitstopClock.new()
 var wallet: Wallet = Wallet.new()
 ## O que aprendeu nos caminhos do número.
 var skills: AgentSkills = AgentSkills.new()
+## Preso ou lento pelo controlador.
+var bind: AgentBind = AgentBind.new()
 ## Fração da velocidade de andar (o golpe reduz enquanto acontece).
 var move_multiplier: float = 1.0
 ## Velocidade a mais ou a menos por causa do gás.
@@ -63,6 +65,8 @@ func _ready() -> void:
 	damageable.aggro = 1.0 if is_player else stats.ally_aggro
 	skills.name = "Skills"
 	add_child(skills)
+	bind.name = "Bind"
+	add_child(bind)
 	damageable.damaged.connect(_on_damaged)
 	damageable.died.connect(_on_died)
 
@@ -85,14 +89,14 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir: Vector3 = input_direction()
 	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * speed_multiplier
-	wanted *= _reload_slow() * squad_speed * gas.state.speed()
+	wanted *= _reload_slow() * squad_speed * gas.state.speed() * bind.speed()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	var walk: Vector3 = velocity
-	velocity += extra_velocity
+	velocity += extra_velocity * bind.speed()
 	move_and_slide()
 	velocity = Vector3(walk.x, velocity.y, walk.z)
 	if not shot.is_aiming() and not _attack.is_attacking():

@@ -8,6 +8,8 @@ const HIDDEN_AGGRO: float = 0.2
 const HIDDEN_ALPHA: float = 0.65
 const MARK_FRAMES: int = 300
 const SLOW_FRAMES: int = 60
+## Os mutantes caem em cima de quem está preso.
+const HELD_AGGRO: float = 2.5
 const FRONT_AGGRO: float = 1.4
 const RALLY_COLOR: Color = Color(1.0, 0.86, 0.35, 0.8)
 
@@ -45,6 +47,8 @@ func apply_body() -> void:
 
 ## Quanto este agente chama a atenção além do normal.
 func aggro_scale() -> float:
+	if _agent.bind.is_held():
+		return HELD_AGGRO
 	if _hidden:
 		return HIDDEN_AGGRO
 	return FRONT_AGGRO if value(&"front") > 0.0 else 1.0

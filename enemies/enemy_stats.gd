@@ -29,3 +29,5 @@ extends Resource
 @export var keep_distance: float = 0.0
 ## Quadros em que o atirador só se move, entre um tiro e outro.
 @export var rest_frames: int = 0
+## Quadros que o controlador segura um agente preso.
+@export var hold_frames: int = 0

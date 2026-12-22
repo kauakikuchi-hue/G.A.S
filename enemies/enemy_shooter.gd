@@ -79,7 +79,8 @@ func _chase() -> Vector3:
 		_start_attack(dir)
 		return Vector3.ZERO
 	_face(dir)
-	return _reposition(dir, dist)
+	var cover: Vector3 = shelter(target.body().global_position)
+	return cover * stats.move_speed if cover != Vector3.ZERO else _reposition(dir, dist)
 
 
 ## Ninguém leva tiro de quem não dá para ver.

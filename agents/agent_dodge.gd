@@ -57,6 +57,8 @@ func _physics_process(_delta: float) -> void:
 	if _buffer <= 0:
 		return
 	_buffer -= 1
+	if _agent.bind.is_held():
+		return
 	if _cooldown == 0 and not _agent.is_down() and not _agent.hitstop.is_frozen():
 		_start()
 

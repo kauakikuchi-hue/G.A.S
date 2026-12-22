@@ -20,6 +20,9 @@ const IMPACT_FRAMES: int = 6
 const CIRCLE_DISTANCE: float = 3.2
 const DEATH_FRAMES: int = 7
 const SPAWN_FRAMES: int = 35
+## Quão atrás do tanque os frágeis se escondem.
+const SHELTER_GAP: float = 2.0
+const SHELTER_REACH: float = 12.0
 const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 
 @export var stats: EnemyStats
@@ -144,6 +147,29 @@ func way_out(pos: Vector3) -> Vector3:
 		var side: Vector3 = _dir.cross(Vector3.UP)
 		return side if to.dot(side) >= 0.0 else -side
 	return to.normalized() if to.length() > 0.05 else _dir
+
+
+## Direção para se esconder do alvo atrás do tanque mais perto; zero se não há tanque ou se
+## já está no lugar.
+func shelter(from_target: Vector3) -> Vector3:
+	var best: Vector3 = Vector3.ZERO
+	var best_dist: float = SHELTER_REACH
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var tank: EnemyCube = node.get_parent() as EnemyCube
+		if tank == null or tank == self or tank.stats.guard_deg <= 0.0:
+			continue
+		if not (node as Damageable).is_alive():
+			continue
+		var behind: Vector3 = tank.global_position - from_target
+		behind.y = 0.0
+		var to: Vector3 = tank.global_position + behind.normalized() * SHELTER_GAP - global_position
+		to.y = 0.0
+		if to.length() < best_dist:
+			best = to
+			best_dist = to.length()
+	if best.length() < 0.6:
+		return Vector3.ZERO
+	return _steer.steer(self, best.normalized(), best.length(), stats.body_size.x * 0.5)
 
 
 func is_staggered() -> bool:

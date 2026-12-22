@@ -6,6 +6,10 @@ extends Node3D
 
 signal wave_started(number: int)
 
+## Quadros entre a marca no chão e a entrada do reforço.
+const FLANK_WARNING: int = 60
+## O reforço não entra mais perto que isto do jogador.
+const FLANK_MIN: float = 6.0
 const GHOST_COLOR: Color = Color(0.95, 0.2, 0.15, 0.4)
 
 @export var data: WaveData
@@ -18,6 +22,7 @@ const GHOST_COLOR: Color = Color(0.95, 0.2, 0.15, 0.4)
 @export var charger: PackedScene
 @export var brute: PackedScene
 @export var shooter: PackedScene
+@export var binder: PackedScene
 
 var wave: int = 0
 ## A missão acabou; falta só sair.
@@ -27,6 +32,11 @@ var won: bool = false
 var _wave_offset: int = 0
 var _pause_left: int = 0
 var _alive: Array[EnemyCube] = []
+## Reforço que ainda falta entrar, e a espera depois da marca.
+var _flank_left: int = 0
+var _flank_wait: int = 0
+var _flank_spot: Vector3 = Vector3.ZERO
+var _group_size: int = 0
 ## Próxima onda já decidida: {"scene", "spot"} por inimigo.
 var _plan: Array[Dictionary] = []
 var _ghosts: Array[MeshInstance3D] = []
@@ -53,7 +63,11 @@ func alive_count() -> int:
 
 
 func _physics_process(_delta: float) -> void:
-	if not _alive.is_empty():
+	if _flank_wait > 0:
+		_flank_wait -= 1
+		if _flank_wait == 0:
+			_enter_flank()
+	if not _alive.is_empty() or _flank_left > 0:
 		return
 	if _shop and _shop.is_open():
 		return
@@ -72,6 +86,8 @@ func _start_wave(number: int) -> void:
 		_make_plan(wave)
 	for i: int in _plan.size():
 		_spawn(_plan[i]["scene"], i, _plan[i]["spot"])
+	_group_size = _plan.size()
+	_flank_left = WaveData.count_at(data.flank, wave + _wave_offset)
 	_plan.clear()
 	_clear_ghosts()
 	wave_started.emit(wave)
@@ -85,6 +101,8 @@ func _make_plan(number: int) -> void:
 		list.append(brute)
 	for i: int in WaveData.count_at(data.shooters, at):
 		list.append(shooter)
+	for i: int in WaveData.count_at(data.binders, at):
+		list.append(binder)
 	for i: int in WaveData.count_at(data.chargers, at):
 		list.append(charger)
 	for i: int in WaveData.count_at(data.grunts, at):
@@ -154,7 +172,9 @@ func _spawn(scene: PackedScene, index: int, pos: Vector3) -> void:
 func _on_enemy_died(enemy: EnemyCube) -> void:
 	_alive.erase(enemy)
 	Coin.drop(get_parent(), enemy.global_position, enemy.stats.money, _player)
-	if not _alive.is_empty():
+	if _flank_left > 0 and _flank_wait == 0 and _alive.size() * 2 <= _group_size:
+		_call_flank(enemy.global_position)
+	if not _alive.is_empty() or _flank_left > 0:
 		return
 	if _squad:
 		_squad.rest(data.heal_on_clear)
@@ -175,6 +195,36 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 		_shop.open(_player, "VOLTAR AO CLUBE" if leaving else "ONDA %d" % (wave + 1), team)
 
 
+## Marca no chão a entrada do lado oposto ao da luta.
+func _call_flank(fight: Vector3) -> void:
+	var here: Vector3 = _player.global_position
+	var front: Vector3 = (fight - here).normalized()
+	var points: Array[Vector3] = _far_points()
+	_flank_spot = points[0]
+	var best: float = INF
+	for point: Vector3 in points:
+		var to: Vector3 = point - here
+		var score: float = to.normalized().dot(front)
+		if to.length() >= FLANK_MIN and score < best:
+			best = score
+			_flank_spot = point
+	_flank_wait = FLANK_WARNING
+	var warning: GroundWarning = GroundWarning.new()
+	add_child(warning)
+	warning.show_at(_flank_spot, 1.8)
+	var tween: Tween = warning.create_tween()
+	var seconds: float = float(FLANK_WARNING) / Engine.physics_ticks_per_second
+	tween.tween_method(warning.set_progress, 0.0, 1.0, seconds)
+	tween.tween_callback(warning.queue_free)
+
+
+func _enter_flank() -> void:
+	for i: int in _flank_left:
+		var spread: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * TAU / _flank_left) * 0.9
+		_spawn(charger if i % 2 == 1 else grunt, i, _flank_spot + spread)
+	_flank_left = 0
+
+
 func _on_control_changed(agent: AgentCube) -> void:
 	_player = agent
 	get_tree().call_group(Coin.GROUP, "retarget", agent)
@@ -188,6 +238,8 @@ func _fail() -> void:
 	for enemy: EnemyCube in _alive:
 		enemy.queue_free()
 	_alive.clear()
+	_flank_left = 0
+	_flank_wait = 0
 	get_tree().call_group(Coin.GROUP, "queue_free")
 	if _shop:
 		_shop.close()

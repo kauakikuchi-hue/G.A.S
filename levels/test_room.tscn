@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/brain.tres" id="16_brain"]
 
 [ext_resource type="PackedScene" path="res://enemies/enemy_shooter.tscn" id="17_shooter"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_binder.tscn" id="18_binder"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_floor")
@@ -253,6 +254,7 @@ grunt = ExtResource("7_enemy")
 charger = ExtResource("8_charger")
 brute = ExtResource("9_brute")
 shooter = ExtResource("17_shooter")
+binder = ExtResource("18_binder")
 
 [node name="North" type="Marker3D" parent="WaveDirector"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -9)

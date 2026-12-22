@@ -63,11 +63,15 @@ func _is_controlled() -> bool:
 	return _squad.player == _agent
 
 
-## O alvo da ordem primeiro. Sem ordem, fica no mesmo até ele cair ou se esconder.
+## O alvo da ordem primeiro; preso, quem o prendeu. Sem ordem, fica no mesmo até ele cair
+## ou se esconder.
 func _choose_target() -> Damageable:
 	var marked: Damageable = _squad.orders.target
 	if marked and is_instance_valid(marked) and marked.is_alive():
 		return marked
+	var captor: EnemyCube = _agent.bind.captor()
+	if captor and _aim.can_see(captor):
+		return captor.get_node("Damageable") as Damageable
 	if is_instance_valid(_target) and _target.is_alive() and _aim.can_see(_target.body()):
 		if not _target.blocks(_target.body().global_position - _agent.global_position):
 			return _target
