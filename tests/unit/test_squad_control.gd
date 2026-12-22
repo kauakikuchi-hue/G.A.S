@@ -133,7 +133,7 @@ func test_sem_ordem_o_aliado_nao_sai_atras_do_inimigo() -> void:
 	# Conta tiros, não acertos: a mira do aliado erra de propósito.
 	var shots: Array[int] = [0]
 	for agent: AgentCube in _squad.members:
-		agent.shot.fired.connect(func() -> void: shots[0] += 1)
+		agent.shot.fired.connect(func(_hit: Damageable) -> void: shots[0] += 1)
 	await wait_physics_frames(240)
 	for agent: AgentCube in _squad.members:
 		assert_lt(agent.global_position.distance_to(_player.global_position), 6.5, agent.tag)
