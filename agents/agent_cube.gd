@@ -37,6 +37,7 @@ func _ready() -> void:
 	_marker.setup(is_player, tag)
 	_spawn = global_position
 	_damageable.revive(stats.max_health)
+	_damageable.max_attackers = stats.max_attackers
 	_damageable.aggro = 1.0 if is_player else stats.ally_aggro
 	_damageable.damaged.connect(_on_damaged)
 	_damageable.died.connect(_on_died)

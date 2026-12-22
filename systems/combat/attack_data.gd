@@ -29,6 +29,15 @@ extends Resource
 @export var staggers: bool = false
 ## Largura da faixa, em metros; 0 = o golpe é em arco ou círculo.
 @export var lane_width: float = 0.0
+## Se a marca segue um alvo só, e só ele leva dano.
+@export var tracks_target: bool = false
+## Quadros finais do aviso em que a marca para de seguir e o inimigo dá o bote.
+@export var lock_frames: int = 0
+## Distância em que o inimigo começa este golpe; 0 = usa a dele.
+@export var start_distance: float = 0.0
+## Golpe grande de inimigo: marca o chão durante o aviso. Golpe comum (falso) é lido
+## só pela pose e pelo tempo, e ocupa uma das vagas de atacante do alvo.
+@export var ground_mark: bool = true
 
 
 ## Golpe pesado pela regra da aba Qualidade (6 a 10 quadros de hitstop).

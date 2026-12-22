@@ -1,6 +1,7 @@
 extends GutTest
 ## Inimigo de verdade numa cena: aviso, dano na hora certa e área fixa.
 
+const ENEMY: PackedScene = preload("res://enemies/enemy_cube.tscn")
 const LIGHT: AttackData = preload("res://data/attack_light.tres")
 const HEAVY: AttackData = preload("res://data/attack_heavy.tres")
 
@@ -20,7 +21,7 @@ func before_each() -> void:
 	_agent = (load("res://agents/agent_cube.tscn") as PackedScene).instantiate()
 	_agent.is_player = false
 	add_child_autofree(_agent)
-	_enemy = (load("res://enemies/enemy_cube.tscn") as PackedScene).instantiate()
+	_enemy = ENEMY.instantiate()
 	_enemy.position = Vector3(0, 0, -1.7)
 	add_child_autofree(_enemy)
 
@@ -35,7 +36,7 @@ func _warning() -> GroundWarning:
 
 func test_dano_so_quando_o_aviso_termina() -> void:
 	await wait_until(_enemy.is_attacking, 2.0)
-	assert_true(_warning().visible, "aviso aparece junto com o golpe")
+	assert_false(_warning().visible, "golpe comum não marca o chão")
 	await wait_physics_frames(_enemy.attack.startup_frames - 5)
 	assert_eq(_health(_agent), 100.0, "nada antes do fim do aviso")
 	await wait_physics_frames(10)
@@ -51,12 +52,12 @@ func test_sair_da_area_evita_o_dano() -> void:
 
 func test_apanhar_nao_atrasa_o_aviso_nem_move_a_area() -> void:
 	await wait_until(_enemy.is_attacking, 2.0)
-	var center: Vector3 = _warning().global_position
+	var center: Vector3 = _enemy.strike_center()
 	var hit: AttackData = LIGHT
 	(_enemy.get_node("Damageable") as Damageable).take_hit(hit, Vector3.FORWARD, Vector3.ZERO)
-	await wait_physics_frames(20)
-	assert_eq(_warning().global_position, center)
-	await wait_physics_frames(_enemy.attack.startup_frames - 15)
+	await wait_physics_frames(12)
+	assert_eq(_enemy.strike_center(), center)
+	await wait_physics_frames(_enemy.attack.startup_frames - 7)
 	assert_eq(_health(_agent), 80.0)
 
 
@@ -68,6 +69,42 @@ func test_inimigo_cai_e_some_com_o_aviso() -> void:
 	assert_false(_warning().visible)
 	await wait_physics_frames(EnemyCube.DEATH_FRAMES + 3)
 	assert_false(is_instance_valid(_enemy))
+
+
+func test_golpe_grande_do_bruto_marca_o_chao() -> void:
+	var brute: EnemyCube = (load("res://enemies/enemy_brute.tscn") as PackedScene).instantiate()
+	brute.position = Vector3(0, 0, 2.6)
+	add_child_autofree(brute)
+	await wait_until(brute.is_attacking, 2.0)
+	assert_true((brute.get_node("Warning") as GroundWarning).visible)
+
+
+func test_so_dois_golpes_comuns_por_vez_e_a_vaga_volta() -> void:
+	var target: Damageable = _agent.get_node("Damageable")
+	var nodes: Array[Node] = [autofree(Node.new()), autofree(Node.new()), autofree(Node.new())]
+	assert_true(target.claim_attack(nodes[0]))
+	assert_true(target.claim_attack(nodes[1]))
+	assert_false(target.claim_attack(nodes[2]))
+	target.release_attack(nodes[0])
+	assert_true(target.claim_attack(nodes[2]))
+	nodes[1].free()
+	assert_true(target.claim_attack(nodes[0]), "quem morreu devolve a vaga")
+
+
+func test_grupo_de_cinco_nunca_passa_de_dois_atacando() -> void:
+	for i: int in 4:
+		var e: EnemyCube = ENEMY.instantiate()
+		e.position = Vector3(2.5 * cos(i * 1.5), 0, 2.5 * sin(i * 1.5) + 0.5)
+		add_child_autofree(e)
+	var most: int = 0
+	for frame: int in 200:
+		await wait_physics_frames(1)
+		var now: int = 0
+		for child: Node in get_children():
+			if child is EnemyCube and (child as EnemyCube).is_attacking():
+				now += 1
+		most = maxi(most, now)
+	assert_eq(most, 2)
 
 
 func test_golpe_pesado_interrompe_o_inimigo_comum() -> void:

@@ -68,6 +68,7 @@ Agrupar assets perto da cena que os usa. Uma cena por coisa (um agente, um monst
 
 ## Regras do jogo que o código respeita
 
+- Ataque inimigo comum não marca o chão: lê-se pela pose e pelo tempo. Só golpe grande marca (`ground_mark` no `AttackData`). Decisão do dono, ver `docs/ajustes.md`.
 - Sem babysitting: sem "tem certeza?", sem avisos, sem pop-ups explicativos, sem tutorial em texto. Textos curtos e diretos.
 - Cores de efeito: vermelho = perigo do inimigo, roxo = gás, azul gelo = cura e tecnologia, amarelo = dano do jogador.
 - Fogo amigo sempre ligado, com laser de mira mostrando a intenção.

@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://systems/combat/hit_flash.gd" id="5_flash"]
 [ext_resource type="Script" path="res://systems/combat/ground_warning.gd" id="6_warn"]
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="7_bar"]
+[ext_resource type="Resource" path="res://data/attack_enemy_pounce.tres" id="8_single"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="8_singles"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(1, 1.2, 1)
@@ -33,6 +35,7 @@ collision_mask = 7
 script = ExtResource("1_enemy")
 stats = ExtResource("2_stats")
 attack = ExtResource("3_slam")
+other_attacks = Array[ExtResource("8_singles")]([ExtResource("8_single")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

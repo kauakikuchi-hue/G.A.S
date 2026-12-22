@@ -19,6 +19,10 @@ var invulnerable: bool = false
 var extra_radius: float = 0.0
 ## Quanto chama atenção dos inimigos: 0,5 parece estar ao dobro da distância.
 var aggro: float = 1.0
+## Quantos golpes comuns, sem marca no chão, podem vir ao mesmo tempo.
+var max_attackers: int = 2
+
+var _attackers: Array[int] = []
 
 
 func _ready() -> void:
@@ -44,6 +48,22 @@ func revive(new_max: float = 0.0) -> void:
 	if new_max > 0.0:
 		max_health = new_max
 	health = max_health
+
+
+## Pede uma vaga para um golpe comum neste alvo. Falso se já há atacantes demais.
+func claim_attack(attacker: Node) -> bool:
+	_attackers = _attackers.filter(func(id: int) -> bool: return is_instance_id_valid(id))
+	var id: int = attacker.get_instance_id()
+	if _attackers.has(id):
+		return true
+	if _attackers.size() >= max_attackers:
+		return false
+	_attackers.append(id)
+	return true
+
+
+func release_attack(attacker: Node) -> void:
+	_attackers.erase(attacker.get_instance_id())
 
 
 ## Recupera vida sem passar do máximo; não levanta quem caiu.

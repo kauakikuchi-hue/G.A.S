@@ -9,6 +9,8 @@ uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 size = vec2(3.0);
 uniform float outline = 0.1;
 uniform bool lane = false;
+// Golpe de alvo único: mira em cruz, para não parecer área.
+uniform bool target = false;
 
 void fragment() {
 	float to_edge;
@@ -25,6 +27,10 @@ void fragment() {
 		discard;
 	}
 	float edge = step(to_edge, outline);
+	if (target) {
+		vec2 off = abs(UV - vec2(0.5)) * size;
+		edge = max(edge, step(min(off.x, off.y), outline * 0.6) * step(0.55, reached));
+	}
 	float rim = step(to_edge, outline * 0.35);
 	float filled = step(reached, progress);
 	ALBEDO = mix(color.rgb, rim_color.rgb, rim);

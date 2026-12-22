@@ -1,22 +1,38 @@
 class_name EnemyCube
 extends CharacterBody3D
 ## Inimigo do protótipo: persegue o agente mais perto e ataca uma área marcada no chão,
-## em círculo (pancada) ou em faixa (investida). A área fica parada desde o aviso,
-## e o dano só cai quando o aviso termina.
+## em círculo (pancada) ou em faixa (investida), parada desde o aviso; ou marca um alvo só,
+## que a mira segue até o bote. O dano só cai quando o aviso termina.
 
 const SPARK_COLOR: Color = Color(1.0, 0.2, 0.12, 1.0)
 ## Meio corpo de um agente: a investida acerta no contato, antes de empurrar.
 const AGENT_HALF: float = 0.5
 const WALLS_ONLY: int = 1
+## A mira solta o alvo a esta distância, em vezes a distância de início do golpe.
+const LEASH: float = 2.5
+## Onde o bote para, a partir do centro da marca.
+const POUNCE_GAP: float = 1.0
+## Quadros antes do golpe comum em que o corpo pisca: a hora de esquivar.
+const TELL_FRAMES: int = 10
+## Quadros em que a área do golpe comum aparece depois do impacto.
+const IMPACT_FRAMES: int = 6
+## Distância em que ronda o alvo enquanto espera vaga para atacar.
+const CIRCLE_DISTANCE: float = 3.2
 const DEATH_FRAMES: int = 7
 const SPAWN_FRAMES: int = 35
 
 @export var stats: EnemyStats
 ## Preparação = duração do aviso; alcance = raio do círculo ou comprimento da faixa.
 @export var attack: AttackData
+## Outros golpes, usados em rodízio com o primeiro.
+@export var other_attacks: Array[AttackData] = []
 
 var hitstop: HitstopClock = HitstopClock.new()
 
+var _attacks: Array[AttackData] = []
+var _attack_index: int = 0
+var _target: Damageable
+var _pounce: Vector3 = Vector3.ZERO
 var _frame: int = -1
 var _center: Vector3 = Vector3.ZERO
 var _dir: Vector3 = Vector3.FORWARD
@@ -26,11 +42,16 @@ var _death_left: int = 0
 var _stagger_left: int = 0
 var _spawn_left: int = SPAWN_FRAMES
 var _detour_side: float = 0.0
+var _circle_side: float = 1.0
+var _eyes_scale: float = 1.0
+var _body_material: StandardMaterial3D = StandardMaterial3D.new()
+var _eyes_material: StandardMaterial3D = StandardMaterial3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _sfx_warn: AudioStreamPlayer = AudioStreamPlayer.new()
 var _sfx_slam: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _body: Node3D = $Body
+@onready var _eyes: MeshInstance3D = $Body/Eyes
 @onready var _shape: CollisionShape3D = $CollisionShape3D
 @onready var _damageable: Damageable = $Damageable
 @onready var _flash: HitFlash = $HitFlash
@@ -53,6 +74,8 @@ static func nearest_agent(from: Vector3, nodes: Array[Node], sight: float) -> Da
 
 
 func _ready() -> void:
+	_attacks.append(attack)
+	_attacks.append_array(other_attacks)
 	_damageable.revive(stats.max_health)
 	_damageable.extra_radius = maxf(stats.body_size.x * 0.5 - 0.5, 0.0)
 	_damageable.damaged.connect(_on_damaged)
@@ -60,12 +83,23 @@ func _ready() -> void:
 	_apply_look()
 	_sfx_warn.stream = SfxSynth.make_warning()
 	_sfx_warn.volume_db = -14.0
-	_sfx_warn.pitch_scale = 1.4 if _is_lane() else 1.0 / stats.body_size.x
 	add_child(_sfx_warn)
 	_sfx_slam.stream = SfxSynth.make_hit()
 	_sfx_slam.volume_db = -8.0
 	_sfx_slam.pitch_scale = 1.0 / stats.body_size.x
 	add_child(_sfx_slam)
+
+
+## Escolhe com qual golpe do rodízio começar (para a onda não atacar toda igual).
+func start_with_attack(index: int) -> void:
+	_circle_side = 1.0 if index % 2 == 0 else -1.0
+	_attack_index = index % _attacks.size()
+	attack = _attacks[_attack_index]
+
+
+## Centro da área que vai (ou acabou de) dar dano.
+func strike_center() -> Vector3:
+	return _center
 
 
 func is_attacking() -> bool:
@@ -89,6 +123,10 @@ func _physics_process(delta: float) -> void:
 		_step_attack()
 	if _is_charging():
 		velocity = _dir * _length / attack.active_frames * Engine.physics_ticks_per_second
+		move_and_slide()
+		return
+	if _is_pouncing():
+		velocity = _pounce
 		move_and_slide()
 		return
 	if hitstop.tick():
@@ -121,12 +159,25 @@ func _chase() -> Vector3:
 		return Vector3.ZERO
 	var dir: Vector3 = to.normalized()
 	var blocked: bool = _wall_distance(dir, to.length()) < to.length()
-	if to.length() <= stats.attack_distance and not blocked:
+	if to.length() <= _start_distance() and not blocked:
+		if not attack.ground_mark and not target.claim_attack(self):
+			return _circle(dir, to.length())
+		_target = target
 		_start_attack(dir)
 		return Vector3.ZERO
 	dir = _around_wall(dir, blocked)
 	_body.rotation.y = atan2(-dir.x, -dir.z)
 	return dir * stats.move_speed
+
+
+## Ronda de lado, sem parar, até abrir vaga para atacar.
+func _circle(dir: Vector3, dist: float) -> Vector3:
+	_body.rotation.y = atan2(-dir.x, -dir.z)
+	if is_on_wall():
+		_circle_side = -_circle_side
+	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
+	var pull: float = clampf(dist - CIRCLE_DISTANCE, -1.0, 1.0)
+	return (side + dir * pull).normalized() * stats.move_speed * 0.6
 
 
 ## Contorna a parede sempre pelo mesmo lado, até enxergar o alvo de novo.
@@ -156,6 +207,43 @@ func _wall_distance(dir: Vector3, reach: float) -> float:
 	return from.distance_to(spot)
 
 
+func _start_distance() -> float:
+	return attack.start_distance if attack.start_distance > 0.0 else stats.attack_distance
+
+
+## No bote: os últimos quadros do aviso, com a marca já travada.
+func _is_pouncing() -> bool:
+	if not attack.tracks_target or not is_attacking():
+		return false
+	return _frame > attack.startup_frames - attack.lock_frames and _frame <= attack.startup_frames
+
+
+## Mantém a marca no alvo. Parede no meio ou distância demais soltam a mira.
+func _track() -> void:
+	var lock_at: int = attack.startup_frames - attack.lock_frames
+	if _frame > lock_at:
+		return
+	if not is_instance_valid(_target) or not _target.is_alive():
+		_end_attack()
+		return
+	var spot: Vector3 = _target.body().global_position
+	var to: Vector3 = spot - global_position
+	to.y = 0.0
+	var dist: float = to.length()
+	var dir: Vector3 = to / dist if dist > 0.001 else _dir
+	if dist > _start_distance() * LEASH or _wall_distance(dir, dist) < dist:
+		_end_attack()
+		return
+	_center = spot
+	_dir = dir
+	_body.rotation.y = atan2(-dir.x, -dir.z)
+	_warning.follow(spot)
+	if _frame == lock_at:
+		var ticks: int = Engine.physics_ticks_per_second
+		_pounce = dir * maxf(dist - POUNCE_GAP, 0.0) / attack.lock_frames * ticks
+		collision_mask = WALLS_ONLY
+
+
 func _is_lane() -> bool:
 	return attack.lane_width > 0.0
 
@@ -175,25 +263,46 @@ func _start_attack(dir: Vector3) -> void:
 		_length = maxf(free - stats.body_size.z * 0.5, 0.5)
 		_length = minf(_length, attack.reach)
 		_warning.show_lane(_center, dir, _length, attack.lane_width)
+	elif attack.tracks_target:
+		_center = _target.body().global_position
+		_warning.show_target(_center, attack.reach)
 	else:
 		_center = global_position + dir * stats.area_offset
 		_warning.show_at(_center, attack.reach)
+	_warning.visible = attack.ground_mark
+	_sfx_warn.pitch_scale = _warning_pitch()
 	_sfx_warn.play()
+
+
+## Cada tipo de golpe tem um tom próprio, para reconhecer de ouvido.
+func _warning_pitch() -> float:
+	if attack.tracks_target:
+		return 1.9
+	return 1.4 if _is_lane() else 1.0 / stats.body_size.x
 
 
 func _step_attack() -> void:
 	match AttackTimeline.phase_at(attack, _frame):
 		AttackTimeline.Phase.STARTUP:
 			var t: float = float(_frame) / attack.startup_frames
+			if attack.tracks_target:
+				_track()
+				if not is_attacking():
+					return
 			_warning.set_progress(t)
+			_update_tell(t)
 			# Pose de aviso: a pancada se ergue; a investida se abaixa e recua.
-			if _is_lane():
+			if attack.tracks_target:
+				_pose(Vector3(1.0 - 0.3 * t, 1.0 - 0.15 * t, 1.0 + 0.35 * t))
+			elif _is_lane():
 				_pose(Vector3(1.0 + 0.2 * t, 1.0 - 0.4 * t, 1.0 + 0.2 * t))
 			else:
 				_pose(Vector3(1.0 - 0.2 * t, 1.0 + 0.45 * t, 1.0 - 0.2 * t))
 		AttackTimeline.Phase.ACTIVE:
 			if _frame == attack.startup_frames:
 				_warning.set_progress(1.0)
+				_warning.visible = true
+				_update_tell(0.0)
 				collision_mask = WALLS_ONLY if _is_lane() else collision_mask
 				_pose(Vector3(0.75, 0.9, 1.5) if _is_lane() else Vector3(1.3, 0.55, 1.3))
 				_sfx_slam.play()
@@ -201,6 +310,9 @@ func _step_attack() -> void:
 		AttackTimeline.Phase.RECOVERY:
 			if _frame == attack.startup_frames + attack.active_frames:
 				_stop_strike()
+				_warning.visible = not attack.ground_mark
+			elif _frame == attack.startup_frames + attack.active_frames + IMPACT_FRAMES:
+				_warning.visible = false
 			_body.scale = _body.scale.lerp(Vector3.ONE, 0.12)
 		AttackTimeline.Phase.IDLE:
 			_end_attack()
@@ -208,16 +320,34 @@ func _step_attack() -> void:
 	_frame += 1
 
 
+## Corpo avermelha e olhos crescem na preparação; tudo pisca branco pouco antes do golpe.
+## O corpo inteiro muda porque os olhos somem quando o inimigo está de costas.
+func _update_tell(t: float) -> void:
+	_eyes.scale = Vector3.ONE * _eyes_scale * (1.0 + 0.9 * t)
+	var left: int = attack.startup_frames - _frame
+	var blink: bool = t > 0.0 and left <= TELL_FRAMES and left % 4 < 2
+	_eyes_material.albedo_color = Color.WHITE if blink else Color(0.9, 0.1, 0.08)
+	var warm: Color = stats.body_color.lerp(Color(0.95, 0.15, 0.1), 0.6 * t)
+	_body_material.albedo_color = Color.WHITE if blink else warm
+	_body_material.emission_enabled = blink
+
+
 func _stop_strike() -> void:
 	_warning.visible = false
 	collision_mask = 7
-	if _is_lane():
+	if _is_lane() or attack.tracks_target:
 		velocity = Vector3.ZERO
 
 
 func _end_attack() -> void:
 	_stop_strike()
+	if is_attacking():
+		start_with_attack(_attack_index + 1)
 	_frame = -1
+	if is_instance_valid(_target):
+		_target.release_attack(self)
+	_target = null
+	_update_tell(0.0)
 	_pose(Vector3.ONE)
 
 
@@ -235,6 +365,8 @@ func _check_hits() -> void:
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var target: Damageable = node as Damageable
 		if target == null or target.team != Damageable.Team.AGENT or not target.can_be_hit():
+			continue
+		if attack.tracks_target and target != _target:
 			continue
 		if _already_hit.has(target):
 			continue
@@ -290,14 +422,17 @@ func _apply_look() -> void:
 	var mesh_node: MeshInstance3D = _body.get_node("Mesh")
 	var mesh: BoxMesh = BoxMesh.new()
 	mesh.size = base
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = stats.body_color
-	mat.roughness = 0.8
-	mesh.material = mat
+	_body_material.albedo_color = stats.body_color
+	_body_material.roughness = 0.8
+	_body_material.emission = Color.WHITE
+	mesh.material = _body_material
 	mesh_node.mesh = mesh
 	mesh_node.position.y = base.y * 0.5
-	var eyes: Node3D = _body.get_node("Eyes")
-	eyes.position = Vector3(0.0, base.y * 0.72, -base.z * 0.5)
-	eyes.scale = Vector3.ONE * base.x
+	_eyes_scale = base.x
+	_eyes_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_eyes_material.albedo_color = Color(0.9, 0.1, 0.08)
+	_eyes.material_override = _eyes_material
+	_eyes.position = Vector3(0.0, base.y * 0.72, -base.z * 0.5)
+	_eyes.scale = Vector3.ONE * base.x
 	(get_node("HealthBar") as Node3D).position.y = base.y + 0.45
 	_pose(Vector3.ZERO)

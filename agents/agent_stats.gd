@@ -18,3 +18,5 @@ extends Resource
 @export var ally_aggro: float = 0.35
 ## Velocidade do coice ao atirar, em m/s.
 @export var shot_recoil: float = 3.0
+## Quantos inimigos podem dar golpe comum, sem marca, ao mesmo tempo neste agente.
+@export var max_attackers: int = 2

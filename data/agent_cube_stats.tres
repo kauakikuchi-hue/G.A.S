@@ -12,3 +12,4 @@ max_health = 100.0
 respawn_frames = 90
 shot_recoil = 3.0
 ally_aggro = 0.35
+max_attackers = 2

@@ -20,6 +20,16 @@ func show_at(center: Vector3, radius: float) -> void:
 	_show(center, Vector2.ONE * radius * 2.0, 0.0, false)
 
 
+## Mira que segue um alvo; atualizar com `follow`.
+func show_target(center: Vector3, radius: float) -> void:
+	show_at(center, radius)
+	_mat.set_shader_parameter("target", true)
+
+
+func follow(center: Vector3) -> void:
+	global_position = Vector3(center.x, HEIGHT, center.z)
+
+
 ## Faixa que sai de `origin` na direção `dir`.
 func show_lane(origin: Vector3, dir: Vector3, length: float, width: float) -> void:
 	_show(origin + dir * length * 0.5, Vector2(width, length), atan2(-dir.x, -dir.z), true)
@@ -38,5 +48,6 @@ func _show(center: Vector3, area: Vector2, yaw: float, lane: bool) -> void:
 	global_rotation = Vector3(0.0, yaw, 0.0)
 	_mat.set_shader_parameter("size", area)
 	_mat.set_shader_parameter("lane", lane)
+	_mat.set_shader_parameter("target", false)
 	set_progress(0.0)
 	visible = true

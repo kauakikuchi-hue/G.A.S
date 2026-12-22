@@ -49,7 +49,7 @@ func _start_wave(number: int) -> void:
 	var points: Array[Vector3] = _far_points()
 	for i: int in list.size():
 		var spread: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * (i / points.size()) * 1.3
-		_spawn(list[i], points[i % points.size()] + spread)
+		_spawn(list[i], i, points[i % points.size()] + spread)
 	wave_started.emit(wave)
 
 
@@ -68,10 +68,11 @@ func _far_points() -> Array[Vector3]:
 	return points.slice(0, maxi(points.size() - 1, 1))
 
 
-func _spawn(scene: PackedScene, pos: Vector3) -> void:
+func _spawn(scene: PackedScene, index: int, pos: Vector3) -> void:
 	var enemy: EnemyCube = scene.instantiate()
 	enemy.position = get_parent_node_3d().to_local(pos)
 	get_parent().add_child(enemy)
+	enemy.start_with_attack(index)
 	_alive.append(enemy)
 	(enemy.get_node("Damageable") as Damageable).died.connect(_on_enemy_died.bind(enemy))
 

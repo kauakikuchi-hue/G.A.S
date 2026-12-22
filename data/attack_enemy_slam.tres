@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-startup_frames = 42
+startup_frames = 30
 active_frames = 2
 recovery_frames = 28
 cancel_after_frames = 28
@@ -16,3 +16,4 @@ shake_trauma = 0.54
 knockback = 11.0
 move_multiplier = 0.0
 lunge_speed = 0.0
+ground_mark = false
