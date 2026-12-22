@@ -32,3 +32,8 @@ Fontes: [vagas de ataque em combate de grupo](https://www.strayspark.studio/blog
 [como desenhar avisos de ataque](https://bugnet.io/blog/how-to-design-enemy-attack-telegraphs),
 [crítica à leitura do Hades II](https://nex-3.com/blog/hades-ii-has-a-legibility-problem/).
 A pesquisa não achou os tempos exatos dos golpes do Hades: os números acima são nossos, a testar.
+
+## 21/12/2026: porta da Etapa 6 aprovada
+
+O dono jogou depois da segunda rodada e respondeu "Está divertido". Os quadros por segundo passam da meta no PC
+(ver `medicoes.md`). Próximo passo do plano: item 5 dos Primeiros passos, núcleo de regras e dados.
