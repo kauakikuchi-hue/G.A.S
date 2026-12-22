@@ -31,6 +31,13 @@ func fall() -> void:
 	_progress = 0.0
 
 
+## Outro agente ocupa o lugar: a conta de quedas recomeça.
+func replace() -> void:
+	falls = 0
+	down = false
+	lost = false
+
+
 func give_up() -> void:
 	if down:
 		down = false

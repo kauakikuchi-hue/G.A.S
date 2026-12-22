@@ -20,6 +20,9 @@ const ENEMIES: Dictionary[String, PackedScene] = {
 const MISHAP_AFTER: int = 3
 const HEAVY_DOOR_FRAMES: float = 420.0
 const GATE_VISITORS: int = 4
+## Lanterna de cada agente no escuro, em metros; com visão noturna, a maior.
+const LAMP: float = 7.5
+const NIGHT_LAMP: float = 16.0
 ## Vida que a parada no elevador devolve.
 const REST_HEAL: float = 60.0
 const SPOTLIGHT_FRAMES: int = 260
@@ -50,6 +53,9 @@ var _opened: int = 0
 var _devoured: bool = false
 var _leave_left: int = 0
 var _offset: int = 0
+var _grade: GradeData
+## Sala lacrada com a equipe dentro.
+var _shut: Vector2i = Vector2i(-9, -9)
 var _power: bool = true
 var _lamps: Array[OmniLight3D] = []
 var _last_blow: AttackData.Death = AttackData.Death.BITE
@@ -66,7 +72,9 @@ var _fade: ColorRect = ColorRect.new()
 func _ready() -> void:
 	_make_fade()
 	Session.restore(_player)
-	_offset = GradeTable.load_table().of_tag(_player.tag).wave_offset
+	_grade = GradeTable.load_table().of_tag(_player.tag)
+	_offset = _grade.wave_offset
+	floors = MissionData.for_letter(_grade.letter).floors
 	squad.assemble(_player)
 	squad.wiped.connect(_fail)
 	squad.control_changed.connect(_on_control_changed)
@@ -92,6 +100,7 @@ func start_floor(index: int) -> void:
 	stage = Stage.EXPLORE
 	boss = null
 	_opened = 0
+	_shut = Vector2i(-9, -9)
 	_devoured = false
 	_cell = Vector2i(-9, -9)
 	var data: FloorData = floors[index]
@@ -170,7 +179,9 @@ func call_reinforcements(count: int) -> void:
 
 
 func _draw_plan(data: FloorData) -> void:
-	var kinds: Array[GDScript] = [MishapBlackout, MishapAlarm, MishapFlood, MishapLocked]
+	var kinds: Array[GDScript] = [
+		MishapBlackout, MishapAlarm, MishapFlood, MishapLocked, MishapGasLeak, MishapCollapse
+	]
 	var picked: Array[GDScript] = []
 	while picked.size() < data.mishaps:
 		picked.append(kinds.pop_at(rng.randi_range(0, kinds.size() - 1)))
@@ -179,7 +190,7 @@ func _draw_plan(data: FloorData) -> void:
 		features.append_array(Clue.FEATURES)
 	var locked: bool = picked.has(MishapLocked)
 	for i: int in picked.size():
-		if picked[i] != MishapLocked:
+		if picked[i] != MishapLocked and picked[i] != MishapCollapse:
 			features.append(StringName("station%d" % i))
 	features.append_array(data.modules)
 	plan = FloorPlan.make(rng, data.room_count, features, locked)
@@ -210,6 +221,10 @@ func _furnish() -> void:
 			var hurt: ModuleWounded = ModuleWounded.new()
 			hurt.setup(self)
 			_place(hurt, room.cell)
+		elif room.feature == &"watch":
+			var watch: ModuleWatch = ModuleWatch.new()
+			watch.setup(self)
+			_place(watch, room.cell)
 		elif room.feature == &"dark":
 			var dark: ModuleDark = ModuleDark.new()
 			dark.setup(self, room.cell)
@@ -284,7 +299,9 @@ func _enlist(enemy: EnemyCube, cell: Vector2i, spot: Vector3, sleeps: bool) -> E
 		enemy.place_asleep(rng.randf() * TAU)
 		enemy.woke.connect(_wake_room.bind(cell))
 	_home[enemy] = cell
-	(enemy.get_node("Damageable") as Damageable).died.connect(_on_enemy_died.bind(enemy))
+	var life: Damageable = enemy.get_node("Damageable")
+	life.revive(life.max_health * _grade.enemy_power)
+	life.died.connect(_on_enemy_died.bind(enemy))
 	return enemy
 
 
@@ -308,17 +325,25 @@ func _place_boss() -> void:
 
 ## O capanga viu a equipe: a sala fecha com todos dentro.
 func _begin_boss() -> void:
-	map.seal_room(plan.exit, true)
-	var gate: Vector3 = _inside_exit()
+	_shut_in(plan.exit)
+
+
+## Fecha as portas da sala com a equipe inteira dentro.
+func _shut_in(cell: Vector2i) -> void:
+	map.seal_room(cell, true)
+	var gate: Vector3 = _inside(cell)
 	for agent: AgentCube in squad.members:
-		if squad.is_lost(agent) or FloorMap.cell_of(agent.global_position) == plan.exit:
+		if squad.is_lost(agent) or FloorMap.cell_of(agent.global_position) == cell:
 			continue
 		agent.global_position = gate + Vector3(rng.randf() - 0.5, 0.0, rng.randf() - 0.5) * 2.0
 
 
-func _inside_exit() -> Vector3:
-	var middle: Vector3 = FloorMap.center_of(plan.exit)
-	var from: Vector3 = FloorMap.center_of(plan.neighbors(plan.exit)[0])
+func _inside(cell: Vector2i) -> Vector3:
+	var middle: Vector3 = FloorMap.center_of(cell)
+	var from: Vector3 = FloorMap.center_of(plan.neighbors(cell)[0])
+	for next: Vector2i in plan.neighbors(cell):
+		if map.is_open(next):
+			from = FloorMap.center_of(next)
 	return middle + (from - middle).normalized() * 5.5
 
 
@@ -335,6 +360,9 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 	if enemy == boss:
 		_on_boss_down()
 	elif not _home.values().has(cell):
+		if cell == _shut:
+			map.seal_room(cell, false)
+			_shut = Vector2i(-9, -9)
 		_clear_room()
 
 
@@ -433,7 +461,9 @@ func _physics_process(_delta: float) -> void:
 			_fade.color.a = 1.0 - clampf(_leave_left / 40.0, 0.0, 1.0)
 			if _leave_left == 0:
 				squad.control.leave_fallen()
-				Session.leave_mission(get_parent(), squad.player, squad, won)
+				Session.leave_mission(
+					get_parent(), squad.player, squad, won, fight.saved if fight else 0
+				)
 
 
 ## Desliga as salas longe e os inimigos que ficaram nelas.
@@ -443,6 +473,7 @@ func _follow_team() -> void:
 	if moved:
 		_cell = cell
 		map.focus(cell)
+		_try_seal(cell)
 	if not moved and Engine.get_physics_frames() % 15 != 0:
 		return
 	for enemy: EnemyCube in _home:
@@ -450,6 +481,18 @@ func _follow_team() -> void:
 		var near: bool = (at - cell).length_squared() <= 2
 		enemy.visible = near
 		enemy.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
+
+
+## Sala lacrada: fecha quando o jogador entra e só abre com todos os inimigos no chão.
+func _try_seal(cell: Vector2i) -> void:
+	if not plan.rooms.has(cell) or plan.rooms[cell].feature != &"sealed":
+		return
+	if stage != Stage.EXPLORE or not _home.values().has(cell):
+		return
+	plan.rooms[cell].feature = &""
+	_shut = cell
+	_shut_in(cell)
+	_wake_room(cell)
 
 
 func _place_squad() -> void:
@@ -492,14 +535,16 @@ func _set_light() -> void:
 	_sun.light_energy = data.sun_energy if _power else 0.03
 	for lamp: OmniLight3D in _lamps:
 		lamp.visible = not _power
+		var owner_agent: AgentCube = lamp.get_parent()
+		var sees: bool = owner_agent.skills.gear == GearData.NIGHT
+		lamp.omni_range = NIGHT_LAMP if sees else LAMP
+		lamp.light_color = Color(0.6, 1.0, 0.65) if sees else Color(1.0, 0.95, 0.85)
 
 
 func _add_lamp(agent: AgentCube) -> void:
 	var lamp: OmniLight3D = OmniLight3D.new()
 	lamp.position.y = 2.4
-	lamp.omni_range = 7.5
 	lamp.light_energy = 1.6
-	lamp.light_color = Color(1.0, 0.95, 0.85)
 	lamp.visible = false
 	agent.add_child(lamp)
 	_lamps.append(lamp)

@@ -124,6 +124,17 @@ func door_between(a: Vector2i, b: Vector2i) -> FloorDoor:
 	return null
 
 
+func wall_material() -> ShaderMaterial:
+	return _wall
+
+
+## Entulho: a porta não abre mais e o caminho da IA desvia.
+func block(door: FloorDoor) -> void:
+	door.link.kind = FloorLink.Kind.LOCKED
+	door.refresh()
+	_mark_door(door.link, true)
+
+
 func unlock(door: FloorDoor) -> void:
 	door.unlock()
 	_mark_door(door.link, false)

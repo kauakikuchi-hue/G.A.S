@@ -27,6 +27,10 @@ var hazard: Vector3 = Vector3.ZERO
 var hazard_radius: float = 0.0
 ## O jogador escolheu a formação; a IA do 1 não troca mais nesta missão.
 var formation_chosen: bool = false
+## Quantos recrutas o 3 já mandou buscar nesta missão.
+var reinforcements: int = 0
+## Quedas da equipe na missão, salvas ou não.
+var falls: int = 0
 
 var _clocks: Dictionary = {}
 var _formation: int = 0
@@ -107,7 +111,7 @@ func is_lost(agent: AgentCube) -> bool:
 
 ## Quem não foi salvo a tempo nesta missão.
 func casualties() -> int:
-	return members.filter(is_lost).size()
+	return members.filter(is_lost).size() + reinforcements
 
 
 ## O 5, se estiver de pé.
@@ -120,7 +124,12 @@ func formation() -> FormationData:
 
 
 func next_formation() -> void:
-	set_formation((_formation + 1) % data.formations.size())
+	var letter: String = player.tag.right(1)
+	for step: int in range(1, data.formations.size() + 1):
+		var index: int = (_formation + step) % data.formations.size()
+		if data.formations[index].is_unlocked(letter):
+			set_formation(index)
+			return
 
 
 func set_formation(index: int) -> void:
@@ -250,6 +259,7 @@ func _can_revive(healer: AgentCube, fallen: AgentCube) -> bool:
 ## Sem o 5 de pé, ninguém mais pode ser levantado: quem está no chão fica.
 func _on_fell(agent: AgentCube) -> void:
 	clock_of(agent).fall()
+	falls += 1
 	if medic() == null:
 		for other: AgentCube in members:
 			if clock_of(other).down:
@@ -303,7 +313,11 @@ func _update_formation() -> void:
 		var turn: float = 0.015 if _in_combat() else 0.08
 		_heading = _heading.rotated(Vector3.UP, angle * turn).normalized()
 	for agent: AgentCube in members:
-		agent.squad_speed = _boost(formation().speed) if _has_bonus(agent) else 1.0
+		var bonus: bool = _has_bonus(agent)
+		agent.squad_speed = _boost(formation().speed) if bonus else 1.0
+		agent.skills.formation_power = _boost(formation().power) if bonus else 1.0
+		agent.damageable.cover = formation().guard if bonus else 1.0
+		agent.damageable.notice = formation().notice if bonus else 1.0
 	var camera: IsoCamera = player.get_camera()
 	if camera:
 		var eyes: float = data.sniper_vision if player.number() == 2 else 1.0
@@ -316,6 +330,6 @@ func _in_combat() -> bool:
 		var body: Damageable = node as Damageable
 		if body and body.team == Damageable.Team.ENEMY and body.is_alive():
 			var enemy: EnemyCube = body.get_parent() as EnemyCube
-			if enemy == null or not enemy.asleep:
+			if enemy and not enemy.asleep:
 				return true
 	return false

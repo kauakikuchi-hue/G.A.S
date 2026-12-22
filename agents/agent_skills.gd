@@ -6,6 +6,10 @@ extends Node
 const HIDE_FRAMES: int = 120
 const HIDDEN_AGGRO: float = 0.2
 const HIDDEN_ALPHA: float = 0.65
+## Com a ghillie, quadros parado até sumir.
+const STILL_FRAMES: int = 60
+const SHOCK_FRAMES: int = 60
+const LASER_EXPOSE: float = 1.2
 const MARK_FRAMES: int = 300
 const SLOW_FRAMES: int = 60
 ## Os mutantes caem em cima de quem está preso.
@@ -14,6 +18,10 @@ const FRONT_AGGRO: float = 1.4
 const RALLY_COLOR: Color = Color(1.0, 0.86, 0.35, 0.8)
 
 var learned: SkillSet = SkillSet.new()
+## Equipamento vestido; vazio = nenhum.
+var gear: StringName = &""
+## Bônus de dano da formação.
+var formation_power: float = 1.0
 
 var _quiet: int = 0
 var _hidden: bool = false
@@ -61,7 +69,7 @@ func power() -> float:
 		total += _rally
 	if _hidden:
 		total += value(&"stealth")
-	return total
+	return total * formation_power
 
 
 ## O 1 anima este agente por um tempo.
@@ -76,21 +84,29 @@ func after_shot(target: Damageable) -> void:
 	_reveal()
 	if target == null or target.team != Damageable.Team.ENEMY:
 		return
-	if value(&"mark") > 0.0:
-		target.expose(1.0 + value(&"mark"), MARK_FRAMES)
+	var mark: float = 1.0 + value(&"mark")
+	if gear == GearData.LASER:
+		mark = maxf(mark, LASER_EXPOSE)
+	if mark > 1.0:
+		target.expose(mark, MARK_FRAMES)
 	var enemy: EnemyCube = target.body() as EnemyCube
 	if enemy and value(&"pressure") > 0.0:
 		enemy.slow(1.0 - value(&"pressure"), SLOW_FRAMES)
 
 
 func _physics_process(_delta: float) -> void:
-	if value(&"stealth") <= 0.0:
+	var cloaked: bool = gear == GearData.GHILLIE
+	if value(&"stealth") <= 0.0 and not cloaked:
 		return
 	if _agent.is_down() or _agent.is_attacking() or _agent.gas.is_active():
 		_reveal()
 		return
+	# Só com a ghillie, andar aparece; o caminho do 2 some até andando.
+	if value(&"stealth") <= 0.0 and _agent.velocity.length() > 0.5:
+		_reveal()
+		return
 	_quiet += 1
-	if _quiet >= HIDE_FRAMES and not _hidden:
+	if _quiet >= (STILL_FRAMES if cloaked else HIDE_FRAMES) and not _hidden:
 		_set_hidden(true)
 
 
@@ -113,6 +129,9 @@ func _on_damaged(_hit: AttackData, _dir: Vector3, _point: Vector3) -> void:
 func _on_melee(target: Damageable) -> void:
 	_reveal()
 	var heavy: bool = (_agent.get_node("Attack") as AgentAttack).attack.is_heavy()
+	if heavy and gear == GearData.SHOCK and target.body() is EnemyCube:
+		(target.body() as EnemyCube).stun(SHOCK_FRAMES)
+		GasFx.ring(_agent.get_parent(), target.body().global_position, 1.2, SkillActions.TECH)
 	if heavy and target.team == Damageable.Team.ENEMY:
 		var ability: AgentAbility = _agent.get_node_or_null("Ability")
 		if ability:

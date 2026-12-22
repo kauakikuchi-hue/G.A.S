@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FloorData" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_villain_doctor.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "LABORATÓRIO 3"
+room_count = 11
+groups = PackedStringArray("pbac", "ppcai", "dppac", "ppbaa", "bbac", "ppaacc", "dpbac", "bbaaci", "dbacai", "bbdaacc")
+boss = ExtResource("2")
+mishaps = 2
+modules = Array[StringName]([&"wounded", &"sealed"])
+gate = "heroi"
+heal_on_clear = 25.0
+floor_a = Color(0.48, 0.47, 0.38, 1)
+floor_b = Color(0.43, 0.42, 0.34, 1)
+seam = Color(0.2, 0.2, 0.14, 1)
+wall = Color(0.42, 0.41, 0.34, 1)
+wall_top = Color(0.56, 0.55, 0.45, 1)
+band = Color(0.4, 0.36, 0.12, 1)
+wet = false
+grime = 0.5
+flesh = 0.5
+flesh_color = Color(0.4, 0.42, 0.24, 1)
+ambient = Color(0.66, 0.67, 0.55, 1)
+ambient_energy = 0.8
+sun = Color(1, 0.98, 0.86, 1)
+sun_energy = 0.95

@@ -142,6 +142,8 @@ func _physics_process(_delta: float) -> void:
 	_show_laser(dir, hit)
 	_aim_frames += 1
 	var wants_fire: bool = _release_asked or magazine.data.automatic
+	if _agent.skills.gear == GearData.LASER and _ally_in_line(hit):
+		return
 	if wants_fire and _cooldown == 0 and _aim_frames >= shot.startup_frames:
 		_fire(dir, hit)
 
@@ -160,9 +162,14 @@ func _read_input() -> void:
 		release()
 
 
+func _ally_in_line(hit: Dictionary) -> bool:
+	var target: Damageable = AgentAim.damageable_of(hit)
+	return target != null and target.team == Damageable.Team.AGENT
+
+
 func _show_laser(dir: Vector3, hit: Dictionary) -> void:
 	var target: Damageable = AgentAim.damageable_of(hit)
-	var ally: bool = target != null and target.team == Damageable.Team.AGENT
+	var ally: bool = _ally_in_line(hit)
 	_warn(target.body().get_node_or_null("Marker") as AgentMarker if ally else null)
 	var s: AimSettings = _aim.settings
 	if _tracer_left > 0:

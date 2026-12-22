@@ -13,3 +13,15 @@ extends Resource
 @export var medic_rate: float = 1.0
 ## Quanto a câmera abre.
 @export var vision: float = 1.0
+## Dano de quem está na posição.
+@export var power: float = 1.0
+## Fração do dano sofrido por quem está na posição.
+@export var guard: float = 1.0
+## De quanto da distância normal um inimigo parado nota a equipe.
+@export var notice: float = 1.0
+## Grau em que o 1 aprende esta formação.
+@export var unlock_letter: String = "F"
+
+
+func is_unlocked(letter: String) -> bool:
+	return letter <= unlock_letter

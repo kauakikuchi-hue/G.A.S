@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://data/formation_line.tres" id="3"]
 [ext_resource type="Resource" path="res://data/formation_turtle.tres" id="4"]
 [ext_resource type="Resource" path="res://data/formation_fan.tres" id="5"]
+[ext_resource type="Resource" path="res://data/formation_attack.tres" id="6"]
+[ext_resource type="Resource" path="res://data/formation_counter.tres" id="7"]
+[ext_resource type="Resource" path="res://data/formation_ambush.tres" id="8"]
 
 [resource]
 script = ExtResource("1")
@@ -19,7 +22,7 @@ heal_radius = 6.0
 heal_cooldown_frames = 600.0
 ai_heal_below = 0.65
 sniper_vision = 1.15
-formations = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+formations = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8")])
 hold_distance = 2.2
 hold_count = 2
 ai_turtle_below = 0.6

@@ -9,7 +9,9 @@ const DATA_DIR: String = "res://data/"
 static var path: String = "user://run.json"
 
 
-static func write(tag: String, money: int, old: String, members: Dictionary) -> void:
+static func write(
+	tag: String, money: int, old: String, members: Dictionary, extras: Dictionary = {}
+) -> void:
 	var saved: Dictionary = {}
 	for number: int in members:
 		saved[str(number)] = _member_data(members[number])
@@ -27,6 +29,7 @@ static func write(tag: String, money: int, old: String, members: Dictionary) -> 
 			}
 		)
 	)
+	data.merge(extras)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data, "\t"))

@@ -18,6 +18,27 @@ static func supply(agent: AgentCube, team: Array[AgentCube], health: float) -> v
 			other.shot.refill_reserve()
 
 
+## Um recruta no lugar de quem não foi salvo, ao lado do 3. Falso se ninguém falta ou se as
+## chamadas acabaram: uma por nível do caminho Base.
+static func reinforce(caller: AgentCube, squad: Squad) -> bool:
+	if squad.reinforcements >= caller.skills.learned.level(&"base"):
+		return false
+	for agent: AgentCube in squad.members:
+		if not squad.is_lost(agent):
+			continue
+		squad.reinforcements += 1
+		squad.clock_of(agent).replace()
+		agent.global_position = caller.global_position + Vector3(0.6, 0.0, 0.6)
+		agent.visible = true
+		agent.get_up(1.0)
+		agent.new_recruit()
+		agent.skills.apply_body()
+		(agent.get_node("Marker") as Node3D).visible = true
+		GasFx.ring(caller.get_parent(), agent.global_position, 2.0, TECH)
+		return true
+	return false
+
+
 ## Atordoa o inimigo mirado e os que estão em volta. Falso se não há alvo.
 static func shock(agent: AgentCube, frames: int) -> bool:
 	var target: Node3D = aimed(agent, SHOCK_RANGE)

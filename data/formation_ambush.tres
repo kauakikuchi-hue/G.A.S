@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FormationData" format=3]
+
+[ext_resource type="Script" path="res://systems/squad/formation_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Emboscada"
+slots = Array[Vector3]([Vector3(2.2, 0, 1.6), Vector3(-2.2, 0, 1.6), Vector3(3.6, 0, 3.0), Vector3(-3.6, 0, 3.0)])
+leash = 2.5
+notice = 0.55
+power = 1.08
+unlock_letter = "C"

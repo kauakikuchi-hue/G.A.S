@@ -13,6 +13,9 @@ var _board: ShopStand
 ## Uma base por caminho do número atual.
 var _path_stands: Array[ShopStand] = []
 var _tree: SkillTree = SkillTree.load_tree()
+## Uma base por equipamento.
+var _gear_stands: Array[ShopStand] = []
+var _gears: Array[GearData] = GearData.load_all()
 var _path_text: Label = Label.new()
 ## Letra nova que ainda não apareceu na placa.
 var _pending_letter: String = ""
@@ -44,6 +47,10 @@ func _ready() -> void:
 		var stand: ShopStand = _stand(get_node("PathSpot%d" % (i + 1)), "")
 		stand.triggered.connect(_learn.bind(i))
 		_path_stands.append(stand)
+	for i: int in _gears.size():
+		var stand: ShopStand = _stand(get_node("GearSpot%d" % (i + 1)), "")
+		stand.triggered.connect(_wear.bind(i))
+		_gear_stands.append(stand)
 	_make_path_text()
 	_update_lockers()
 	_sfx.stream = SfxSynth.make_fanfare()
@@ -63,6 +70,9 @@ func _process(_delta: float) -> void:
 	for i: int in _path_stands.size():
 		if _path_stands[i].is_near():
 			text = paths[i].effect
+	for i: int in _gear_stands.size():
+		if _gear_stands[i].is_near():
+			text = _gears[i].effect
 	_path_text.text = text
 
 
@@ -103,6 +113,31 @@ func _update_lockers() -> void:
 		var dots: String = "●".repeat(level) + "○".repeat(paths[i].values.size() - level)
 		_path_stands[i].set_title("%s\n%s" % [paths[i].display_name, dots])
 		_path_stands[i].enabled = learned.can_learn(paths[i])
+	_update_gear()
+
+
+func _update_gear() -> void:
+	for i: int in _gear_stands.size():
+		var gear: GearData = _gears[i]
+		var worn: bool = _player.skills.gear == gear.id
+		var state: String = "$ %d" % gear.price
+		if worn:
+			state = "com o %d" % _player.number()
+		elif Session.owns(gear.id):
+			state = "vestir"
+		_gear_stands[i].set_title("%s\n%s" % [gear.display_name, state])
+		var can_pay: bool = Session.owns(gear.id) or _player.wallet.money >= gear.price
+		_gear_stands[i].enabled = not worn and can_pay
+
+
+func _wear(index: int) -> void:
+	if not Session.wear(_player, _gears[index]):
+		return
+	Session.store(_player)
+	if get_tree().current_scene == self:
+		Session.save()
+	_update_gear()
+	HitSpark.spawn(self, _player.global_position + Vector3.UP * 0.9, ShopStand.TECH, 1.4)
 
 
 func _learn(index: int) -> void:
@@ -145,6 +180,8 @@ func promote() -> void:
 		return
 	_player.become("%d%s" % [_player.number(), _pending_letter])
 	_team.text = "EQUIPE %s" % _pending_letter
+	if _pending_letter == "A":
+		_team.text = "ESQUADRÃO ALPHA"
 	_pending_letter = ""
 	_update_board()
 	_sfx.play()
@@ -162,9 +199,12 @@ func promote() -> void:
 
 func _update_board() -> void:
 	var grade: GradeData = GradeTable.load_table().of_tag(_player.tag)
-	var title: String = "MISSÃO %s  $ %d" % [grade.letter, grade.reward]
-	if not grade.goal().is_empty():
-		title += "\n" + grade.goal()
+	var title: String = (
+		"%s  $ %d" % [MissionData.for_letter(grade.letter).display_name, grade.reward]
+	)
+	var goal: String = grade.goal(Session.streak())
+	if not goal.is_empty():
+		title += "\n" + goal
 	_board.set_title(title)
 
 

@@ -90,6 +90,7 @@ func _use_learned() -> void:
 	if own.value(&"jam") > 0.0:
 		worked = SkillActions.shock(_agent, int(own.value(&"jam")))
 	if own.value(&"base") > 0.0:
+		SkillActions.reinforce(_agent, _squad)
 		SkillActions.supply(_agent, _squad.standing(), own.value(&"base"))
 		worked = true
 	if worked:

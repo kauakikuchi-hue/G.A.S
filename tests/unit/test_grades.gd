@@ -20,15 +20,38 @@ func _agent(tag: String) -> AgentCube:
 
 func test_regra_de_cada_grau() -> void:
 	var f: GradeData = _table.of_tag("3F")
-	assert_eq(f.after_mission(true, 0), "E")
-	assert_eq(f.after_mission(true, 2), "E", "F só pede terminar")
-	assert_eq(f.after_mission(false, 0), "F")
+	assert_true(f.passed(true, 2), "F só pede terminar")
+	assert_false(f.passed(false, 0))
+	assert_eq(f.after_mission(true), "E")
+	assert_eq(f.after_mission(false), "F")
 	var e: GradeData = _table.of_tag("3E")
-	assert_eq(e.after_mission(true, 1), "E", "baixa segura no E")
-	assert_eq(e.after_mission(true, 0), "D")
-	var d: GradeData = _table.of_tag("3D")
-	assert_eq(d.after_mission(true, 0), "D", "D ainda não sobe")
-	assert_eq(d.goal(), "")
+	assert_false(e.passed(true, 1), "baixa segura no E")
+	assert_true(e.passed(true, 0))
+	var c: GradeData = _table.of_tag("3C")
+	assert_false(c.passed(true, 0, 0, 1), "faltou refém")
+	assert_eq(c.after_mission(true, 1), "C", "pede duas seguidas")
+	assert_eq(c.after_mission(true, 2), "B")
+	assert_false(_table.of_tag("3B").passed(true, 0, 4, 3), "quedas demais")
+	assert_eq(_table.of_tag("3A").goal(), "", "o topo")
+
+
+func test_missao_que_falha_zera_a_sequencia() -> void:
+	var agent: AgentCube = _agent("1C")
+	Session.finish_mission(agent, true, 0, 0, 3)
+	assert_eq(Session.streak(), 1)
+	Session.finish_mission(agent, true, 1, 0, 3)
+	assert_eq(Session.streak(), 0)
+	Session.finish_mission(agent, true, 0, 0, 3)
+	Session.finish_mission(agent, true, 0, 0, 3)
+	assert_eq(agent.tag, "1B")
+
+
+func test_cada_grau_tem_missao_com_tres_andares_e_heroi() -> void:
+	for letter: String in ["F", "E", "D", "C", "B", "A"]:
+		var mission: MissionData = MissionData.for_letter(letter)
+		assert_true(letter in mission.letters)
+		assert_eq(mission.floors.size(), 3)
+		assert_eq(mission.floors[2].gate, "heroi")
 
 
 func test_vencer_paga_e_promove_mantendo_o_numero() -> void:

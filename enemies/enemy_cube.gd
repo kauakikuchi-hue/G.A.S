@@ -279,6 +279,8 @@ func _notices_team() -> bool:
 		return false
 	var to: Vector3 = target.body().global_position - global_position
 	to.y = 0.0
+	if to.length() > WAKE_DISTANCE * target.notice:
+		return false
 	return _wall_distance(to.normalized(), to.length()) >= to.length()
 
 

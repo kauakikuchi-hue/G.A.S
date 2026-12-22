@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_health = 3800.0
+move_speed = 4.4
+acceleration = 22.0
+sight = 40.0
+attack_distance = 2.8
+area_offset = 1.6
+staggerable = false
+stagger_frames = 0
+knockback_taken = 0.05
+body_size = Vector3(1.1, 3, 1)
+body_color = Color(0.24, 0.26, 0.14, 1)
+money = 200
+turn_deg = 220.0

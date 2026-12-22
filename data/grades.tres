@@ -10,6 +10,10 @@ wave_offset = 0
 reward = 40
 next_letter = "E"
 needs_no_casualties = false
+needs_streak = 1
+needs_saved = 0
+max_falls = -1
+enemy_power = 1.0
 
 [sub_resource type="Resource" id="E"]
 script = ExtResource("2")
@@ -18,15 +22,59 @@ wave_offset = 2
 reward = 70
 next_letter = "D"
 needs_no_casualties = true
+needs_streak = 1
+needs_saved = 0
+max_falls = -1
+enemy_power = 1.0
 
 [sub_resource type="Resource" id="D"]
 script = ExtResource("2")
 letter = "D"
 wave_offset = 4
 reward = 110
+next_letter = "C"
+needs_no_casualties = true
+needs_streak = 1
+needs_saved = 2
+max_falls = -1
+enemy_power = 1.1
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("2")
+letter = "C"
+wave_offset = 6
+reward = 160
+next_letter = "B"
+needs_no_casualties = true
+needs_streak = 2
+needs_saved = 2
+max_falls = -1
+enemy_power = 1.2
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("2")
+letter = "B"
+wave_offset = 8
+reward = 220
+next_letter = "A"
+needs_no_casualties = true
+needs_streak = 2
+needs_saved = 3
+max_falls = 3
+enemy_power = 1.3
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("2")
+letter = "A"
+wave_offset = 10
+reward = 300
 next_letter = ""
-needs_no_casualties = false
+needs_no_casualties = true
+needs_streak = 1
+needs_saved = 0
+max_falls = -1
+enemy_power = 1.4
 
 [resource]
 script = ExtResource("1")
-grades = Array[ExtResource("2")]([SubResource("F"), SubResource("E"), SubResource("D")])
+grades = Array[ExtResource("2")]([SubResource("F"), SubResource("E"), SubResource("D"), SubResource("C"), SubResource("B"), SubResource("A")])

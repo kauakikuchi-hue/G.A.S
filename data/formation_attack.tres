@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FormationData" format=3]
+
+[ext_resource type="Script" path="res://systems/squad/formation_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ataque"
+slots = Array[Vector3]([Vector3(1.6, 0, -1.8), Vector3(-1.6, 0, -1.8), Vector3(2.8, 0, -0.4), Vector3(-2.8, 0, -0.4)])
+leash = 4.5
+power = 1.15
+unlock_letter = "E"

@@ -21,6 +21,10 @@ var base_max: float = 0.0
 var damage_multiplier: float = 1.0
 ## Quanto a mais o corpo sofre (doença do gás).
 var weakness: float = 1.0
+## Fração do dano que a formação deixa passar.
+var cover: float = 1.0
+## De quanto da distância normal um inimigo parado nota este corpo.
+var notice: float = 1.0
 ## Ligado durante a esquiva.
 var invulnerable: bool = false
 ## Metros a mais para ser alcançado (corpo maior que o de um agente).
@@ -118,7 +122,7 @@ func take_hit(attack: AttackData, direction: Vector3, point: Vector3, power: flo
 	if attack.is_shot and blocks(direction):
 		blocked.emit(direction, point)
 		return
-	var amount: float = attack.damage * damage_multiplier * weakness * power
+	var amount: float = attack.damage * damage_multiplier * weakness * cover * power
 	if is_exposed():
 		amount *= _exposed
 	health = maxf(health - amount, 0.0)

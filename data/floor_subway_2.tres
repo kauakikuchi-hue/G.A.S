@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FloorData" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_henchman_small.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "METRÔ 2"
+room_count = 11
+groups = PackedStringArray("pbii", "ppbia", "dppii", "bbia", "ppiicc", "bbiia", "dbiia", "bbiiac", "dbbiia", "dbbaacc")
+boss = ExtResource("2")
+mishaps = 2
+modules = Array[StringName]([&"watch", &"wounded"])
+gate = "porta"
+heal_on_clear = 25.0
+floor_a = Color(0.4, 0.43, 0.47, 1)
+floor_b = Color(0.36, 0.39, 0.43, 1)
+seam = Color(0.14, 0.17, 0.2, 1)
+wall = Color(0.36, 0.39, 0.44, 1)
+wall_top = Color(0.5, 0.54, 0.6, 1)
+band = Color(0.5, 0.3, 0.12, 1)
+wet = true
+grime = 0.6
+flesh = 0.15
+flesh_color = Color(0.3, 0.22, 0.28, 1)
+ambient = Color(0.56, 0.62, 0.72, 1)
+ambient_energy = 0.8
+sun = Color(0.88, 0.94, 1, 1)
+sun_energy = 0.95

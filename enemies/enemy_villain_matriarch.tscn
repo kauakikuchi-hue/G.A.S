@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy_cube.tscn" id="1_base"]
+[ext_resource type="Script" path="res://enemies/enemy_boss.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemy_villain_matriarch_stats.tres" id="3_stats"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_a.tres" id="4_attack"]
+[ext_resource type="Resource" path="res://data/boss_villain_matriarch.tres" id="5_data"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="6_attack_data"]
+
+[node name="Matriarch" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+boss = ExtResource("5_data")
+stats = ExtResource("3_stats")
+attack = ExtResource("4_attack")
+other_attacks = Array[ExtResource("6_attack_data")]([])
