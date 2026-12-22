@@ -58,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 	_radius = move_toward(_radius, RADIUS * (1.0 - _step / float(ORDER.size())), 0.03)
 	_cloud.scale = Vector3.ONE * maxf(_radius / RADIUS, 0.01)
 	_warn(FloorMap.cell_of(_director.squad.player.global_position) == _cell)
-	if Engine.get_physics_frames() % MishapGasLeak.BITE_EVERY == 0:
+	if SimClock.now() % MishapGasLeak.BITE_EVERY == 0:
 		_bite()
 	if _step == ORDER.size() and _radius <= 0.0:
 		Coin.drop(_director, global_position, REWARD, _director.squad.player)

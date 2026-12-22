@@ -15,6 +15,16 @@ const ACTIONS: Array[StringName] = [
 	&"gas",
 	&"ability",
 	&"next_member",
+	&"member_1",
+	&"member_2",
+	&"member_3",
+	&"member_4",
+	&"member_5",
+	&"order_focus",
+	&"order_advance",
+	&"order_retreat",
+	&"order_defend",
+	&"new_recruit",
 ]
 const NO_DEVICE: int = -1
 const DEADZONE: float = 0.25
@@ -23,6 +33,10 @@ static var _main: Pilot
 
 var slot: int = 0
 var device: int = NO_DEVICE
+
+## No online, o comando vem daqui, igual em todas as máquinas. Nulo = lê os botões.
+var _frame: PilotFrame
+var _before: int = 0
 
 
 ## O comando do dono da tela.
@@ -59,6 +73,30 @@ static func remote(new_slot: int) -> Pilot:
 	return pilot
 
 
+## O que está apertado nesta máquina, um bit por ação.
+static func read_local() -> int:
+	var bits: int = 0
+	for i: int in ACTIONS.size():
+		if Input.is_action_pressed(ACTIONS[i]) or Input.is_action_just_pressed(ACTIONS[i]):
+			bits |= 1 << i
+	return bits
+
+
+## Entrega o comando deste quadro. Nulo volta a ler os botões.
+func feed(frame: PilotFrame) -> void:
+	_before = _frame.bits if _frame else 0
+	_frame = frame
+
+
+func is_fed() -> bool:
+	return _frame != null
+
+
+## Ponto do chão que o cursor aponta, ou nulo se este jogador não usa o cursor.
+func aim_point() -> Variant:
+	return _frame.aim if _frame and _frame.pointer else null
+
+
 func is_guest() -> bool:
 	return slot > 0
 
@@ -68,17 +106,27 @@ func action(base: StringName) -> StringName:
 
 
 func pressed(base: StringName) -> bool:
+	if _frame:
+		return _frame.bits & _bit(base) != 0
 	return Input.is_action_pressed(action(base))
 
 
 func just_pressed(base: StringName) -> bool:
+	if _frame:
+		return _frame.bits & ~_before & _bit(base) != 0
 	return Input.is_action_just_pressed(action(base))
 
 
 func move() -> Vector2:
+	if _frame:
+		return _frame.move
 	return Input.get_vector(
 		action(&"move_left"), action(&"move_right"), action(&"move_up"), action(&"move_down")
 	)
+
+
+func _bit(base: StringName) -> int:
+	return 1 << ACTIONS.find(base)
 
 
 ## O convidado saiu: as ações dele somem.

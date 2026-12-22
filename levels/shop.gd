@@ -10,7 +10,7 @@ const PAD_DISTANCE: float = 5.0
 
 @export var data: ShopData
 
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng: RandomNumberGenerator = SimClock.dice()
 
 var _agent: AgentCube
 var _stands: Array[ShopStand] = []

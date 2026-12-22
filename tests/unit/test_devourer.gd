@@ -193,12 +193,12 @@ func test_pune_quem_recarrega_ou_ajuda_na_frente() -> void:
 	var front: Vector3 = -_eater._body.global_basis.z.normalized()
 	_agent.global_position = _eater.global_position + front * 6.0
 	assert_false(_eater._punish_careless())
-	_agent.last_aid_frame = Engine.get_physics_frames()
+	_agent.last_aid_frame = SimClock.now()
 	assert_true(_eater._punish_careless())
 	assert_eq(_eater.attack, DATA.punish)
 	_eater._end_attack()
 	_agent.global_position = _eater.global_position - front * 6.0
-	_agent.last_aid_frame = Engine.get_physics_frames()
+	_agent.last_aid_frame = SimClock.now()
 	assert_false(_eater._punish_careless(), "pelas costas não vê")
 
 

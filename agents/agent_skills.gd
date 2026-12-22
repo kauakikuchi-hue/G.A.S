@@ -65,7 +65,7 @@ func aggro_scale() -> float:
 ## Multiplicador do dano que sai deste agente agora.
 func power() -> float:
 	var total: float = 1.0
-	if Engine.get_physics_frames() < _rally_until:
+	if SimClock.now() < _rally_until:
 		total += _rally
 	if _hidden:
 		total += value(&"stealth")
@@ -75,7 +75,7 @@ func power() -> float:
 ## O 1 anima este agente por um tempo.
 func rally(bonus: float, frames: int) -> void:
 	_rally = bonus
-	_rally_until = Engine.get_physics_frames() + frames
+	_rally_until = SimClock.now() + frames
 	GasFx.ring(_agent.get_parent(), _agent.global_position, 1.0, RALLY_COLOR)
 
 

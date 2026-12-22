@@ -27,7 +27,11 @@ func _input(event: InputEvent) -> void:
 func direction() -> Vector3:
 	if forced_direction != Vector3.ZERO:
 		return forced_direction
-	if uses_pointer:
+	if _agent.is_player and _agent.pilot.is_fed():
+		var spot: Variant = _agent.pilot.aim_point()
+		if spot != null:
+			return _flat((spot as Vector3) - _agent.global_position)
+	elif uses_pointer:
 		return _pointer_direction() if _agent.get_camera() else _agent.facing()
 	var target: Node3D = find_target()
 	if target == null:

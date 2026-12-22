@@ -35,7 +35,7 @@ func _draw() -> void:
 		draw_rect(box, KNOWN if known else GUESS)
 		if cell == map.plan.exit:
 			_draw_exit(box)
-	var at: Vector3 = _director.squad.player.global_position / FloorMap.CELL
+	var at: Vector3 = _director.squad.party.viewed().global_position / FloorMap.CELL
 	var dot: Vector2 = Vector2(at.x, at.z) * (ROOM + GAP) - Vector2.ONE * GAP * 0.5
 	draw_circle(dot, 6.0, GasPanel.OUTLINE)
 	draw_circle(dot, 4.0, HERE)

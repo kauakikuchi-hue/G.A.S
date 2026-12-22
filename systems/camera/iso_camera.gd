@@ -22,6 +22,9 @@ var focus_used: bool = false
 ## Outros corpos que precisam caber na tela (co-op).
 var companions: Array[Node3D] = []
 
+## No online, o agente desta máquina: a câmera o segue no lugar do agente do host.
+var viewed: AgentCube
+
 var _target: Node3D
 var _focus: Node3D
 var _offset: Vector3 = Vector3.ZERO
@@ -91,6 +94,8 @@ func is_following(target: Node3D) -> bool:
 
 ## Meio do grupo: o alvo e quem joga junto.
 func _center() -> Vector3:
+	if is_instance_valid(viewed) and _target is AgentCube:
+		return viewed.global_position
 	var sum: Vector3 = _target.global_position
 	for other: Node3D in companions:
 		sum += other.global_position

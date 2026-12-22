@@ -107,7 +107,7 @@ func _choose() -> void:
 	elif enemy.asleep:
 		_loop(&"sleep", TICK)
 	elif enemy.is_eating():
-		_play(&"slam", READY + 0.55 * (0.5 + 0.5 * sin(Engine.get_physics_frames() * 0.16)))
+		_play(&"slam", READY + 0.55 * (0.5 + 0.5 * sin(SimClock.now() * 0.16)))
 	elif enemy.is_attacking():
 		_play(_strike_clip(), strike_time(enemy.attack, enemy.attack_frame()))
 	else:

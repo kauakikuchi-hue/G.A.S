@@ -108,11 +108,11 @@ func blocks(direction: Vector3) -> bool:
 ## Marcado: sofre mais dano de todos por um tempo.
 func expose(multiplier: float, frames: int) -> void:
 	_exposed = multiplier
-	_exposed_until = Engine.get_physics_frames() + frames
+	_exposed_until = SimClock.now() + frames
 
 
 func is_exposed() -> bool:
-	return Engine.get_physics_frames() < _exposed_until
+	return SimClock.now() < _exposed_until
 
 
 ## `power` multiplica o dano pelo que o atacante tem de bônus.

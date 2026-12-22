@@ -6,6 +6,8 @@ extends Node3D
 signal wiped
 ## O jogador passou a controlar outro agente.
 signal control_changed(agent: AgentCube)
+## Esta tela passou a mostrar outro agente (no online, cada máquina tem o seu).
+signal view_changed(agent: AgentCube)
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
 const LEADER: int = 1
@@ -86,6 +88,7 @@ func change_player(agent: AgentCube) -> void:
 	_set_aggro(old)
 	_set_aggro(agent)
 	control_changed.emit(agent)
+	view_changed.emit(party.viewed())
 
 
 ## Força de um caminho na equipe: só vale com o número dono dele de pé.
@@ -224,7 +227,7 @@ func _physics_process(_delta: float) -> void:
 		_set_aggro(agent)
 		var reviving: bool = _can_revive(healer, agent)
 		if reviving and clock_of(agent).down:
-			healer.last_aid_frame = Engine.get_physics_frames()
+			healer.last_aid_frame = SimClock.now()
 		match clock_of(agent).tick(reviving, 1.0 / (1.0 - quick)):
 			DownClock.Event.SAVED:
 				agent.get_up(data.revive_health + quick * 0.7)

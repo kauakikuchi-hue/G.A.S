@@ -42,7 +42,7 @@ func steer(body: CharacterBody3D, dir: Vector3, distance: float, half_width: flo
 ## reta. Só refaz quando o destino muda, senão dois caminhos iguais fazem ir e voltar.
 func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vector3:
 	var here: Vector3 = body.global_position
-	var now: int = Engine.get_physics_frames()
+	var now: int = SimClock.now()
 	if _way.is_empty() or now >= _repath_at or _goal.distance_to(goal) > GOAL_SLACK:
 		_way = PathGrid.current.way(here, goal, danger, danger_radius)
 		_goal = goal

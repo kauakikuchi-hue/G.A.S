@@ -52,7 +52,7 @@ func has_wait() -> bool:
 ## Caminho Moral do 1: a equipe bate mais forte por um tempo.
 func rally_squad() -> void:
 	var bonus: float = _agent.skills.value(&"morale")
-	var now: int = Engine.get_physics_frames()
+	var now: int = SimClock.now()
 	if bonus <= 0.0 or now < _rally_ready_at or _agent.is_down():
 		return
 	_rally_ready_at = now + RALLY_WAIT
@@ -117,7 +117,7 @@ func _heal() -> void:
 	if _cooldown > 0.0 or patient == null:
 		return
 	_start_wait(_squad.data.heal_cooldown_frames)
-	_agent.last_aid_frame = Engine.get_physics_frames()
+	_agent.last_aid_frame = SimClock.now()
 	var extra: float = _agent.skills.value(&"heal")
 	for other: AgentCube in _squad.standing():
 		var near: bool = other.global_position.distance_to(patient.global_position) <= HEAL_AREA

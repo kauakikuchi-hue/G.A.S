@@ -39,7 +39,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Os sinais vitais: a cruz pulsa mais firme conforme o 5 trabalha.
-	var beat: float = 0.5 + 0.5 * sin(Engine.get_physics_frames() * 0.12)
+	var beat: float = 0.5 + 0.5 * sin(SimClock.now() * 0.12)
 	_pulse.albedo_color.a = lerpf(beat, 1.0, _station.progress())
 	if not _heard and _station.progress() > NOISE_AT:
 		_heard = true

@@ -4,7 +4,7 @@ extends Node3D
 
 const HOLD_FRAMES: int = 24
 const LAST_NUMBER: int = 5
-const PROMOTION_DELAY: float = 0.9
+const PROMOTION_DELAY: int = 54
 const CHEER_SECONDS: float = 2.5
 const COMBAT_NODES: Array[String] = ["Attack", "Shot", "Gas", "AimMarker"]
 
@@ -19,6 +19,7 @@ var _gears: Array[GearData] = GearData.load_all()
 var _path_text: Label = Label.new()
 ## Letra nova que ainda não apareceu na placa.
 var _pending_letter: String = ""
+var _promotion_left: int = 0
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _player: AgentCube = $Player
@@ -31,9 +32,8 @@ func _ready() -> void:
 	if get_tree().current_scene == self:
 		Session.resume(_player.gas.settings)
 	Session.restore(_player)
-	for id: String in COMBAT_NODES:
-		_player.get_node(id).process_mode = Node.PROCESS_MODE_DISABLED
-	(_player.get_node("AimMarker") as Node3D).visible = false
+	Lobby.disarm(_player)
+	add_child(LobbyParty.new().setup(_player))
 	# O som é ouvido de onde o agente está, não da câmera.
 	var ears: AudioListener3D = AudioListener3D.new()
 	_player.add_child(ears)
@@ -61,6 +61,20 @@ func _ready() -> void:
 	# A promoção já foi mostrada: reabrir o jogo não a repete.
 	if get_tree().current_scene == self:
 		Session.save()
+
+
+## No clube ninguém bate, atira nem usa gás.
+static func disarm(agent: AgentCube) -> void:
+	for id: String in COMBAT_NODES:
+		agent.get_node(id).process_mode = Node.PROCESS_MODE_DISABLED
+	(agent.get_node("AimMarker") as Node3D).visible = false
+
+
+func _physics_process(_delta: float) -> void:
+	if _promotion_left > 0:
+		_promotion_left -= 1
+		if _promotion_left == 0:
+			promote()
 
 
 func _process(_delta: float) -> void:
@@ -171,7 +185,7 @@ func _show_old_letter() -> void:
 		return
 	_pending_letter = _player.tag.right(1)
 	_player.become("%d%s" % [_player.number(), old])
-	get_tree().create_timer(PROMOTION_DELAY).timeout.connect(promote)
+	_promotion_left = PROMOTION_DELAY
 
 
 ## Mostra a promoção que estiver esperando.

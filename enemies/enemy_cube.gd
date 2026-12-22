@@ -229,7 +229,7 @@ func _physics_process(delta: float) -> void:
 		set_pose(Vector3.ONE * (1.0 - float(_spawn_left) / SPAWN_FRAMES))
 		return
 	if asleep:
-		if Engine.get_physics_frames() % 10 == 0 and _notices_team():
+		if SimClock.now() % 10 == 0 and _notices_team():
 			wake()
 		return
 	if mutation.is_roaring():
@@ -264,7 +264,7 @@ func _move(delta: float) -> void:
 			_body.rotation.z = 0.0
 	elif not is_attacking():
 		wanted = _chase()
-		if Engine.get_physics_frames() < _slow_until:
+		if SimClock.now() < _slow_until:
 			wanted *= _slow
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.acceleration, delta
@@ -323,7 +323,7 @@ func mutate() -> void:
 ## Supressão: anda só a esta fração da velocidade por um tempo.
 func slow(fraction: float, frames: int) -> void:
 	_slow = fraction
-	_slow_until = Engine.get_physics_frames() + frames
+	_slow_until = SimClock.now() + frames
 
 
 ## Sobrecarga: corta o golpe e paralisa, até o tanque.

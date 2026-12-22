@@ -3,6 +3,7 @@ extends EnemyCube
 ## Atirador: mantém distância, segue o alvo com uma linha de mira e trava pouco antes de
 ## atirar. Parede no meio solta a mira; travada, dá para sair da linha.
 
+const SCREEN_REACH: float = 9.0
 const HEIGHT: Vector3 = Vector3(0.0, 0.5, 0.0)
 ## Paredes e agentes. Outros mutantes não param o tiro.
 const SHOT_MASK: int = 5
@@ -86,8 +87,20 @@ func _chase() -> Vector3:
 
 ## Ninguém leva tiro de quem não dá para ver.
 func _is_on_screen() -> bool:
+	if Online.on():
+		return _is_near_people()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	return camera == null or camera.is_position_in_frustum(global_position + HEIGHT)
+
+
+## No online cada máquina tem a sua câmera; vale a distância até qualquer jogador.
+func _is_near_people() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var agent: AgentCube = node.get_parent() as AgentCube
+		if agent and agent.is_player:
+			if agent.global_position.distance_to(global_position) < SCREEN_REACH:
+				return true
+	return false
 
 
 ## Um atirador por vez em cada agente.

@@ -11,7 +11,7 @@ static var _shared: Dictionary[StringName, Array] = {}
 
 ## Entra pelo controle. Nulo se ele já joga ou não cabe mais ninguém.
 static func join(device: int) -> Pilot:
-	if guests.size() >= MAX_GUESTS or by_device(device) != null:
+	if Online.on() or guests.size() >= MAX_GUESTS or by_device(device) != null:
 		return null
 	_remember_shared()
 	var pilot: Pilot = Pilot.gamepad(_free_slot(), device)
@@ -20,11 +20,10 @@ static func join(device: int) -> Pilot:
 	return pilot
 
 
-## Entra pela rede.
-static func join_remote() -> Pilot:
-	if guests.size() >= MAX_GUESTS:
-		return null
-	var pilot: Pilot = Pilot.remote(_free_slot())
+## Entra pela rede, no lugar que o host deu.
+static func join_remote(slot: int) -> Pilot:
+	var pilot: Pilot = Pilot.remote(slot)
+	pilot.feed(PilotFrame.new())
 	guests.append(pilot)
 	return pilot
 

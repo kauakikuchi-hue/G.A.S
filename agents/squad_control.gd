@@ -74,8 +74,8 @@ func _physics_process(_delta: float) -> void:
 		leave_fallen()
 	if not _squad.player.is_player:
 		return
-	if Input.is_action_just_pressed("next_member"):
+	if Pilot.main().just_pressed(&"next_member"):
 		take_next()
 	for number: int in range(1, Squad.SIZE + 1):
-		if Input.is_action_just_pressed("member_%d" % number):
+		if Pilot.main().just_pressed(StringName("member_%d" % number)):
 			take_number(number)

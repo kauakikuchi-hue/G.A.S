@@ -97,6 +97,6 @@ func test_clube_mostra_a_placa_antiga_e_depois_promove() -> void:
 	add_child_autofree(lobby)
 	var player: AgentCube = lobby.get_node("Player")
 	assert_eq(player.tag, "1F")
-	await wait_seconds(Lobby.PROMOTION_DELAY + 0.2)
+	await wait_physics_frames(Lobby.PROMOTION_DELAY + 10)
 	assert_eq(player.tag, "1E")
 	assert_eq((lobby.get_node("Hud/Team") as Label).text, "EQUIPE E")

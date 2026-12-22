@@ -399,3 +399,14 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - A câmera abre até 1,5 vez para caber todos. O convidado não passa de 12 m do dono da tela; se ficar para trás, volta para perto dele.
 - Cores dos convidados: rosa, limão, laranja e verde-água, fora do código de cores do jogo.
 - Resposta à pergunta em aberto do GDD: no co-op, o jogador pode assumir um agente da IA.
+
+### Co-op online (22/12/2026)
+
+- Um jogador abre a sala e os outros entram com um código de dez letras, que é o endereço dele. Até 5 pessoas. Quem chega com a missão correndo espera a equipe voltar ao clube.
+- **Como funciona:** todas as máquinas jogam a mesma partida, com os mesmos comandos nos mesmos quadros, e o host fecha o pacote de cada quadro. O GDD previa a IA e o combate só no host. Mudei porque assim tudo que existe no jogo (módulos, contratempos, heróis, gás) funciona no online sem código próprio para cada coisa. O host continua decidindo quem entra, quem sai e o estado certo.
+- A cada meio segundo as máquinas comparam o estado. Se alguma divergir, todas recomeçam o andar com os dados do host.
+- Cada um vê o próprio agente na câmera e na tela. A equipe continua junta: ninguém passa de 12 m do agente do host.
+- O jogo não para no foco da mutação no online, como o GDD pede. O convidado joga na run do host e a run dele não é tocada.
+- Se o host cair, a partida acaba. Se um convidado cair, a IA assume o agente dele.
+- **Limites:** todos precisam da mesma versão do jogo e, por enquanto, só PC com PC. Pela internet, depende de o roteador do host aceitar abrir a porta (UPnP); sem isso, falta um serviço de retransmissão, que é pago ou tem limite e fica para o dono escolher.
+- Prova: `tools/net_probe.gd` roda as pontas nesta máquina. Três pontas, 2.700 quadros com botões sorteados, uma saindo no meio: estado idêntico.

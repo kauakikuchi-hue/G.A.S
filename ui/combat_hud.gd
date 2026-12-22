@@ -26,12 +26,17 @@ func _ready() -> void:
 	_player.damageable.damaged.connect(_on_damaged)
 	var squad: Squad = get_node_or_null(squad_path)
 	if squad:
-		squad.control_changed.connect(_bind)
+		squad.view_changed.connect(_bind)
+		_look_at.call_deferred(squad)
 	var director: Node = get_node(director_path)
 	if director is WaveDirector:
 		(director as WaveDirector).wave_started.connect(_on_wave)
 	elif director is BunkerDirector:
 		(director as BunkerDirector).announced.connect(announce)
+
+
+func _look_at(squad: Squad) -> void:
+	_bind(squad.party.viewed())
 
 
 ## O jogador trocou de agente.

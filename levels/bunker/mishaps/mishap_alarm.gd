@@ -33,7 +33,7 @@ func _stop() -> void:
 func _physics_process(_delta: float) -> void:
 	if not _running:
 		return
-	var beat: int = Engine.get_physics_frames() % SIREN_EVERY
+	var beat: int = SimClock.now() % SIREN_EVERY
 	director.set_alarm(0.5 + 0.5 * sin(TAU * beat / SIREN_EVERY))
 	if beat == 0:
 		_sfx.play()

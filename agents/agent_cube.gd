@@ -82,12 +82,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_guard.keep_out(self)
-	if (
-		is_player
-		and not pilot.is_guest()
-		and Input.is_action_just_pressed("new_recruit")
-		and not is_down()
-	):
+	if is_player and not pilot.is_guest() and pilot.just_pressed(&"new_recruit") and not is_down():
 		var kept: SkillSet = skills.learned
 		new_recruit()
 		skills.learned = kept

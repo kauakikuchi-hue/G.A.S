@@ -104,7 +104,7 @@ func chases() -> bool:
 func _physics_process(_delta: float) -> void:
 	if _squad.player.is_player:
 		for wanted: Kind in ACTIONS:
-			if Input.is_action_just_pressed(ACTIONS[wanted]):
+			if Pilot.main().just_pressed(ACTIONS[wanted]):
 				give(wanted)
 	if kind == Kind.FOCUS and not (is_instance_valid(target) and target.is_alive()):
 		clear()

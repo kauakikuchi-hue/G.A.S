@@ -9,9 +9,10 @@ const DATA_DIR: String = "res://data/"
 static var path: String = "user://run.json"
 
 
-static func write(
+## Tudo o que a run tem, em dados simples.
+static func pack(
 	tag: String, money: int, old: String, members: Dictionary, extras: Dictionary = {}
-) -> void:
+) -> Dictionary:
 	var saved: Dictionary = {}
 	for number: int in members:
 		saved[str(number)] = _member_data(members[number])
@@ -30,6 +31,13 @@ static func write(
 		)
 	)
 	data.merge(extras)
+	return data
+
+
+static func write(
+	tag: String, money: int, old: String, members: Dictionary, extras: Dictionary = {}
+) -> void:
+	var data: Dictionary = pack(tag, money, old, members, extras)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data, "\t"))
@@ -84,7 +92,11 @@ static func read() -> Dictionary:
 	var parser: JSON = JSON.new()
 	if parser.parse(FileAccess.get_file_as_string(path)) != OK:
 		return {}
-	var data: Dictionary = parser.data if parser.data is Dictionary else {}
+	return checked(parser.data if parser.data is Dictionary else {})
+
+
+## Os dados, ou vazio se não são de uma run desta versão.
+static func checked(data: Dictionary) -> Dictionary:
 	if int(data.get("version", 0)) != VERSION or not _is_tag(str(data.get("tag", ""))):
 		return {}
 	return data

@@ -83,6 +83,7 @@ func take(pilot: Pilot, agent: AgentCube) -> bool:
 	agent.is_player = true
 	_agents[pilot] = agent
 	_down_for[pilot] = 0
+	_squad.view_changed.emit(viewed())
 	return true
 
 
@@ -121,9 +122,28 @@ func _physics_process(_delta: float) -> void:
 			take_next(pilot)
 		elif pilot.just_pressed(&"next_member"):
 			take_next(pilot)
-		else:
+		elif not _take_chosen(pilot):
 			_keep_near(agent)
 	_show_everyone(_standing())
+
+
+## No online cada um tem teclado: o número escolhe direto.
+func _take_chosen(pilot: Pilot) -> bool:
+	for number: int in range(1, Squad.SIZE + 1):
+		if not pilot.just_pressed(StringName("member_%d" % number)):
+			continue
+		for agent: AgentCube in _squad.members:
+			if agent.number() == number:
+				return take(pilot, agent)
+	return false
+
+
+## O agente de quem está nesta tela: no online, cada máquina mostra o seu.
+func viewed() -> AgentCube:
+	for pilot: Pilot in _agents:
+		if pilot.slot == Online.my_slot():
+			return _agents[pilot]
+	return _squad.player
 
 
 ## O dono da tela puxa a sala: o convidado não passa do limite, e volta se ficou para trás.
@@ -145,6 +165,9 @@ func _standing() -> Array[Node3D]:
 
 func _show_everyone(others: Array[Node3D]) -> void:
 	if not is_instance_valid(_squad.player) or _squad.player.camera == null:
+		return
+	if Online.on():
+		_squad.player.camera.viewed = viewed()
 		return
 	# Quando a câmera mostra o herói ou a kill cam, o grupo não a puxa.
 	if _squad.player.camera.is_following(_squad.player):

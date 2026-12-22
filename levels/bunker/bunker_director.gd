@@ -43,7 +43,7 @@ var plan: FloorPlan
 var floor_index: int = -1
 var stage: Stage = Stage.EXPLORE
 var won: bool = false
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng: RandomNumberGenerator = SimClock.dice()
 var code: Array[int] = [1, 1, 1]
 var boss: EnemyCube
 var fight: FinalFight
@@ -62,6 +62,7 @@ var _power: bool = true
 var _lamps: Array[OmniLight3D] = []
 var _last_blow: AttackData.Death = AttackData.Death.BITE
 var _show: KillCam
+var _show_left: int = 0
 var _fade: ColorRect = ColorRect.new()
 
 @onready var squad: Squad = get_node(squad_path)
@@ -83,7 +84,8 @@ func _ready() -> void:
 	for agent: AgentCube in squad.members:
 		_add_lamp(agent)
 		agent.damageable.damaged.connect(_remember_blow)
-	start_floor(0)
+	start_floor(clampi(Session.first_floor, 0, floors.size() - 1))
+	Session.first_floor = 0
 
 
 ## Troca de andar: monta o novo e leva a equipe para a entrada dele.
@@ -457,6 +459,7 @@ func _fail() -> void:
 	won = false
 	_shop.close()
 	_leave_left = LEAVE_FRAMES + FALL_FRAMES
+	_show_left = KillCam.FRAMES if Online.on() else 0
 	stage = Stage.LEAVING
 
 
@@ -467,7 +470,7 @@ func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
 func _physics_process(_delta: float) -> void:
 	var team: Array[AgentCube] = squad.standing()
 	map.cut_walls(squad.party.people())
-	if Engine.get_physics_frames() % 4 == 0:
+	if SimClock.now() % 4 == 0:
 		map.watch_doors(team)
 	_follow_team()
 	match stage:
@@ -477,6 +480,10 @@ func _physics_process(_delta: float) -> void:
 				_fade_in()
 		Stage.LEAVING:
 			if is_instance_valid(_show):
+				return
+			# No online a espera é igual para todos, mesmo para quem desligou a cena.
+			if _show_left > 0 and _leave_left == LEAVE_FRAMES:
+				_show_left -= 1
 				return
 			_leave_left -= 1
 			if _leave_left == LEAVE_FRAMES and not won and GameSettings.value("kill_cam"):
@@ -497,7 +504,7 @@ func _follow_team() -> void:
 		_cell = cell
 		map.focus(cell)
 		_try_seal(cell)
-	if not moved and Engine.get_physics_frames() % 15 != 0:
+	if not moved and SimClock.now() % 15 != 0:
 		return
 	_open_if_empty()
 	for enemy: EnemyCube in _home:

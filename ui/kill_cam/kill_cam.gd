@@ -58,7 +58,9 @@ func _physics_process(_delta: float) -> void:
 	_frame += 1
 	_fly_bits()
 	_act()
-	var skip: bool = Input.is_action_just_pressed("attack") and _frame > SKIP_AFTER
+	var skip: bool = (
+		not Online.on() and Input.is_action_just_pressed("attack") and _frame > SKIP_AFTER
+	)
 	if _frame >= FRAMES or skip:
 		finished.emit()
 		queue_free()

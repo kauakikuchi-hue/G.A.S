@@ -9,7 +9,7 @@ const INHALE_SPEED: float = 0.5
 @export var settings: GasSettings
 
 var state: GasState
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng: RandomNumberGenerator = SimClock.dice()
 
 var _inhale_left: int = 0
 var _frame: int = -1

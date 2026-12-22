@@ -59,7 +59,8 @@ func begin() -> void:
 	_sfx.play()
 	GasFx.ring(_enemy.get_parent(), _enemy.global_position, 2.5)
 	_camera = get_viewport().get_camera_3d() as IsoCamera
-	if _camera and (unstoppable or not _camera.focus_used):
+	# No online o jogo não para: bastam o som e o brilho.
+	if _camera and not Online.on() and (unstoppable or not _camera.focus_used):
 		_camera.focus_on(_enemy)
 		_focus_left = DATA.focus_frames
 		get_tree().paused = true
@@ -77,7 +78,7 @@ func cancel() -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_roaring():
 		return
-	var shake: float = sin(Engine.get_physics_frames() * 1.3)
+	var shake: float = sin(SimClock.now() * 1.3)
 	var grown: float = 1.0 - 0.5 * float(_roar_left) / DATA.roar_frames
 	_enemy.set_pose(Vector3(1.0 + 0.16 * shake, 1.0 + 0.3 * grown, 1.0 - 0.16 * shake))
 	if _focus_left > 0:

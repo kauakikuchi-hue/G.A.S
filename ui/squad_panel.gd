@@ -20,7 +20,7 @@ const DOWN: Color = Color(0.9, 0.3, 0.25)
 
 
 func _process(_delta: float) -> void:
-	var number: int = _squad.player.number()
+	var number: int = _squad.party.viewed().number()
 	_touch.visible = (
 		DisplayServer.is_touchscreen_available()
 		and (number == Squad.LEADER or _ability().has_wait())
@@ -36,11 +36,14 @@ func _input(event: InputEvent) -> void:
 		if Rect2(global_position + _chip(number).position, _chip(number).size).has_point(
 			touch.position
 		):
-			_squad.control.take_number(number)
+			if Online.on():
+				Online.tap(StringName("member_%d" % number))
+			else:
+				_squad.control.take_number(number)
 
 
 func _ability() -> AgentAbility:
-	return _squad.player.get_node("Ability") as AgentAbility
+	return _squad.party.viewed().get_node("Ability") as AgentAbility
 
 
 func _chip(number: int) -> Rect2:
@@ -49,7 +52,7 @@ func _chip(number: int) -> Rect2:
 
 func _draw_member(agent: AgentCube) -> void:
 	var box: Rect2 = _chip(agent.number())
-	var own: bool = agent == _squad.player
+	var own: bool = agent == _squad.party.viewed()
 	draw_rect(box, GasPanel.OUTLINE)
 	var part: float = agent.damageable.health / agent.damageable.max_health
 	var low: float = box.size.y * clampf(part, 0.0, 1.0)

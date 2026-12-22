@@ -73,7 +73,7 @@ func _physics_process(_delta: float) -> void:
 	# A IA sai da mancha mais perto.
 	director.squad.hazard = nearest
 	director.squad.hazard_radius = RADIUS if nearest.is_finite() else 0.0
-	if Engine.get_physics_frames() % BITE_EVERY == 0:
+	if SimClock.now() % BITE_EVERY == 0:
 		_bite()
 
 

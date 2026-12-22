@@ -4,8 +4,14 @@ extends RefCounted
 ## para cada número, o gás e as melhorias dele.
 ## Vazia, o agente entra como a cena o montou.
 
+const GAS: String = "res://data/gas.tres"
 const LOBBY: String = "res://levels/lobby/lobby.tscn"
 const MISSION: String = "res://levels/bunker/bunker.tscn"
+
+## Jogando na run de outra pessoa: nada é gravado no disco daqui.
+static var is_visitor: bool = false
+## Andar em que a próxima missão começa.
+static var first_floor: int = 0
 
 static var _has_data: bool = false
 static var _tag: String = ""
@@ -102,8 +108,19 @@ static func restore_member(agent: AgentCube) -> void:
 
 
 static func save() -> void:
-	if _has_data:
+	if _has_data and not is_visitor:
 		RunSave.write(_tag, _wallet.money, _promoted_from, _members, _extras())
+
+
+## A run inteira como dados simples, para mandar a quem entra na partida.
+static func export_run() -> Dictionary:
+	return RunSave.pack(_tag, _wallet.money, _promoted_from, _members, _extras())
+
+
+## Assume a run que veio do host.
+static func import_run(data: Dictionary) -> void:
+	clear()
+	_take(RunSave.checked(data), load(GAS) as GasSettings)
 
 
 static func _extras() -> Dictionary:
@@ -137,7 +154,10 @@ static func _read_extras(data: Dictionary) -> void:
 static func resume(settings: GasSettings) -> void:
 	if _has_data:
 		return
-	var data: Dictionary = RunSave.read()
+	_take(RunSave.read(), settings)
+
+
+static func _take(data: Dictionary, settings: GasSettings) -> void:
 	var found: Dictionary = RunSave.members_from(data, settings)
 	if found.is_empty():
 		return
@@ -208,5 +228,8 @@ static func travel(map: Node, agent: AgentCube, path: String, squad: Squad = nul
 		store_squad(squad)
 	store(agent)
 	save()
-	map.get_tree().change_scene_to_file(path)
+	if Online.on():
+		Online.change_scene(path)
+	else:
+		map.get_tree().change_scene_to_file(path)
 	return true

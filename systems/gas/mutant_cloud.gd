@@ -7,7 +7,7 @@ const DATA: MutationData = preload("res://data/mutation.tres")
 const FADE_FRAMES: int = 45
 const PUFFS: int = 7
 
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng: RandomNumberGenerator = SimClock.dice()
 
 var _left: int = DATA.cloud_frames
 var _tried: Array[int] = []

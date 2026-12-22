@@ -12,7 +12,7 @@ const PUNISH_CONE: float = 0.35
 ## O Devorador só vira chefe depois de comer.
 var starts_as_boss: bool = true
 var posture: Posture
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng: RandomNumberGenerator = SimClock.dice()
 
 var _boss: bool = false
 var _phase: int = 1
@@ -155,7 +155,7 @@ func _throw_spit() -> void:
 
 ## Bote em quem recarrega, cura ou levanta alguém na frente dele.
 func _punish_careless() -> bool:
-	var now: int = Engine.get_physics_frames()
+	var now: int = SimClock.now()
 	var front: Vector3 = -_body.global_basis.z.normalized()
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var agent: AgentCube = node.get_parent() as AgentCube
