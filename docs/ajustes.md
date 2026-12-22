@@ -373,3 +373,13 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - A IA sai de dentro do perigo marcado no chão (descarga do alagamento).
 - O atirador da equipe avança quando há parede entre ele e o alvo, em vez de recuar.
 - O elevador devolve 60 de vida a quem está de pé. Quem morreu de vez não é reposto na missão, como no GDD.
+
+### Corpos dos monstros, vilões e heróis (22/12/2026)
+
+- Os cubos dos inimigos deram lugar a 11 corpos animados, e os heróis de bloco a 3. As regras não mudaram: o `EnemyModel` só observa o inimigo e escolhe a pose, e o cubo continua como medida.
+- O golpe da animação sempre cai no quadro do dano, seja qual for o tempo do ataque em `data/`.
+- Aviso de golpe: o corpo avermelha e pisca branco no fim, como o cubo fazia. Mutado, fica com um véu roxo.
+- Ao morrer, o inimigo sai do jogo no tempo de sempre, mas o corpo cai e afunda no chão.
+- A pele é escurecida por `model_tint`, para manter o tom sombrio do GDD.
+- As kill cams usam os corpos de verdade.
+- Nenhum crédito foi gasto em animação: tudo foi feito por código.

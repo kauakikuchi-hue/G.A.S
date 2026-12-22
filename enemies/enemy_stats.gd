@@ -36,3 +36,13 @@ enum Mutation { NONE, FRENZY, RICOCHET, SHELL, SECOND_SHOT, ROOTS }
 @export var hold_frames: int = 0
 ## Mutação pelo gás deste papel.
 @export var mutation: Mutation = Mutation.NONE
+@export_group("Corpo")
+## Modelo animado; vazio mostra o cubo.
+@export var model: PackedScene
+@export var model_scale: float = 1.0
+## Velocidade do passo da animação, em metros por segundo na escala 1.
+@export var model_step: float = 0.5
+## Escurece a pele: os monstros são sombrios, e o brilho fica para os efeitos.
+@export var model_tint: Color = Color(0.62, 0.55, 0.5)
+## Animação de todo golpe; vazio escolhe pelo formato do ataque.
+@export var model_strike: StringName = &""

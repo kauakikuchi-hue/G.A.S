@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3]
 
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/models/controlador.glb" id="m_body"]
 
 [resource]
 script = ExtResource("1")
@@ -20,3 +21,7 @@ keep_distance = 6.0
 rest_frames = 150
 hold_frames = 210
 mutation = 5
+model = ExtResource("m_body")
+model_scale = 2.7
+model_step = 0.4683
+model_strike = &"cast"

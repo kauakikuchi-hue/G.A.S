@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://heroes/hero_data.gd" id="1"]
 [ext_resource type="Script" path="res://heroes/hero_shark.gd" id="2"]
 [ext_resource type="Resource" path="res://data/attack_hero_shark.tres" id="3"]
+[ext_resource type="PackedScene" path="res://heroes/models/shark.glb" id="m_body"]
 
 [resource]
 script = ExtResource("1")
@@ -14,3 +15,6 @@ color = Color(0.12, 0.32, 0.85, 1)
 accent = Color(0.92, 0.95, 1, 1)
 speed = 8.0
 strike_wait = 240
+model = ExtResource("m_body")
+model_scale = 2.20
+model_step = 1.5039

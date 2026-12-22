@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3]
 
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/models/tanque.glb" id="m_body"]
 
 [resource]
 script = ExtResource("1")
@@ -19,3 +20,6 @@ money = 20
 turn_deg = 95.0
 guard_deg = 130.0
 mutation = 3
+model = ExtResource("m_body")
+model_scale = 3.7
+model_step = 0.2164

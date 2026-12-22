@@ -7,6 +7,9 @@ extends Resource
 @export var pitch: String = ""
 @export var script_path: GDScript
 @export var model: PackedScene
+@export var model_scale: float = 2.0
+## Velocidade da corrida da animação, em metros por segundo na escala 1.
+@export var model_step: float = 1.0
 @export var color: Color = Color.WHITE
 @export var accent: Color = Color.WHITE
 ## Só dá para chamar a partir deste grau; vazio = desde o começo.

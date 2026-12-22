@@ -161,6 +161,8 @@ func _add_teeth() -> void:
 	for old: MeshInstance3D in _teeth:
 		old.queue_free()
 	_teeth.clear()
+	if stats.model:
+		return
 	var base: Vector3 = stats.body_size
 	for x: float in [-0.36, -0.12, 0.12, 0.36]:
 		var mesh: BoxMesh = BoxMesh.new()

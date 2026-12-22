@@ -130,10 +130,14 @@ func test_sem_ordem_o_aliado_nao_sai_atras_do_inimigo() -> void:
 	var far: Damageable = _dummy(Vector3(0, 0, -9))
 	far.max_health = 9000.0
 	far.health = 9000.0
+	# Conta tiros, não acertos: a mira do aliado erra de propósito.
+	var shots: Array[int] = [0]
+	for agent: AgentCube in _squad.members:
+		agent.shot.fired.connect(func() -> void: shots[0] += 1)
 	await wait_physics_frames(240)
 	for agent: AgentCube in _squad.members:
 		assert_lt(agent.global_position.distance_to(_player.global_position), 6.5, agent.tag)
-	assert_lt(far.health, 9000.0, "mas atira do lugar")
+	assert_gt(shots[0], 0, "mas atira do lugar")
 
 
 func test_dinheiro_e_da_equipe() -> void:

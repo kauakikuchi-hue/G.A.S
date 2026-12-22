@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3]
 
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/models/capanga_medio.glb" id="m_body"]
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +19,7 @@ body_color = Color(0.4, 0.38, 0.27, 1)
 money = 90
 turn_deg = 120.0
 guard_deg = 110.0
+model = ExtResource("m_body")
+model_scale = 4.6
+model_step = 0.4237
+model_tint = Color(0.8, 0.74, 0.68, 1)

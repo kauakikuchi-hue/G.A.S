@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://heroes/hero_data.gd" id="1"]
 [ext_resource type="Script" path="res://heroes/hero_meteor.gd" id="2"]
 [ext_resource type="Resource" path="res://data/attack_hero_meteor.tres" id="3"]
+[ext_resource type="PackedScene" path="res://heroes/models/meteoro.glb" id="m_body"]
 
 [resource]
 script = ExtResource("1")
@@ -13,3 +14,6 @@ strike = ExtResource("3")
 color = Color(1, 0.45, 0.08, 1)
 accent = Color(1, 0.8, 0.2, 1)
 unlock_letter = "C"
+model = ExtResource("m_body")
+model_scale = 2.81
+model_step = 1.1595

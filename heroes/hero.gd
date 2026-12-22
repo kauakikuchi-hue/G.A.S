@@ -4,7 +4,9 @@ extends Node3D
 
 const DROP_FRAMES: int = 34
 const DROP_HEIGHT: float = 11.0
-const BODY_SCALE: float = 1.0
+const LOOPS: Array[StringName] = [&"idle", &"run", &"bite", &"carry", &"cheer", &"fall"]
+## Acima disto as pernas viram um borrão feio.
+const MAX_PACE: float = 2.6
 
 var data: HeroData
 var villain: EnemyBoss
@@ -101,6 +103,8 @@ func _run_to(spot: Vector3, speed: float, near: float, delta: float) -> bool:
 	global_position += step
 	_look(step)
 	_play("run")
+	if _anim:
+		_anim.speed_scale = minf(speed / (data.model_step * data.model_scale), MAX_PACE)
 	return false
 
 
@@ -111,16 +115,22 @@ func _look(dir: Vector3) -> void:
 
 func _play(anim: StringName) -> void:
 	if _anim and _anim.has_animation(anim) and _anim.current_animation != anim:
+		_anim.speed_scale = 1.0
 		_anim.play(anim, 0.12)
 
 
 func _dress() -> void:
 	if data.model:
 		var model: Node3D = data.model.instantiate()
+		model.scale = Vector3.ONE * data.model_scale
+		model.rotation.y = PI
 		_body.add_child(model)
 		var found: Array[Node] = model.find_children("*", "AnimationPlayer", true, false)
 		if not found.is_empty():
 			_anim = found[0] as AnimationPlayer
+			for loop: StringName in LOOPS:
+				if _anim.has_animation(loop):
+					_anim.get_animation(loop).loop_mode = Animation.LOOP_LINEAR
 		return
 	_block(Vector3(0.75, 1.0, 0.5), 1.05, data.color)
 	_block(Vector3(0.55, 0.5, 0.5), 1.8, data.accent)

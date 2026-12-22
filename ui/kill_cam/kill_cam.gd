@@ -12,7 +12,6 @@ const SKIP_AFTER: int = 25
 const NECK: float = 0.53
 const GUTS: Color = Color(0.93, 0.45, 0.5)
 const BLOOD: Color = Color(0.72, 0.05, 0.09)
-const FUR: Color = Color(0.93, 0.88, 0.78)
 const STAGES: Array[Color] = [
 	Color(0.55, 0.08, 0.12), Color(0.16, 0.2, 0.42), Color(0.42, 0.3, 0.1), Color(0.12, 0.36, 0.3)
 ]
@@ -68,19 +67,15 @@ func _physics_process(_delta: float) -> void:
 func _set_up() -> void:
 	match style:
 		AttackData.Death.BITE:
-			_cube(_killer, Vector3(0.8, 0.8, 0.8), Vector3(0, 0.6, 0), FUR)
-			_eye(Vector3(0.41, 0.72, 0.0), Vector3(0.04, 0.12, 0.5))
+			_beast("res://enemies/models/investida.glb", "walk", 1.5, 2.0)
 			_noise.pitch_scale = 1.5
 		AttackData.Death.FLAT:
-			_cube(_killer, Vector3(1.5, 1.5, 1.3), Vector3(0, 0.75, 0), Color(0.55, 0.46, 0.5))
-			_eye(Vector3(0.0, 0.95, 0.66), Vector3(0.8, 0.16, 0.04))
+			_beast("res://enemies/models/tanque.glb", "idle", 2.6, 1.0).rotation.y = 0.5
 			_noise.pitch_scale = 0.6
 		AttackData.Death.HOLE:
-			_cube(_killer, Vector3(0.5, 1.2, 0.5), Vector3(0, 0.6, 0), Color(0.75, 0.47, 0.27))
-			_eye(Vector3(0.26, 0.85, 0.0), Vector3(0.04, 0.12, 0.3))
+			_beast("res://enemies/models/atirador.glb", "walk", 1.8, 1.0)
 		AttackData.Death.SWALLOW:
-			_cube(_killer, Vector3(1.3, 1.0, 1.2), Vector3(0, 0.5, 0), Color(0.45, 0.2, 0.28))
-			_eye(Vector3(0.66, 0.75, 0.0), Vector3(0.04, 0.14, 0.7))
+			_beast("res://enemies/models/devorador.glb", "walk", 2.2, 2.0)
 		AttackData.Death.FRIEND:
 			var friend: Node3D = BODY.instantiate()
 			friend.scale = Vector3.ONE * 1.1
@@ -88,8 +83,7 @@ func _set_up() -> void:
 			_pose(friend, "aim")
 			friend.rotation.y = PI * 0.5
 		AttackData.Death.METEOR:
-			_cube(_killer, Vector3(1.2, 1.2, 1.2), Vector3(0, 0.6, 0), Color(1.0, 0.45, 0.08))
-			_eye(Vector3(0.0, 1.25, 0.0), Vector3(0.7, 0.1, 0.7))
+			_beast("res://heroes/models/meteoro.glb", "cheer", 2.2, 1.0).rotation.y = 0.3
 	_killer.position = Vector3(-4.0, 0.0, 0.0)
 	if style in [AttackData.Death.FLAT, AttackData.Death.METEOR]:
 		_killer.position = Vector3(0.0, 5.0, 0.0)
@@ -360,8 +354,19 @@ func _build_stage() -> void:
 	camera.current = true
 
 
-func _eye(at: Vector3, size: Vector3) -> void:
-	_cube(_killer, size, at, Color(1.0, 0.12, 0.08))
+## O culpado de verdade, virado para a vítima.
+func _beast(path: String, clip: String, size: float, pace: float) -> Node3D:
+	var model: Node3D = (load(path) as PackedScene).instantiate()
+	model.scale = Vector3.ONE * size
+	model.rotation.y = PI * 0.5
+	_killer.add_child(model)
+	var anim: AnimationPlayer = (
+		model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	)
+	anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	anim.speed_scale = pace
+	anim.play(clip)
+	return model
 
 
 func _cube(on: Node3D, size: Vector3, at: Vector3, tint: Color) -> Node3D:

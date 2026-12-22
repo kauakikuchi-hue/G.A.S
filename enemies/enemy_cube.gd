@@ -42,6 +42,9 @@ var hitstop: HitstopClock = HitstopClock.new()
 var mutation: EnemyMutation
 ## Parado no lugar até perceber a equipe ou apanhar.
 var asleep: bool = false
+## De 0 a 1 na preparação do golpe, e o pisca-pisca do fim dela.
+var tell: float = 0.0
+var blinking: bool = false
 
 var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
@@ -68,6 +71,7 @@ var _yaw: float = 0.0
 ## O giro lento só vale depois de encarar o primeiro alvo.
 var _has_faced: bool = false
 var _shield: MeshInstance3D
+var _model: EnemyModel
 var _body_material: StandardMaterial3D = StandardMaterial3D.new()
 var _eyes_material: StandardMaterial3D = StandardMaterial3D.new()
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -195,6 +199,24 @@ func shelter(from_target: Vector3) -> Vector3:
 
 func is_staggered() -> bool:
 	return _stagger_left > 0
+
+
+func is_kneeling() -> bool:
+	return false
+
+
+func is_eating() -> bool:
+	return false
+
+
+## Quadro do golpe em curso, ou -1.
+func attack_frame() -> int:
+	return _frame
+
+
+## De 0 a 1 enquanto brota do chão.
+func spawn_progress() -> float:
+	return 1.0 - float(_spawn_left) / SPAWN_FRAMES
 
 
 func _physics_process(delta: float) -> void:
@@ -503,6 +525,8 @@ func _update_tell(t: float) -> void:
 	var left: int = attack.startup_frames - _frame
 	var blink: bool = t > 0.0 and left <= TELL_FRAMES and left % 4 < 2
 	_eyes_material.albedo_color = Color.WHITE if blink else Color(0.9, 0.1, 0.08)
+	tell = t
+	blinking = blink
 	var warm: Color = stats.body_color.lerp(Color(0.95, 0.15, 0.1), 0.6 * t)
 	_body_material.albedo_color = Color.WHITE if blink else warm
 	_body_material.emission_enabled = blink
@@ -723,16 +747,29 @@ func _apply_look() -> void:
 	_eyes.scale = Vector3.ONE * base.x
 	if stats.guard_deg > 0.0:
 		_make_shield(base)
+	_wear_model()
 	set_pose(Vector3.ZERO)
+
+
+## Com modelo, o cubo some e só serve de medida.
+func _wear_model() -> void:
+	if stats.model == null:
+		return
+	for part: Node in _body.get_children():
+		if part is MeshInstance3D and part != _shield:
+			(part as MeshInstance3D).visible = false
+	if _model == null:
+		_model = EnemyModel.new().setup(self)
+		add_child(_model)
 
 
 func _make_shield(base: Vector3) -> void:
 	var mesh: BoxMesh = BoxMesh.new()
 	mesh.size = Vector3(base.x * 1.2, base.y * 0.64, 0.18)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.75, 0.8)
-	mat.metallic = 0.4
-	mat.roughness = 0.5
+	mat.albedo_color = Color(0.72, 0.75, 0.8) if stats.model == null else Color(0.5, 0.42, 0.36)
+	mat.metallic = 0.4 if stats.model == null else 0.0
+	mat.roughness = 0.5 if stats.model == null else 0.9
 	mesh.material = mat
 	if _shield:
 		_shield.queue_free()
