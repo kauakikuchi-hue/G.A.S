@@ -12,7 +12,8 @@ Documentos (fonte de verdade fica no Claude Docs; as cópias em `docs/` nunca s�
 
 - Godot **4.8 stable**, versão padrão (não .NET). **Só GDScript, nada de C#.**
 - Executável local (fora do Git): `tools/godot/Godot_v4.8-stable_win64_console.exe` (abreviado `$godot` abaixo).
-- Renderizador: Mobile (provisório até o celular de teste ser escolhido e os dois renderizadores serem medidos).
+- Renderizador: Mobile.
+- **Testes no celular estão fora por decisão do dono (21/12/2026):** sem APK, sem celular de teste, sem medir renderizadores no aparelho. As portas das etapas que pedem celular valem no PC (ex.: 60 quadros por segundo medidos no PC). Não exportar para Android nem pedir celular até o dono mudar isso.
 - Sistema do dono: Windows. Scripts de apoio em PowerShell.
 
 ## Comandos
