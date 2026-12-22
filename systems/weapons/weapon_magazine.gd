@@ -53,7 +53,7 @@ func spend() -> bool:
 func start_reload() -> bool:
 	if is_reloading() or is_full() or not has_reserve():
 		return false
-	_reload_left = _reload_frames()
+	_reload_left = reload_frames()
 	return true
 
 
@@ -81,7 +81,7 @@ func tick() -> Event:
 	_load(1)
 	if is_full() or not has_reserve():
 		return Event.DONE
-	_reload_left = _reload_frames()
+	_reload_left = reload_frames()
 	return Event.ROUND_IN
 
 
@@ -89,13 +89,14 @@ func tick() -> Event:
 func progress() -> float:
 	if not is_reloading():
 		return 0.0
-	var step: float = 1.0 - float(_reload_left) / _reload_frames()
+	var step: float = 1.0 - float(_reload_left) / reload_frames()
 	if not data.reloads_per_round:
 		return step
 	return (rounds + step) / data.magazine_size
 
 
-func _reload_frames() -> int:
+## Quadros de uma recarga, ou de uma bala na arma de bala em bala.
+func reload_frames() -> int:
 	return maxi(roundi(data.reload_frames * reload_time), 1)
 
 

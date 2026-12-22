@@ -400,6 +400,32 @@ def hurt(body):
     )
 
 
+def reload(body):
+    """Pente novo da bolsa e ferrolho: 72 quadros (data/weapon_pistol.tres). O jogo estica."""
+    up = ((0.075, 0.190, 0.470), (-0.35, 1, 0.45), (-1, -0.35, 0.0), 0.95)
+    gun = pose(tronco=(-4, 8, 0), cabeca=(3, 12, 0), mao_d=up)
+    pouch = {**gun, "mao_e": ((-0.150, 0.125, 0.325), (0.1, 0.6, -1), (1, 0.1, 0), 0.5)}
+    grab = {**gun, "mao_e": ((-0.150, 0.130, 0.345), (0.1, 0.7, -0.8), (1, 0.1, 0), 0.95)}
+    under = {**gun, "mao_e": ((-0.030, 0.190, 0.385), (0.35, 1, 0.5), (0.8, -0.3, 0.6), 0.85)}
+    push = {
+        **under,
+        "mao_e": ((-0.022, 0.198, 0.428), (0.35, 1, 0.5), (0.8, -0.3, 0.6), 0.75),
+        "mao_d": ((0.075, 0.190, 0.482), (-0.35, 1, 0.45), (-1, -0.35, 0.0), 0.95),
+    }
+    slide = {**gun, "mao_e": ((-0.030, 0.215, 0.520), (0.9, 0.8, 0.1), (0.2, -0.4, -1), 0.7)}
+    rack = {
+        **slide,
+        "mao_e": ((-0.045, 0.165, 0.515), (0.9, 0.8, 0.1), (0.2, -0.4, -1), 0.8),
+        "mao_d": ((0.080, 0.205, 0.472), (-0.35, 1, 0.35), (-1, -0.35, 0.0), 0.95),
+    }
+    return frames(
+        body,
+        [(0, gun, ""), (16, pouch, "suave"), (22, grab, "suave"), (38, under, "suave")]
+        + [(42, push, "entra"), (47, push, "linear"), (56, slide, "suave"), (60, rack, "sai")]
+        + [(64, rack, "linear"), (72, gun, "suave")],
+    )
+
+
 def dodge(body):
     """Arranco baixo e esticado, 13 quadros (data/dodge.tres). Mãos no mundo, longe das pernas."""
     crouch = pose(
@@ -622,6 +648,7 @@ MADE = {
     "attack_light_2": attack_light_2,
     "attack_heavy": attack_heavy,
     "hurt": hurt,
+    "reload": reload,
     "dodge": dodge,
     "downed": downed,
 }

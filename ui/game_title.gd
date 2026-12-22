@@ -22,10 +22,10 @@ func _ready() -> void:
 	shown = true
 	layer = 4
 	_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_box.offset_top = 90.0
+	_box.offset_top = 36.0
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
-	_line("GAS", 150, MenuStyle.BRASS, 26)
+	_line("GAS", 120, MenuStyle.BRASS, 26)
 	_line("GRUPAMENTO ANTI-SUPERS", 30, MenuStyle.INK, 10)
 
 

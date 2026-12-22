@@ -244,6 +244,31 @@ def hurt(body):
     )
 
 
+def reload(body, tail=0):
+    """A esquerda busca a munição na bolsa: 36 quadros por bala; `tail` acrescenta o ferrolho."""
+    held = ((0.125, 0.150, 0.420), (-0.52, 0.80, 0.16), 14.0, HOLD, 0.0)
+    free = (*held[:4], 1.0)
+    base = pose(tronco=(-12, 9, 0), cabeca=(4, 13, 0), arma=held)
+    pouch = {
+        **base,
+        "arma": free,
+        "livre": ((-0.165, 0.120, 0.330), (0.1, 0.6, -1), (1, 0.1, 0), 0.85),
+    }
+    under = {
+        **base,
+        "arma": free,
+        "livre": ((0.000, 0.215, 0.375), (0.6, 0.9, 0.35), (0.5, -0.2, 0.9), 0.8),
+    }
+    push = {**under, "livre": ((0.006, 0.222, 0.405), (0.6, 0.9, 0.35), (0.5, -0.2, 0.9), 0.7)}
+    k = 2 if tail else 1
+    keys = [(0, base, ""), (11 * k, pouch, "suave"), (14 * k, pouch, "linear")]
+    keys += [(25 * k, under, "suave"), (28 * k, push, "entra"), (36 * k, base, "suave")]
+    if tail:
+        bolt = {**base, "arma": ((0.105, 0.125, 0.425), (-0.52, 0.80, 0.24), 6.0, HOLD, 0.0)}
+        keys += [(88, bolt, "suave"), (93, base, "sai"), (72 + tail, base, "linear")]
+    return frames(body, "reload", keys)
+
+
 def dodge(body):
     crouch = pose(
         quadril=(0, 0.0, -0.085),
@@ -414,6 +439,7 @@ MADE = {
     "attack_light_2": attack_light_2,
     "attack_heavy": attack_heavy,
     "hurt": hurt,
+    "reload": reload,
     "dodge": dodge,
     "downed": downed,
 }
@@ -451,4 +477,9 @@ def run_aim_fast(body):
     return result
 
 
-MADE_AUTO = {**MADE, "shoot": shoot_auto, "run_aim": run_aim_fast}
+def reload_auto(body):
+    """Pente inteiro: 120 quadros (data/weapon_rifle.tres)."""
+    return reload(body, 48)
+
+
+MADE_AUTO = {**MADE, "shoot": shoot_auto, "run_aim": run_aim_fast, "reload": reload_auto}

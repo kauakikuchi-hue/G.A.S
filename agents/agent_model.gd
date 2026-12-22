@@ -4,7 +4,7 @@ extends Node3D
 ## Quem escolhe o corpo certo para o número é o AgentLook.
 
 const TREE_ROOT: String = "parameters/"
-const LOOPS: Array[String] = ["idle", "run", "run_aim", "aim", "downed"]
+const LOOPS: Array[String] = ["idle", "run", "run_aim", "aim", "downed", "reload"]
 const BASE: Array[String] = [
 	"idle",
 	"run",
@@ -17,7 +17,8 @@ const BASE: Array[String] = [
 	"death",
 	"downed",
 ]
-const UPPER: Array[String] = ["aim", "shoot", "hurt"]
+const UPPER: Array[String] = ["aim", "shoot", "hurt", "reload"]
+const PACED: Array[String] = ["run", "run_aim", "reload"]
 const COMBO: Array[String] = ["attack_light_1", "attack_light_2", "attack_heavy"]
 ## Ossos que devolvem o tronco para a mira quando o quadril segue o passo.
 const TWIST_BONES: Array[String] = ["Waist", "Spine01", "Spine02"]
@@ -27,6 +28,8 @@ const MAX_AIM_PACE: float = 1.6
 const HURT_FRAMES: int = 16
 const FAST_FADE: float = 0.05
 const SLOW_FADE: float = 0.12
+## Do chão até ficar em pé.
+const RISE_FADE: float = 0.4
 ## Quanto o amassado do acerto passa do cubo para o corpo.
 const SQUASH_SHARE: float = 0.3
 
@@ -54,6 +57,7 @@ var _upper_mix: float = 0.0
 var _aim_left: int = 0
 var _hurt_left: int = 0
 var _twist: float = 0.0
+var _reload_length: float = 1.0
 var _backwards: bool = false
 var _tree: AnimationTree = AnimationTree.new()
 var _base: AnimationNodeTransition
@@ -205,6 +209,8 @@ func _pick_base() -> void:
 		next = "run_aim" if walks else "run"
 	elif _aim_left > 0:
 		next = "aim"
+	if _base_name in ["downed", "death"] and not agent.is_down():
+		fade = RISE_FADE
 	_play_base(next, fade)
 	var pace: float = clampf(speed / run_speed, 0.35, 1.4)
 	var aim_pace: float = clampf(speed / aim_speed, 0.35, MAX_AIM_PACE)
@@ -223,14 +229,23 @@ func _play_base(next: String, fade: float) -> void:
 ## Tronco por cima das pernas: mira, coice e tranco. Golpe, esquiva e queda usam o corpo todo.
 func _pick_upper() -> void:
 	var whole: bool = agent.is_down() or agent.is_busy()
-	var wants: bool = not whole and (_aim_left > 0 or _hurt_left > 0)
+	var reloads: bool = _shot.magazine.is_reloading() and not _shot.is_aiming()
+	var wants: bool = not whole and (reloads or _aim_left > 0 or _hurt_left > 0)
 	if wants:
-		if _aim_left == 0:
+		if reloads:
+			_tree.set(TREE_ROOT + "reload_pace/scale", _reload_pace())
+			_play_upper("reload")
+		elif _aim_left == 0:
 			_play_upper("hurt")
 		elif _upper_name != "shoot":
 			_play_upper("aim")
 	_upper_mix = move_toward(_upper_mix, 1.0 if wants else 0.0, 0.34 if whole else 0.2)
 	_tree.set(TREE_ROOT + "mix/blend_amount", _upper_mix)
+
+
+## A animação dura o mesmo que a recarga da arma, com ou sem melhoria.
+func _reload_pace() -> float:
+	return _reload_length * Engine.physics_ticks_per_second / _shot.magazine.reload_frames()
 
 
 func _play_upper(next: String) -> void:
@@ -276,13 +291,14 @@ func _flat_velocity() -> Vector3:
 
 func _on_fired(_target: Damageable) -> void:
 	_aim_left = hold_aim_frames
+	_muzzle.add_child(MuzzleFlash.new())
 	_upper_name = "shoot"
 	_tree.set(TREE_ROOT + "upper/transition_request", "shoot")
 
 
 ## O tranco nunca prende: some se o agente mira, bate ou esquiva.
 func _on_damaged(_hit: AttackData, _direction: Vector3, _point: Vector3) -> void:
-	if _aim_left > 0 or agent.is_busy():
+	if _aim_left > 0 or agent.is_busy() or _shot.magazine.is_reloading():
 		return
 	_hurt_left = HURT_FRAMES
 	_upper_name = "hurt"
@@ -293,6 +309,7 @@ func _build_tree() -> void:
 	var player: AnimationPlayer = _rig.get_node("AnimationPlayer") as AnimationPlayer
 	for clip: String in LOOPS:
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_reload_length = player.get_animation("reload").length
 	var blend: AnimationNodeBlendTree = AnimationNodeBlendTree.new()
 	_base = _add_choice(blend, "base", BASE)
 	var upper: AnimationNodeTransition = _add_choice(blend, "upper", UPPER)
@@ -327,7 +344,7 @@ func _add_choice(
 		var source: String = "%s_%s" % [title, clips[i]]
 		blend.add_node(source, clip)
 		choice.set_input_name(i, clips[i])
-		if clips[i] in ["run", "run_aim"]:
+		if clips[i] in PACED:
 			var pace: String = clips[i] + "_pace"
 			blend.add_node(pace, AnimationNodeTimeScale.new())
 			blend.connect_node(pace, 0, source)

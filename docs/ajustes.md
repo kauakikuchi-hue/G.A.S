@@ -424,3 +424,9 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - Os clientes do clube são agentes com corpo e animação: conversam, bebem, fumam, servem e tocam. A banda toca no ritmo da música.
 - Móveis, balcão, cortina e instrumentos próprios no lugar dos blocos.
 - O nome do jogo aparece ao abrir e some ao andar.
+
+### Recarga, socorro e clarão (22/12/2026)
+
+- Recarga animada na pistola e nos dois rifles; ela dura exatamente o tempo da recarga da arma, com ou sem melhoria.
+- Quem é levantado sobe do chão aos poucos, em vez de pular para a pose em pé.
+- Clarão curto na boca do cano a cada tiro.
