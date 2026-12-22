@@ -84,7 +84,7 @@ def texel_places(obj, size, margin=3.0):
     return place
 
 
-def change_number(obj):
+def change_number(obj, picture=os.path.join(HERE, "tpose.png")):
     image = next(i for i in bpy.data.images if "basecolor" in i.name)
     size = image.size[0]
     pixels = np.array(image.pixels[:]).reshape(size, size, 4)
@@ -101,7 +101,7 @@ def change_number(obj):
     old &= front & (z > 0.819)
     pixels[old, :3] = np.median(pixels[front & ~old][:, :3], axis=0)
 
-    sheet = bpy.data.images.load(os.path.join(HERE, "tpose.png"))
+    sheet = bpy.data.images.load(picture)
     wide, tall = sheet.size
     ink = np.array(sheet.pixels[:]).reshape(tall, wide, 4)[..., :3].mean(-1)
     col = np.where(front, SHEET_MIDDLE + x * SHEET_SCALE, 0.0)
@@ -371,7 +371,7 @@ def body_weights(obj):
     return near
 
 
-def rifle_moves(rig):
+def rifle_moves(rig, moves=None):
     """Troca as animações do agente 1 pelas do rifle. Da morte, fica o corpo."""
     old = next(a for a in bpy.data.actions if a.name.startswith("death"))
     rig.animation_data.action, rig.animation_data.action_slot = old, old.slots[0]
@@ -392,62 +392,67 @@ def rifle_moves(rig):
     body = anim_chibi.Body(rig)
     anim_rifle.lay_rifle(body, death)
     anim_chibi.write(rig, "death", death)
-    for name, make in anim_rifle.MADE.items():
+    for name, make in (moves or anim_rifle.MADE).items():
         anim_chibi.write(rig, name, make(body))
     for (name, side), (miss, frame) in anim_rifle.errors.items():
         print(f"  aviso: {name}, quadro {frame}: a mão {side} não alcança por {miss:.3f}")
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.context.scene.render.fps = FPS
-bpy.ops.import_scene.gltf(filepath=SOURCE, disable_bone_shape=True)
-rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-meshes = [o for o in bpy.data.objects if o.type == "MESH"]
-suit = max(meshes, key=lambda o: len(o.data.vertices))
-for track in rig.animation_data.nla_tracks:
-    track.mute = True
-rig.animation_data.action = None
-for bone in rig.pose.bones:
-    bone.matrix_basis.identity()
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = FPS
+    bpy.ops.import_scene.gltf(filepath=SOURCE, disable_bone_shape=True)
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    suit = max(meshes, key=lambda o: len(o.data.vertices))
+    for track in rig.animation_data.nla_tracks:
+        track.mute = True
+    rig.animation_data.action = None
+    for bone in rig.pose.bones:
+        bone.matrix_basis.identity()
 
-change_number(suit)
-surface = BVHTree.FromPolygons(
-    [suit.matrix_world @ v.co for v in suit.data.vertices],
-    [p.vertices[:] for p in suit.data.polygons],
-)
-near_weights = body_weights(suit)
-add_bones(rig)
-rifle_moves(rig)
-for bone in rig.pose.bones:
-    bone.matrix_basis.identity()
-extras = make_cape((surface, near_weights), net_material())
+    change_number(suit)
+    surface = BVHTree.FromPolygons(
+        [suit.matrix_world @ v.co for v in suit.data.vertices],
+        [p.vertices[:] for p in suit.data.polygons],
+    )
+    near_weights = body_weights(suit)
+    add_bones(rig)
+    rifle_moves(rig)
+    for bone in rig.pose.bones:
+        bone.matrix_basis.identity()
+    extras = make_cape((surface, near_weights), net_material())
 
-for obj in bpy.context.selected_objects:
-    obj.select_set(False)
-for obj in extras:
-    obj.select_set(True)
-bpy.context.view_layer.objects.active = extras[0]
-bpy.ops.object.join()
-cape = extras[0]
-cape.name = cape.data.name = "capa"
-cape.parent = rig
-cape.modifiers.new("Armature", "ARMATURE").object = rig
-for obj in meshes:
-    obj.name = obj.name.replace("agente_1", "agente_2")
+    for obj in bpy.context.selected_objects:
+        obj.select_set(False)
+    for obj in extras:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = extras[0]
+    bpy.ops.object.join()
+    cape = extras[0]
+    cape.name = cape.data.name = "capa"
+    cape.parent = rig
+    cape.modifiers.new("Armature", "ARMATURE").object = rig
+    for obj in meshes:
+        obj.name = obj.name.replace("agente_1", "agente_2")
 
-total = 0
-for obj in bpy.data.objects:
-    if obj.type == "MESH":
-        obj.data.calc_loop_triangles()
-        total += len(obj.data.loop_triangles)
-        print("PECA", obj.name, len(obj.data.loop_triangles), "triangulos")
-print("TOTAL", total)
-bpy.ops.export_scene.gltf(
-    filepath=os.path.join(HERE, "agente_2_rig_godot.glb"),
-    export_format="GLB",
-    export_image_format="JPEG",
-    export_image_quality=92,
-    export_animation_mode="ACTIONS",
-    export_force_sampling=True,
-    export_optimize_animation_size=True,
-)
+    total = 0
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            obj.data.calc_loop_triangles()
+            total += len(obj.data.loop_triangles)
+            print("PECA", obj.name, len(obj.data.loop_triangles), "triangulos")
+    print("TOTAL", total)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(HERE, "agente_2_rig_godot.glb"),
+        export_format="GLB",
+        export_image_format="JPEG",
+        export_image_quality=92,
+        export_animation_mode="ACTIONS",
+        export_force_sampling=True,
+        export_optimize_animation_size=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

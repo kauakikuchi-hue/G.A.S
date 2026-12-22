@@ -417,3 +417,38 @@ MADE = {
     "dodge": dodge,
     "downed": downed,
 }
+
+
+# --- Agente 4: as mesmas poses, com tiro automático e passo mais rápido --------------------------
+AUTO_KICK = {
+    **AIM,
+    "tronco": (-36, 3.5, 0),
+    "cabeca": (-2, 3, 4),
+    "arma": ((0.124, 0.108, 0.415), (0.0, 1, 0.045), 0.0, HOLD, 0.0),
+}
+
+
+def shoot_auto(body):
+    """Um tiro da rajada: 8 quadros (data/attack_rifle.tres); o jogo recomeça a cada tiro."""
+    return frames(body, "shoot", [(0, AIM, ""), (1, AUTO_KICK, "sai"), (8, AIM, "suave")])
+
+
+def run_aim_fast(body):
+    """Pernas do agente 1 mirando; rifle no ombro."""
+    result, frames_total = [], chibi.RUN_FRAMES
+    for frame in range(frames_total + 1):
+        a = math.tau * (frame - chibi.AIM_STANCE_FRAMES / 2) / frames_total
+        legs = (chibi.AIM_SPEED, chibi.AIM_STANCE_FRAMES)
+        right = chibi.run_foot(body, "R", frame % frames_total, *legs)
+        left = chibi.run_foot(body, "L", (frame + frames_total // 2) % frames_total, *legs)
+        p = {
+            **AIM,
+            "quadril": (0.008 * math.cos(a), 0.0, -0.036 - 0.008 * math.cos(2 * a)),
+            "pe_d": (0.066, right[0], right[1], -6, right[2]),
+            "pe_e": (-0.066, left[0], left[1], 6, left[2]),
+        }
+        result.append(snap(body, p, "run_aim", frame))
+    return result
+
+
+MADE_AUTO = {**MADE, "shoot": shoot_auto, "run_aim": run_aim_fast}

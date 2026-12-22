@@ -53,7 +53,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 @onready var _attack: AgentAttack = $Attack
 @onready var _dodge: AgentDodge = $Dodge
 @onready var _flash: HitFlash = $HitFlash
-@onready var _model: AgentModel = $Model
+@onready var _model: AgentLook = $Model
 
 
 func _ready() -> void:

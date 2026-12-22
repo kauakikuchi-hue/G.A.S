@@ -34,7 +34,7 @@ var _sfx_reload: AudioStreamPlayer = AudioStreamPlayer.new()
 
 @onready var _agent: AgentCube = get_parent() as AgentCube
 @onready var _aim: AgentAim = $"../Aim"
-@onready var _model: AgentModel = $"../Model"
+@onready var _model: AgentLook = $"../Model"
 
 
 func _ready() -> void:

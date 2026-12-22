@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://agents/agent_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://agents/agent_1/agent_1.glb" id="2_rig"]
+[ext_resource type="PackedScene" path="res://agents/weapons/pistol.glb" id="3_pistol"]
+[ext_resource type="Texture2D" path="res://agents/agent_3/agent_3_skin.jpg" id="4_skin"]
+[ext_resource type="PackedScene" path="res://agents/agent_3/radio.glb" id="5_gear"]
+
+[node name="Model" type="Node3D"]
+script = ExtResource("1_model")
+skin = ExtResource("4_skin")
+
+[node name="Rig" parent="." instance=ExtResource("2_rig")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Rig/Armature/Skeleton3D"]
+bone_name = "R_Hand"
+
+[node name="Pistol" parent="Rig/Armature/Skeleton3D/Hand" instance=ExtResource("3_pistol")]
+transform = Transform3D(-0.0010335223, -0.9999834, -0.005622746, -0.0010279763, 0.0056235306, -0.9999834, 0.9999989, -0.0010277475, -0.0010338041, -0.0096033495, 0.06508595, -0.029943049)
+
+[node name="Muzzle" type="Marker3D" parent="Rig/Armature/Skeleton3D/Hand"]
+transform = Transform3D(-0.005622746, -0.0010335223, -0.9999834, -0.9999834, -0.0010279763, 0.0056235306, -0.0010338041, 0.9999989, -0.0010277475, -0.038900003, 0.19025257, -0.029844642)
+
+[node name="Back" type="BoneAttachment3D" parent="Rig/Armature/Skeleton3D"]
+bone_name = "Spine02"
+
+[node name="Radio" parent="Rig/Armature/Skeleton3D/Back" instance=ExtResource("5_gear")]
+transform = Transform3D(0.9999995, -3.688743e-07, 3.3785253e-07, 3.898197e-07, 0.97402364, -0.2264454, 6.120907e-08, 0.22644545, 0.9740235, -0.0019530066, -0.46469924, -0.114051096)
+
+[editable path="Rig"]

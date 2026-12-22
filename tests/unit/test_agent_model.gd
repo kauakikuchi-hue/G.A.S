@@ -5,6 +5,7 @@ const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
 
 var _agent: AgentCube
 var _model: AgentModel
+var _look: AgentLook
 
 
 func before_each() -> void:
@@ -19,20 +20,35 @@ func before_each() -> void:
 	_agent = AGENT.instantiate()
 	_agent.is_player = false
 	add_child_autofree(_agent)
-	_model = _agent.get_node("Model") as AgentModel
+	_look = _agent.get_node("Model") as AgentLook
+	_model = _look.model()
 
 
-func test_numero_1_usa_o_modelo_e_os_outros_o_cubo() -> void:
+func test_cada_numero_veste_o_seu_corpo() -> void:
 	var cube: Node3D = _agent.get_node("Body/Mesh")
-	assert_true(_model.visible)
-	assert_false(cube.visible)
-	_agent.become_number(3)
-	await wait_physics_frames(2)
-	assert_false(_model.visible)
-	assert_true(cube.visible)
-	_agent.become_number(1)
-	await wait_physics_frames(2)
-	assert_true(_model.visible)
+	var seen: Array[String] = []
+	for number: int in range(1, 6):
+		_agent.become_number(number)
+		await wait_physics_frames(2)
+		assert_true(_look.is_shown())
+		assert_false(cube.visible)
+		seen.append(_look.model().scene_file_path)
+	for number: int in range(1, 6):
+		assert_string_contains(seen[number - 1], "agent_%d.tscn" % number)
+	assert_eq(_look.find_children("*", "AnimationTree", true, false).size(), 1)
+
+
+func test_tiro_sai_do_cano_na_direcao_da_mira() -> void:
+	for number: int in range(1, 6):
+		_agent.become_number(number)
+		await wait_physics_frames(2)
+		(_agent.get_node("Aim") as AgentAim).forced_direction = Vector3.RIGHT
+		_agent.shot.begin_aim()
+		await wait_physics_frames(20)
+		var from: Vector3 = _look.muzzle_position() - _agent.global_position
+		assert_gt(from.x, 0.35, str(number))
+		assert_almost_eq(from.z, 0.0, 0.3, str(number))
+		_agent.shot.cancel()
 
 
 func test_parado_e_correndo() -> void:
@@ -123,9 +139,12 @@ func _deadly() -> AttackData:
 
 func test_animacao_guarda_os_60_quadros_por_segundo() -> void:
 	# O Godot importa a 30 por padrão e emenda em linha reta: o movimento parece travar.
-	var players: Array[Node] = _model.find_children("*", "AnimationPlayer", true, false)
-	var run: Animation = (players[0] as AnimationPlayer).get_animation("run")
-	var most: int = 0
-	for track: int in run.get_track_count():
-		most = maxi(most, run.track_get_key_count(track))
-	assert_gt(most, roundi(run.length * 60.0) - 3)
+	for number: int in range(1, 6):
+		_agent.become_number(number)
+		await wait_physics_frames(2)
+		var players: Array[Node] = _look.find_children("*", "AnimationPlayer", true, false)
+		var run: Animation = (players[0] as AnimationPlayer).get_animation("run")
+		var most: int = 0
+		for track: int in run.get_track_count():
+			most = maxi(most, run.track_get_key_count(track))
+		assert_gt(most, roundi(run.length * 60.0) - 3, str(number))

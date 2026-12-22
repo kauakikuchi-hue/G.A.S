@@ -1,7 +1,7 @@
 class_name AgentModel
 extends Node3D
 ## Corpo animado do agente. Só observa o agente e escolhe a pose; nenhuma regra mora aqui.
-## Vale para o número que tem modelo; os outros continuam com o cubo.
+## Quem escolhe o corpo certo para o número é o AgentLook.
 
 const TREE_ROOT: String = "parameters/"
 const LOOPS: Array[String] = ["idle", "run", "run_aim", "aim", "downed"]
@@ -22,24 +22,31 @@ const COMBO: Array[String] = ["attack_light_1", "attack_light_2", "attack_heavy"
 ## Ossos que devolvem o tronco para a mira quando o quadril segue o passo.
 const TWIST_BONES: Array[String] = ["Waist", "Spine01", "Spine02"]
 const MOVING_SPEED: float = 0.6
-## Depois do tiro, segura a arma erguida por alguns quadros.
-const HOLD_AIM_FRAMES: int = 24
+## Acima disto o passo de mira deslizaria: as pernas passam a correr.
+const MAX_AIM_PACE: float = 1.6
 const HURT_FRAMES: int = 16
 const FAST_FADE: float = 0.05
 const SLOW_FADE: float = 0.12
 ## Quanto o amassado do acerto passa do cubo para o corpo.
 const SQUASH_SHARE: float = 0.3
 
-## Número do agente que usa este corpo.
-@export var number: int = 1
+static var _skins: Dictionary[Texture2D, StandardMaterial3D] = {}
+
+## Textura com o número, quando o corpo é emprestado do agente 1.
+@export var skin: Texture2D
 @export var model_scale: float = 1.4
 ## Velocidade em que o passo de cada animação foi feito.
 @export var run_speed: float = 6.2
 @export var aim_speed: float = 3.72
+## Depois do tiro, segura a arma erguida por estes quadros.
+@export var hold_aim_frames: int = 24
 ## Quanto as barras sobem, porque o corpo é mais alto que o cubo.
 @export var bars_lift: float = 0.42
 ## O uniforme é quase preto: a borda acesa separa o corpo do chão.
 @export var rim: float = 0.45
+
+## O agente que este corpo mostra; o AgentLook preenche antes de pôr na cena.
+var agent: AgentCube
 
 var _base_name: String = ""
 var _upper_name: String = ""
@@ -48,18 +55,16 @@ var _aim_left: int = 0
 var _hurt_left: int = 0
 var _twist: float = 0.0
 var _backwards: bool = false
-var _shown: bool = false
 var _tree: AnimationTree = AnimationTree.new()
 var _base: AnimationNodeTransition
 var _meshes: Array[MeshInstance3D] = []
 var _bars: Array[Node3D] = []
+var _body: Node3D
+var _cube: MeshInstance3D
+var _visor: Node3D
+var _attack: AgentAttack
+var _shot: AgentShot
 
-@onready var _agent: AgentCube = get_parent() as AgentCube
-@onready var _body: Node3D = $"../Body"
-@onready var _cube: MeshInstance3D = $"../Body/Mesh"
-@onready var _visor: Node3D = $"../Body/Visor"
-@onready var _attack: AgentAttack = $"../Attack"
-@onready var _shot: AgentShot = $"../Shot"
 @onready var _rig: Node3D = $Rig
 @onready var _skeleton: Skeleton3D = $Rig/Armature/Skeleton3D
 @onready var _muzzle: Node3D = $Rig/Armature/Skeleton3D/Hand/Muzzle
@@ -75,19 +80,28 @@ static func hip_turn(angle: float, was_backwards: bool) -> Dictionary:
 
 
 func _ready() -> void:
+	_body = agent.get_node("Body") as Node3D
+	_cube = _body.get_node("Mesh") as MeshInstance3D
+	_visor = _body.get_node("Visor") as Node3D
+	_attack = agent.get_node("Attack") as AgentAttack
+	_shot = agent.get_node("Shot") as AgentShot
+	_skeleton.modifier_callback_mode_process = (Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_PHYSICS)
 	for node: Node in _rig.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(node as MeshInstance3D)
 		_light_edges(node as MeshInstance3D)
 	for bar: String in ["ReloadBar", "GasBar"]:
-		_bars.append(_agent.get_node(bar) as Node3D)
+		_bars.append(agent.get_node(bar) as Node3D)
 	_build_tree()
 	_shot.fired.connect(_on_fired)
-	($"../Damageable" as Damageable).damaged.connect(_on_damaged)
-	_show(_agent.number() == number)
+	(agent.get_node("Damageable") as Damageable).damaged.connect(_on_damaged)
+	_show(true)
 
 
-func is_shown() -> bool:
-	return _shown
+## Sai de cena e devolve o cubo.
+func take_off() -> void:
+	_show(false)
+	queue_free()
+	set_physics_process(false)
 
 
 func base_animation() -> String:
@@ -114,22 +128,17 @@ func leave_ghost(mat: StandardMaterial3D) -> Node3D:
 		mesh.material_override = mat
 		mesh.material_overlay = null
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_agent.get_parent().add_child(ghost)
+	agent.get_parent().add_child(ghost)
 	ghost.global_transform = _skeleton.global_transform
 	return ghost
 
 
 func _physics_process(delta: float) -> void:
-	var wanted: bool = _agent.number() == number
-	if wanted != _shown:
-		_show(wanted)
-	if not _shown:
-		return
 	_mirror_cube()
 	# Caído, o agente para de contar a pausa do impacto; a queda não pode ficar presa nela.
-	var frozen: bool = _agent.hitstop.is_frozen() and not _agent.is_down()
+	var frozen: bool = agent.hitstop.is_frozen() and not agent.is_down()
 	if not frozen:
-		_aim_left = HOLD_AIM_FRAMES if _shot.is_aiming() else maxi(_aim_left - 1, 0)
+		_aim_left = hold_aim_frames if _shot.is_aiming() else maxi(_aim_left - 1, 0)
 		_hurt_left = maxi(_hurt_left - 1, 0)
 		_pick_base()
 		_pick_upper()
@@ -143,13 +152,24 @@ func _light_edges(mesh: MeshInstance3D) -> void:
 	for i: int in mesh.mesh.get_surface_count():
 		var mat: StandardMaterial3D = mesh.mesh.surface_get_material(i) as StandardMaterial3D
 		if mat and mat.albedo_texture:
+			if skin and mesh.name.begins_with("agente"):
+				mat = _with_skin(mat)
+				mesh.set_surface_override_material(i, mat)
 			mat.rim_enabled = true
 			mat.rim = rim
 			mat.rim_tint = 0.2
 
 
+## Uma cópia por textura, dividida entre todos os agentes com o mesmo número.
+func _with_skin(mat: StandardMaterial3D) -> StandardMaterial3D:
+	if not _skins.has(skin):
+		var copy: StandardMaterial3D = mat.duplicate() as StandardMaterial3D
+		copy.albedo_texture = skin
+		_skins[skin] = copy
+	return _skins[skin]
+
+
 func _show(on: bool) -> void:
-	_shown = on
 	visible = on
 	_cube.visible = not on
 	_visor.visible = not on
@@ -172,22 +192,23 @@ func _pick_base() -> void:
 	var speed: float = _flat_velocity().length()
 	var next: String = "idle"
 	var fade: float = SLOW_FADE
-	if _agent.is_down():
-		next = "downed" if _agent.waits_for_medic else "death"
-	elif _agent.is_dodging():
+	if agent.is_down():
+		next = "downed" if agent.waits_for_medic else "death"
+	elif agent.is_dodging():
 		next = "dodge"
 		fade = FAST_FADE
 	elif _attack.is_attacking():
 		next = COMBO[clampi(_attack.get_combo_index(), 0, COMBO.size() - 1)]
 		fade = FAST_FADE
 	elif speed > MOVING_SPEED:
-		next = "run_aim" if _aim_left > 0 else "run"
+		var walks: bool = _aim_left > 0 and speed <= aim_speed * MAX_AIM_PACE
+		next = "run_aim" if walks else "run"
 	elif _aim_left > 0:
 		next = "aim"
 	_play_base(next, fade)
 	var pace: float = clampf(speed / run_speed, 0.35, 1.4)
-	var aim_pace: float = clampf(speed / aim_speed, 0.35, 1.6)
-	_tree.set(TREE_ROOT + "run_pace/scale", pace)
+	var aim_pace: float = clampf(speed / aim_speed, 0.35, MAX_AIM_PACE)
+	_tree.set(TREE_ROOT + "run_pace/scale", -pace if _backwards else pace)
 	_tree.set(TREE_ROOT + "run_aim_pace/scale", -aim_pace if _backwards else aim_pace)
 
 
@@ -201,7 +222,7 @@ func _play_base(next: String, fade: float) -> void:
 
 ## Tronco por cima das pernas: mira, coice e tranco. Golpe, esquiva e queda usam o corpo todo.
 func _pick_upper() -> void:
-	var whole: bool = _agent.is_down() or _agent.is_busy()
+	var whole: bool = agent.is_down() or agent.is_busy()
 	var wants: bool = not whole and (_aim_left > 0 or _hurt_left > 0)
 	if wants:
 		if _aim_left == 0:
@@ -222,8 +243,8 @@ func _play_upper(next: String) -> void:
 func _turn_hips(delta: float) -> void:
 	var wanted: float = 0.0
 	var walk: Vector3 = _flat_velocity()
-	if _base_name == "run_aim" and walk.length() > MOVING_SPEED:
-		var angle: float = _agent.facing().signed_angle_to(walk, Vector3.UP)
+	if _aim_left > 0 and _base_name in ["run", "run_aim"] and walk.length() > MOVING_SPEED:
+		var angle: float = agent.facing().signed_angle_to(walk, Vector3.UP)
 		var hips: Dictionary = hip_turn(angle, _backwards)
 		_backwards = hips["backwards"]
 		wanted = hips["turn"]
@@ -249,19 +270,19 @@ func _untwist_torso() -> void:
 
 ## Velocidade de verdade no chão: contra a parede, as pernas param.
 func _flat_velocity() -> Vector3:
-	var real: Vector3 = _agent.get_real_velocity()
+	var real: Vector3 = agent.get_real_velocity()
 	return Vector3(real.x, 0.0, real.z)
 
 
 func _on_fired(_target: Damageable) -> void:
-	_aim_left = HOLD_AIM_FRAMES
+	_aim_left = hold_aim_frames
 	_upper_name = "shoot"
 	_tree.set(TREE_ROOT + "upper/transition_request", "shoot")
 
 
 ## O tranco nunca prende: some se o agente mira, bate ou esquiva.
 func _on_damaged(_hit: AttackData, _direction: Vector3, _point: Vector3) -> void:
-	if _aim_left > 0 or _agent.is_busy():
+	if _aim_left > 0 or agent.is_busy():
 		return
 	_hurt_left = HURT_FRAMES
 	_upper_name = "hurt"
