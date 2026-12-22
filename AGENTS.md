@@ -40,6 +40,14 @@ tools/venv/Scripts/gdformat.exe caminho.gd                                # form
 - Gancho do Claude Code (`.claude/settings.json`): depois de cada Edit/Write em `.gd`, roda o check rápido daquele arquivo e devolve o erro na hora.
 - Variável sem tipo é erro de compilação (`debug/gdscript/warnings/untyped_declaration=2`). Avisos `unsafe_*` ficam como aviso.
 
+## Servidor MCP (a IA vê o jogo rodando)
+
+- `godot-mcp-runtime` 4.0.1, fixado em `tools/mcp/package.json`, registrado em `.mcp.json` como `godot`. Instalar/recriar: `cd tools/mcp; npm ci --ignore-scripts`.
+- Ferramentas principais: `run_project` (rodar, opcional `scene`), `get_debug_output` (prints e erros com linha), `take_screenshot`, `simulate_input`, `run_script` (GDScript no jogo rodando), `stop_project`, `get_scene_tree`, `validate`, `create_scene`/`add_node`/`set_node_properties` (edição sem editor aberto).
+- Enquanto o jogo roda, ele injeta um autoload `McpBridge` temporário no `project.godot` e remove ao parar. Se o jogo for morto à força e sobrar a linha `McpBridge=` em `[autoload]`, rodar qualquer ferramenta dele limpa, ou apagar a linha à mão. Nunca commitar essa linha.
+- Capturas e arquivos dele ficam em `.mcp/` (fora do Git). Só escuta em 127.0.0.1, com token de sessão.
+- Depois de mudar algo visual, rodar e capturar a tela para conferir antes de dizer que terminou.
+
 ## Estrutura de pastas (snake_case em tudo)
 
 `agents/` agentes 1-5 · `enemies/` monstros, capangas, vilão · `heroes/` Shark, Quickstep, Meteoro · `levels/` bunker, salas · `systems/` gás, combate, revive, fogo amigo, módulos · `ui/` interface e toque · `data/` números do jogo · `audio/` · `third_party/` assets prontos (uma pasta por pacote, ex. Kenney) · `addons/` plugins · `tests/` · `docs/`, `art_source/`, `tools/`, `references/` têm `.gdignore` e não entram no jogo.

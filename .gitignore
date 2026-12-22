@@ -22,3 +22,7 @@ desktop.ini
 
 # Ambiente Python local (gdtoolkit)
 /tools/venv/
+
+# Dependências do servidor MCP (versão fixada em tools/mcp/package.json)
+node_modules/
+.mcp/

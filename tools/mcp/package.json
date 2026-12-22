@@ -1,0 +1,7 @@
+{
+  "name": "gas-mcp-tools",
+  "private": true,
+  "dependencies": {
+    "godot-mcp-runtime": "4.0.1"
+  }
+}
