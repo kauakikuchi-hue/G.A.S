@@ -390,3 +390,12 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - Entraram nos andares 2 e 3 do bunker, nos três do laboratório e nos dois últimos do metrô.
 - A IA agora dá a volta em nuvem de veneno pelo caminho livre, em vez de travar na beirada.
 - Sala lacrada, três consertos: os monstros que saíram dela voltam quando ela fecha; quem está no vão da porta é puxado para dentro; e ao abrir ela não revela mais portas que ninguém tinha aberto. Antes, esses casos podiam prender a missão.
+
+### Co-op na mesma tela (22/12/2026)
+
+- START num controle entra na missão e assume um agente da IA; START de novo sai e devolve o agente. Até 4 convidados, 5 jogadores no total. O lugar continua de um mapa para o outro.
+- Cada jogador tem um `Pilot`, a cópia das ações com o próprio controle. O controle do convidado deixa de mexer no agente do dono da tela.
+- Trocar de agente (o botão de sempre) pula quem já é de outra pessoa. Quem cai assume outro da IA, se houver.
+- A câmera abre até 1,5 vez para caber todos. O convidado não passa de 12 m do dono da tela; se ficar para trás, volta para perto dele.
+- Cores dos convidados: rosa, limão, laranja e verde-água, fora do código de cores do jogo.
+- Resposta à pergunta em aberto do GDD: no co-op, o jogador pode assumir um agente da IA.

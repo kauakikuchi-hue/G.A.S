@@ -2,7 +2,9 @@ shader_type spatial;
 render_mode cull_back;
 
 // Parede e objetos do bunker. O que fica entre a câmera e o agente some em pontilhado.
-uniform vec3 agent_pos = vec3(0.0);
+// Um lugar por jogador; só os `agent_count` primeiros valem.
+uniform vec3 agent_pos[5];
+uniform int agent_count = 0;
 uniform vec3 to_camera = vec3(0.579, 0.574, 0.579);
 uniform vec4 color : source_color = vec4(0.45, 0.45, 0.47, 1.0);
 uniform vec4 top_color : source_color = vec4(0.6, 0.6, 0.62, 1.0);
@@ -25,10 +27,13 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 rel = world_pos - (agent_pos + vec3(0.0, 0.7, 0.0));
-	float ahead = dot(rel, to_camera);
-	float off = length(rel - to_camera * ahead);
-	float hide = step(0.9, ahead) * smoothstep(cut_radius, cut_radius * 0.6, off);
+	float hide = 0.0;
+	for (int i = 0; i < agent_count; i++) {
+		vec3 rel = world_pos - (agent_pos[i] + vec3(0.0, 0.7, 0.0));
+		float ahead = dot(rel, to_camera);
+		float off = length(rel - to_camera * ahead);
+		hide = max(hide, step(0.9, ahead) * smoothstep(cut_radius, cut_radius * 0.6, off));
+	}
 	hide *= step(0.35, world_pos.y);
 	vec2 cell = mod(floor(FRAGCOORD.xy), 4.0);
 	float dither = fract((cell.x * 5.0 + cell.y * 7.0 + cell.x * cell.y * 3.0) / 16.0);

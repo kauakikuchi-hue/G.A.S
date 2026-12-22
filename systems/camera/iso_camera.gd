@@ -6,6 +6,9 @@ const VISION_SHARPNESS: float = 3.0
 ## Foco num mutante: aproxima e chega rápido.
 const FOCUS_ZOOM: float = 0.6
 const FOCUS_SHARPNESS: float = 9.0
+## Distância entre jogadores que ainda cabe sem abrir, e o máximo que a câmera abre.
+const GROUP_FIT: float = 7.0
+const GROUP_MAX: float = 1.5
 
 @export var settings: IsoCameraSettings
 @export var target_path: NodePath
@@ -15,6 +18,9 @@ var vision: float = 1.0
 
 ## O foco já aconteceu nesta sala.
 var focus_used: bool = false
+
+## Outros corpos que precisam caber na tela (co-op).
+var companions: Array[Node3D] = []
 
 var _target: Node3D
 var _focus: Node3D
@@ -64,16 +70,38 @@ func _physics_process(delta: float) -> void:
 		size = lerpf(size, settings.ortho_size * FOCUS_ZOOM, near)
 		return
 	if _target != null:
-		var wanted: Vector3 = _target.global_position + _offset
+		var wanted: Vector3 = _center() + _offset
 		var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
 		global_position = global_position.lerp(wanted, weight)
-	size = lerpf(size, settings.ortho_size * vision, 1.0 - exp(-VISION_SHARPNESS * delta))
+	size = lerpf(
+		size, settings.ortho_size * vision * _spread(), 1.0 - exp(-VISION_SHARPNESS * delta)
+	)
 	_update_shake(delta)
 
 
 ## Passa a seguir outro corpo, deslizando até ele.
 func follow(target: Node3D) -> void:
 	_target = target
+	companions = []
+
+
+func is_following(target: Node3D) -> bool:
+	return _target == target
+
+
+## Meio do grupo: o alvo e quem joga junto.
+func _center() -> Vector3:
+	var sum: Vector3 = _target.global_position
+	for other: Node3D in companions:
+		sum += other.global_position
+	return sum / (companions.size() + 1)
+
+
+func _spread() -> float:
+	var far: float = 0.0
+	for other: Node3D in companions:
+		far = maxf(far, other.global_position.distance_to(_target.global_position))
+	return clampf(far / GROUP_FIT, 1.0, GROUP_MAX)
 
 
 ## Mostra um corpo de perto, mesmo com o jogo parado, até `end_focus`.

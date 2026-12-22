@@ -18,7 +18,7 @@ func setup(squad: Squad) -> void:
 ## Assume este agente. Falso se ele está no chão ou já é o controlado.
 func take(agent: AgentCube) -> bool:
 	var old: AgentCube = _squad.player
-	if agent == null or agent == old or agent.is_down():
+	if agent == null or agent == old or agent.is_down() or agent.is_player:
 		return false
 	_down_for = 0
 	old.shot.cancel()
@@ -60,7 +60,7 @@ func leave_fallen() -> void:
 	var best: AgentCube = null
 	var here: Vector3 = _squad.player.global_position
 	for agent: AgentCube in _squad.standing():
-		if agent.number() == Squad.MEDIC:
+		if agent.number() == Squad.MEDIC or agent.is_player:
 			continue
 		var dist: float = here.distance_to(agent.global_position)
 		if best == null or dist < here.distance_to(best.global_position):

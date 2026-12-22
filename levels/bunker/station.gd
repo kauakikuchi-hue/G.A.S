@@ -97,9 +97,11 @@ func _work_speed() -> float:
 
 
 func _needs_help() -> bool:
-	if number == 0 or _squad.player.number() == number:
+	var people: Array[AgentCube] = _squad.party.people()
+	if number == 0 or people.any(func(a: AgentCube) -> bool: return a.number() == number):
 		return false
-	return _is_standing(number) and _flat_distance(_squad.player) <= call_distance
+	var near: Callable = func(a: AgentCube) -> bool: return _flat_distance(a) <= call_distance
+	return _is_standing(number) and people.any(near)
 
 
 func _is_standing(who: int) -> bool:

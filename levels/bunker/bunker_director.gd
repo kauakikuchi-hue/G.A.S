@@ -466,7 +466,7 @@ func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var team: Array[AgentCube] = squad.standing()
-	map.cut_walls(squad.player.global_position)
+	map.cut_walls(squad.party.people())
 	if Engine.get_physics_frames() % 4 == 0:
 		map.watch_doors(team)
 	_follow_team()

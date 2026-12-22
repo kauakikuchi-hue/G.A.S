@@ -85,7 +85,7 @@ func cancel() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _agent.is_player and Input.is_action_just_pressed("attack"):
+	if _agent.is_player and _agent.pilot.just_pressed(&"attack"):
 		request()
 	_chain_left = maxi(_chain_left - 1, 0)
 	if _frame < 0:

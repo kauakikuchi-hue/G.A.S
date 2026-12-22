@@ -12,12 +12,16 @@ const BODY_LAYER: int = 4
 	set(value):
 		is_player = value
 		if is_node_ready():
-			_marker.setup(is_player, tag)
+			_marker.setup(is_player, tag, pilot.slot)
 ## Número e nota do agente, ex.: "1A".
 @export var tag: String = "1A"
 
 ## A câmera, só em quem o jogador controla.
 var camera: IsoCamera
+## De quem vem o comando quando é um jogador.
+var pilot: Pilot = Pilot.main()
+## Convidado longe demais: não anda mais nesta direção. Zero = livre.
+var leash: Vector3 = Vector3.ZERO
 ## Último quadro em que curou ou levantou alguém.
 var last_aid_frame: int = -1000
 ## Congela só este agente por alguns quadros no acerto.
@@ -63,7 +67,7 @@ func _ready() -> void:
 		stats = AgentStats.new()
 	if not camera_path.is_empty():
 		camera = get_node_or_null(camera_path) as IsoCamera
-	_marker.setup(is_player, tag)
+	_marker.setup(is_player, tag, pilot.slot)
 	_spawn = global_position
 	damageable.revive(stats.max_health)
 	damageable.max_attackers = stats.max_attackers
@@ -78,7 +82,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_guard.keep_out(self)
-	if is_player and Input.is_action_just_pressed("new_recruit") and not is_down():
+	if (
+		is_player
+		and not pilot.is_guest()
+		and Input.is_action_just_pressed("new_recruit")
+		and not is_down()
+	):
 		var kept: SkillSet = skills.learned
 		new_recruit()
 		skills.learned = kept
@@ -112,9 +121,9 @@ func _physics_process(delta: float) -> void:
 func input_direction() -> Vector3:
 	if not is_player:
 		return move_intent
-	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var yaw: float = camera.get_yaw_deg() if camera else 45.0
-	return MovementMath.input_to_world(input, yaw)
+	var dir: Vector3 = MovementMath.input_to_world(pilot.move(), yaw)
+	return dir - leash * maxf(dir.dot(leash), 0.0)
 
 
 ## Direção para onde o agente está virado, no chão.
@@ -135,7 +144,7 @@ func become_number(value: int) -> void:
 ## Troca a placa inteira, ex.: "2F".
 func become(new_tag: String) -> void:
 	tag = new_tag
-	_marker.setup(is_player, tag)
+	_marker.setup(is_player, tag, pilot.slot)
 	shot.equip_for_number(number())
 
 

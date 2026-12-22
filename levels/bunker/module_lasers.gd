@@ -67,7 +67,7 @@ func _physics_process(_delta: float) -> void:
 		elif read and _frames_to_light(i) <= WARN_FRAMES:
 			tint = SOON
 		(_beams[i].material_override as StandardMaterial3D).albedo_color = tint
-	if _rest == 0 and is_crossed(_director.squad.player):
+	if _rest == 0 and _director.squad.party.people().any(is_crossed):
 		_rest = REST_FRAMES
 		_sfx.play()
 		_director.call_reinforcements(VISITORS)

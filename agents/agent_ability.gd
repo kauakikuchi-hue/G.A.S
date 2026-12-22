@@ -32,7 +32,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	var rate: float = _squad.medic_rate(_agent) if _agent.number() == Squad.MEDIC else 1.0
 	_cooldown = maxf(_cooldown - rate, 0.0)
-	if _agent.is_player and Input.is_action_just_pressed("ability"):
+	if _agent.is_player and _agent.pilot.just_pressed(&"ability"):
 		request()
 
 

@@ -58,7 +58,10 @@ func _draw_member(agent: AgentCube) -> void:
 	if agent.is_down():
 		var hope: float = 0.25 if _squad.is_lost(agent) else 0.7
 		draw_rect(box, Color(DOWN, hope))
-	draw_rect(box, ACTIVE if own else DIM, false, 4.0 if own else 1.5)
+	var edge: Color = ACTIVE if own else DIM
+	if agent.is_player and agent.pilot.is_guest():
+		edge = (agent.get_node("Marker") as AgentMarker).color()
+	draw_rect(box, edge, false, 1.5 if edge == DIM else 4.0)
 	var font: Font = get_theme_default_font()
 	var at: Vector2 = Vector2(box.position.x, box.position.y + 32.0)
 	var middle: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER

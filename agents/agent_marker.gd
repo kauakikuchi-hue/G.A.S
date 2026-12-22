@@ -6,6 +6,8 @@ extends Node3D
 
 var is_player: bool = false
 var tag: String = ""
+## Lugar do jogador no co-op; 0 é o dono da tela.
+var slot: int = 0
 
 var _ring: MeshInstance3D
 var _label: Label3D
@@ -22,8 +24,9 @@ static func ring_style(s: MarkerSettings, player: bool) -> Dictionary:
 
 
 ## Monta anel, placa e (só no jogador) a seta. Chamado pelo agente dono.
-func setup(player: bool, agent_tag: String) -> void:
+func setup(player: bool, agent_tag: String, new_slot: int = 0) -> void:
 	is_player = player
+	slot = new_slot
 	tag = agent_tag
 	if settings == null:
 		settings = MarkerSettings.new()
@@ -31,14 +34,14 @@ func setup(player: bool, agent_tag: String) -> void:
 		child.queue_free()
 	_arrow = null
 	var style: Dictionary = ring_style(settings, is_player)
-	var color: Color = style["color"]
+	var tint: Color = color()
 	var width: float = style["width"]
-	_ring = _make_ring(color, width)
+	_ring = _make_ring(tint, width)
 	add_child(_ring)
-	_label = _make_label(color)
+	_label = _make_label(tint)
 	add_child(_label)
 	if is_player:
-		_arrow = _make_arrow(color)
+		_arrow = _make_arrow(tint)
 		add_child(_arrow)
 
 
@@ -46,7 +49,13 @@ func setup(player: bool, agent_tag: String) -> void:
 func set_in_fire_line(on: bool) -> void:
 	_in_fire_line = on
 	if not on:
-		_paint_ring(ring_style(settings, is_player)["color"])
+		_paint_ring(color())
+
+
+func color() -> Color:
+	if is_player and slot > 0 and slot <= settings.guest_colors.size():
+		return settings.guest_colors[slot - 1]
+	return ring_style(settings, is_player)["color"]
 
 
 func is_in_fire_line() -> bool:

@@ -88,7 +88,7 @@ func _around_hazard(goal: Vector3) -> Vector3:
 
 
 func _is_controlled() -> bool:
-	return _squad.player == _agent
+	return _squad.player == _agent or _agent.is_player
 
 
 ## O alvo da ordem primeiro; preso, quem o prendeu. Sem ordem, fica no mesmo até ele cair

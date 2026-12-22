@@ -149,14 +149,14 @@ func _physics_process(_delta: float) -> void:
 
 
 func _read_input() -> void:
-	if Input.is_action_just_pressed("reload"):
+	if _agent.pilot.just_pressed(&"reload"):
 		reload()
-	if Input.is_action_just_pressed("shoot") and magazine.is_empty():
+	if _agent.pilot.just_pressed(&"shoot") and magazine.is_empty():
 		if not magazine.has_reserve():
 			_click(0.5)
-	if Input.is_action_pressed("shoot"):
+	if _agent.pilot.pressed(&"shoot"):
 		# Botão já apertado não corta a recarga de bala em bala; um aperto novo, sim.
-		if not magazine.is_reloading() or Input.is_action_just_pressed("shoot"):
+		if not magazine.is_reloading() or _agent.pilot.just_pressed(&"shoot"):
 			begin_aim()
 	elif is_aiming():
 		release()

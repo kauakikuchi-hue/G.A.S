@@ -15,7 +15,7 @@ var forced_direction: Vector3 = Vector3.ZERO
 
 
 func _input(event: InputEvent) -> void:
-	if not _agent.is_player:
+	if not _agent.is_player or _agent.pilot.is_guest() or Party.by_device(event.device):
 		return
 	if event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		uses_pointer = true

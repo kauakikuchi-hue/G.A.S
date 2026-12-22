@@ -49,7 +49,7 @@ func step() -> Vector3:
 
 
 func _physics_process(_delta: float) -> void:
-	if _agent.is_player and Input.is_action_just_pressed("dodge"):
+	if _agent.is_player and _agent.pilot.just_pressed(&"dodge"):
 		request()
 	if is_active():
 		return

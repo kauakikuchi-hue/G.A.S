@@ -19,6 +19,7 @@ var player: AgentCube
 var members: Array[AgentCube] = []
 var control: SquadControl = SquadControl.new()
 var orders: SquadOrders = SquadOrders.new()
+var party: SquadParty = SquadParty.new()
 
 ## Onde o módulo de equipe precisa de cada número; a IA dele vai até lá.
 var duties: Dictionary[int, Vector3] = {}
@@ -44,6 +45,7 @@ var _heading: Vector3 = Vector3.FORWARD
 
 ## Monta a equipe em volta do jogador, com os números que faltam.
 func assemble(player_agent: AgentCube) -> void:
+	party.setup(self)
 	player = player_agent
 	_driven = [player]
 	_enlist(player, Squad.SIZE)
@@ -71,6 +73,7 @@ func assemble(player_agent: AgentCube) -> void:
 	add_child(control)
 	orders.setup(self)
 	add_child(orders)
+	add_child(party)
 
 
 ## Chamado por SquadControl: `agent` vira o centro do grupo.
@@ -206,7 +209,7 @@ func leader_for(agent: AgentCube) -> AgentCube:
 func rest(health: float) -> void:
 	for agent: AgentCube in standing():
 		agent.damageable.heal(health)
-		if agent not in _driven:
+		if agent not in _driven and not party.is_driven(agent):
 			agent.shot.refill_reserve()
 	_driven = [player]
 
@@ -275,7 +278,7 @@ func _bury(agent: AgentCube) -> void:
 
 ## Quem o jogador controla chama mais atenção dos inimigos.
 func _set_aggro(agent: AgentCube) -> void:
-	if agent == player:
+	if party.is_driven(agent):
 		agent.damageable.aggro = 1.0
 	elif agent.number() == MEDIC:
 		agent.damageable.aggro = data.medic_aggro

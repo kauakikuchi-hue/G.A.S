@@ -181,10 +181,17 @@ func focus(cell: Vector2i) -> void:
 		)
 
 
-## Recorta a parede entre a câmera e o agente.
-func cut_walls(agent_spot: Vector3) -> void:
+## Recorta a parede entre a câmera e cada jogador.
+func cut_walls(people: Array[AgentCube]) -> void:
+	var spots: PackedVector3Array = PackedVector3Array()
+	for agent: AgentCube in people:
+		spots.append(agent.global_position)
+	var count: int = spots.size()
+	# O shader espera sempre os cinco lugares.
+	spots.resize(Squad.SIZE)
 	for mat: ShaderMaterial in _solids:
-		mat.set_shader_parameter("agent_pos", agent_spot)
+		mat.set_shader_parameter("agent_pos", spots)
+		mat.set_shader_parameter("agent_count", count)
 
 
 func _make_materials() -> void:
