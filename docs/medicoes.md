@@ -15,3 +15,9 @@ Em outra medição da missão D, de 45 s, houve um quadro isolado de 103 ms, que
 
 São cubos sem modelos, gás, sangue nem kill cam: não valem como previsão do jogo final nem do celular.
 O renderizador Compatibility não foi medido.
+
+## Missão completa com corpos e efeitos (22/12/2026)
+
+Metrô no grau B, robô jogando, janela de 1280x720, vsync desligado, 100 s de jogo, mesmo PC. Três corridas:
+mediana de 0,9 a 1,0 ms por quadro, p99 de 3,4 a 3,7 ms, de 2 a 6 quadros acima de 16,7 ms.
+Na primeira corrida houve uma travada isolada de 880 ms, que não se repetiu nas outras duas; causa não confirmada.
