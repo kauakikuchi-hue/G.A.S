@@ -1,75 +1,52 @@
-"""agente_1_rig.glb + anim/*.glb (Tripo) -> agente_1_rig_godot.glb, que o Godot abre.
+"""agente_1_rig.glb + anim/*.glb (Tripo) + anim_chibi.py -> agente_1_rig_godot.glb.
 
-Recorta o trecho útil de cada clipe, segura no lugar os que se movem e fecha a emenda dos que
-repetem.
+Da Tripo ficam parado e morte, recortados. O resto é feito em anim_chibi.py.
 
     blender -b --factory-startup --python art_source/agente_1/converter_rig.py
 """
 
 import os
+import sys
 
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import anim_chibi  # noqa: E402
+
 IMPORT = {"disable_bone_shape": True}
+SOURCE_FPS = 24
 SEAM_FRAMES = 10
-# nome no jogo: (arquivo, primeiro quadro, último quadro ou None, repete, no lugar)
-CLIPS = {
-    "idle": ("idle", 0, None, True, False),
-    "run": ("run", 0, None, True, True),
-    "attack_basic": ("slash", 24, 96, False, False),
-    "shoot": ("shoot", 95, 160, True, True),
-    "death": ("fall", 0, 66, False, False),
-    "downed": ("hurt", 0, None, True, True),
-}
 
 
-def bind(rig, action):
+def read_clip(rig, file_name, times):
+    """Poses do clipe nos `times` (em quadros de 24 por segundo, com fração)."""
+    old_objects, old_actions = set(bpy.data.objects), set(bpy.data.actions)
+    path = os.path.join(HERE, "anim", file_name + ".glb")
+    bpy.ops.import_scene.gltf(filepath=path, **IMPORT)
+    action = (set(bpy.data.actions) - old_actions).pop()
+    for extra in set(bpy.data.objects) - old_objects:
+        bpy.data.objects.remove(extra)
     if rig.animation_data is None:
         rig.animation_data_create()
     rig.animation_data.action = action
-    if action.slots:
-        rig.animation_data.action_slot = action.slots[0]
-
-
-def sample(rig, source, first, last):
-    """Pose de cada osso, quadro a quadro, e a posição do quadril no espaço do esqueleto."""
-    bind(rig, source)
-    first_key, last_key = (round(f) for f in source.frame_range)
-    last = last_key if last is None else last
-    assert first_key <= first < last <= last_key, source.name
-    poses, hips = [], []
-    for frame in range(first, last + 1):
-        bpy.context.scene.frame_set(frame)
+    rig.animation_data.action_slot = action.slots[0]
+    scale = bpy.context.scene.render.fps / SOURCE_FPS
+    poses = []
+    for time in times:
+        frame = time * scale
+        bpy.context.scene.frame_set(int(frame), subframe=frame - int(frame))
         poses.append(
             {
                 b.name: [b.matrix_basis.to_translation(), b.matrix_basis.to_quaternion()]
                 for b in rig.pose.bones
             }
         )
-        hips.append(rig.pose.bones["Hip"].matrix.copy())
-    return poses, hips
-
-
-def hold_in_place(rig, poses, hips):
-    """Tira o avanço médio do quadril na horizontal e centra o ciclo na origem."""
-    up = rig.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1))
-    up.normalize()
-    count = len(hips) - 1
-    drift = (hips[-1].translation - hips[0].translation) / count
-    drift -= up * drift.dot(up)
-    places = [h.translation - drift * i for i, h in enumerate(hips)]
-    center = sum(places[:-1], Vector()) / count - rig.data.bones["Hip"].matrix_local.translation
-    center -= up * center.dot(up)
-    bone = rig.pose.bones["Hip"]
-    for pose, hip, place in zip(poses, hips, places):
-        wanted = Matrix.Translation(place - center - hip.translation) @ hip
-        # O pai do quadril (BoneRoot) não se mexe, então a conversão vale para todo quadro.
-        basis = rig.convert_space(
-            pose_bone=bone, matrix=wanted, from_space="POSE", to_space="LOCAL"
-        )
-        pose["Hip"][0] = basis.to_translation()
+    rig.animation_data.action = None
+    bpy.data.actions.remove(action)
+    return poses
 
 
 def close_loop(poses):
@@ -87,46 +64,122 @@ def close_loop(poses):
             pair[1] = Quaternion().slerp(fix, t) @ pair[1]
 
 
-def write(rig, name, poses):
+def load(body, pose):
+    body.clear()
+    for name, (place, turn) in pose.items():
+        body.basis[name] = Matrix.LocRotScale(place, turn, None)
+    body.cache = {}
+
+
+def lowest(body, points):
+    """Altura do ponto mais baixo da malha, por osso."""
+    result = {}
+    for name, group in points.items():
+        move = body.at(name) @ body.rest[name].inverted()
+        result[name] = min((move @ p).z for p in group)
+    return result
+
+
+def mesh_points(rig):
+    """Vértices agrupados pelo osso que mais manda neles."""
+    points = {}
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        for vertex in obj.data.vertices:
+            if vertex.groups:
+                top = max(vertex.groups, key=lambda g: g.weight)
+                name = obj.vertex_groups[top.group].name
+                points.setdefault(name, []).append(obj.matrix_world @ vertex.co)
+    return points
+
+
+def on_floor(body, points, poses):
+    """Sobe o pé que afunda: a perna dobra mais e o resto do corpo fica como está."""
+    for pose in poses:
+        load(body, pose)
+        for side in ("L", "R"):
+            parts = (side + "_Foot", side + "_ToeBase")
+            turn = body.at(parts[0]).to_quaternion() @ body.rest[parts[0]].to_quaternion().inverted()
+            toe = body.basis[parts[1]].copy()
+            for _ in range(4):
+                sink = min(lowest(body, {p: points[p] for p in parts}).values())
+                if sink > -0.004:
+                    break
+                knee = body.head(side + "_Calf") - body.head(side + "_Thigh")
+                target = body.head(parts[0]) + Vector((0, 0, -sink))
+                body.reach(side + "_Thigh", side + "_Calf", parts[0], target, knee)
+                body.orient(parts[0], turn)
+                body.basis[parts[1]] = toe
+                body.cache = {}
+        pose.update(anim_chibi.snapshot(body))
+        low = lowest(body, points)
+        name = min(low, key=low.get)
+        if low[name] < -0.004:
+            pose["Hip"][0] = pose["Hip"][0] + body.base("Hip").to_3x3().inverted() @ Vector(
+                (0, 0, -low[name])
+            )
+
+
+def write(rig, name, poses, step=1):
     action = bpy.data.actions.new(name)
     action.use_fake_user = True
+    if rig.animation_data is None:
+        rig.animation_data_create()
     rig.animation_data.action = action
     for bone in rig.pose.bones:
         bone.rotation_mode = "QUATERNION"
         previous = None
-        for frame, pose in enumerate(poses):
+        for index, pose in enumerate(poses):
             place, turn = pose[bone.name]
             if previous and previous.dot(turn) < 0:
                 turn = -turn
             previous = turn
             bone.location, bone.rotation_quaternion = place, turn
-            bone.keyframe_insert("location", frame=frame)
-            bone.keyframe_insert("rotation_quaternion", frame=frame)
-    seconds = (len(poses) - 1) / bpy.context.scene.render.fps
-    print(f"ANIM {name}: {seconds:.2f} s")
+            bone.keyframe_insert("location", frame=index * step)
+            bone.keyframe_insert("rotation_quaternion", frame=index * step)
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                for curve in bag.fcurves:
+                    for key in curve.keyframe_points:
+                        key.interpolation = "LINEAR"
+    rig.animation_data.action = None
+    print(f"ANIM {name}: {(len(poses) - 1) * step} quadros")
+
+
+def death_times():
+    """Cambaleia rápido, cai no ritmo original e assenta: 62 quadros, menos que a volta (90)."""
+    return (
+        [12 + 16 * i / 16 for i in range(16)]
+        + [28 + 20 * i / 30 for i in range(30)]
+        + [48 + 18 * i / 16 for i in range(17)]
+    )
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.scene.render.fps = anim_chibi.FPS
 bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "agente_1_rig.glb"), **IMPORT)
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-for name, (source_name, first, last, loops, in_place) in CLIPS.items():
-    old_objects, old_actions = set(bpy.data.objects), set(bpy.data.actions)
-    path = os.path.join(HERE, "anim", source_name + ".glb")
-    bpy.ops.import_scene.gltf(filepath=path, **IMPORT)
-    source = (set(bpy.data.actions) - old_actions).pop()
-    for extra in set(bpy.data.objects) - old_objects:
-        bpy.data.objects.remove(extra)
-    poses, hips = sample(rig, source, first, last)
-    if in_place:
-        hold_in_place(rig, poses, hips)
-    if loops:
-        close_loop(poses)
-    source.name = "origem_" + source_name
-    write(rig, name, poses)
-    rig.animation_data.action = None
-    bpy.data.actions.remove(source)
+body, points = anim_chibi.Body(rig), mesh_points(rig)
+
+# Quadros de 24/s; um a cada 5 quadros do jogo basta para movimento lento.
+idle = read_clip(rig, "idle", range(0, 369, 2))
+close_loop(idle)
+on_floor(body, points, idle)
+write(rig, "idle", idle, step=5)
+death = read_clip(rig, "fall", death_times())
+on_floor(body, points, death)
+write(rig, "death", death)
+for name, make in anim_chibi.MADE.items():
+    write(rig, name, make(body))
+
+for bone in rig.pose.bones:
+    bone.matrix_basis = Matrix()
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(HERE, "agente_1_rig_godot.glb"),
     export_format="GLB",
     export_animation_mode="ACTIONS",
+    export_force_sampling=True,
+    export_optimize_animation_size=True,
 )
