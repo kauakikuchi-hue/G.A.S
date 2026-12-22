@@ -202,6 +202,8 @@ func _physics_process(_delta: float) -> void:
 		match clock_of(agent).tick(_can_revive(healer, agent), 1.0 / (1.0 - quick)):
 			DownClock.Event.SAVED:
 				agent.get_up(data.revive_health + quick * 0.7)
+				if agent.gas.state.flush():
+					MutantCloud.leave(agent.get_parent(), agent.global_position)
 			DownClock.Event.LOST:
 				_bury(agent)
 

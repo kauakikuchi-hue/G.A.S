@@ -3,6 +3,7 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 60 --path . -s res://tools/sim_mission.gd -- brain F 1
 ## brain = a IA joga pelo jogador; idle = o jogador fica parado. Depois, a letra e a semente.
 ## Um quarto número dá a cada agente essa quantidade de pontos, gastos ao acaso.
+## Com "gas" no fim, o agente do jogador usa o gás no começo de cada onda; com "gasall", a equipe.
 
 
 func _initialize() -> void:
@@ -27,6 +28,8 @@ func _go() -> void:
 		for m: AgentCube in sq.members:
 			(m.get_node("Brain") as AgentBrain).plays_for_player = true
 	var falls: int = 0
+	var mutants: Dictionary = {}
+	var clouds: Dictionary = {}
 	var frames: int = 0
 	var out: String = ""
 	var wave_at: int = 0
@@ -37,6 +40,17 @@ func _go() -> void:
 		if d.wave != last and d.wave > 0:
 			last = d.wave
 			wave_at = frames
+			if a.size() > 4 and a[4] == "gas":
+				p.gas.request()
+			elif a.size() > 4 and a[4] == "gasall":
+				for m: AgentCube in sq.members:
+					m.gas.request()
+		for node: Node in sq.get_children() + room.get_children():
+			if node is MutantCloud:
+				clouds[node.get_instance_id()] = true
+		for node: Node in get_nodes_in_group(EnemyMutation.GROUP):
+			if (node as EnemyMutation).is_mutated():
+				mutants[node.get_instance_id()] = true
 		if last > 0 and not shop.is_open() and not d.leaving and frames - wave_at > 5400:
 			out += " | PRESO o%d" % last
 			for e: EnemyCube in d._alive:
@@ -61,7 +75,21 @@ func _go() -> void:
 			if d.leaving:
 				break
 			shop.close()
-	print("SIM ", a, " ganhou=", d.won, " baixas=", sq.casualties(), " $", p.wallet.money, out)
+	print(
+		"SIM ",
+		a,
+		" ganhou=",
+		d.won,
+		" baixas=",
+		sq.casualties(),
+		" nuvens=",
+		clouds.size(),
+		" mutantes=",
+		mutants.size(),
+		" $",
+		p.wallet.money,
+		out
+	)
 	quit()
 
 

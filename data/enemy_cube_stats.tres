@@ -16,3 +16,4 @@ knockback_taken = 1.0
 body_size = Vector3(1, 1.2, 1)
 body_color = Color(0.78, 0.74, 0.66, 1)
 money = 5
+mutation = 1

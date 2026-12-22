@@ -11,8 +11,9 @@ const TETHER_WIDTH: float = 0.16
 
 var _rest: int = 0
 var _closed: bool = false
-var _prisoner: AgentCube
-var _tether: MeshInstance3D = MeshInstance3D.new()
+var _prisoners: Array[AgentCube] = []
+## Uma corrente para cada preso possível.
+var _tethers: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -20,23 +21,27 @@ func _ready() -> void:
 	var box: BoxMesh = BoxMesh.new()
 	box.size = Vector3.ONE
 	box.material = GasFx.material(Color(SPARK_COLOR, 0.85))
-	_tether.mesh = box
-	_tether.top_level = true
-	_tether.visible = false
-	_tether.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_tether)
+	for i: int in EnemyMutation.DATA.prisoners:
+		var tether: MeshInstance3D = MeshInstance3D.new()
+		tether.mesh = box
+		tether.top_level = true
+		tether.visible = false
+		tether.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(tether)
+		_tethers.append(tether)
 
 
-func prisoner() -> AgentCube:
-	return _prisoner
+func prisoners() -> Array[AgentCube]:
+	return _prisoners
 
 
 func release() -> void:
-	if is_instance_valid(_prisoner):
-		_prisoner.bind.release()
+	for agent: AgentCube in _prisoners:
+		agent.bind.release()
+	if not _prisoners.is_empty():
 		_rest = stats.rest_frames
-	_prisoner = null
-	_tether.visible = false
+	_prisoners.clear()
+	_update_tethers()
 
 
 func stun(frames: int) -> void:
@@ -46,11 +51,11 @@ func stun(frames: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	_update_tether()
+	_update_tethers()
 
 
 func _chase() -> Vector3:
-	if _prisoner:
+	if not _prisoners.is_empty():
 		return Vector3.ZERO
 	_rest = maxi(_rest - 1, 0)
 	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
@@ -138,6 +143,7 @@ func _check_hits() -> void:
 		if agent and agent.damageable.can_be_hit() and _reaches(agent.global_position):
 			caught.append(agent)
 	caught.sort_custom(_is_closer)
+	var limit: int = EnemyMutation.DATA.prisoners if mutation.is_mutated() else 1
 	for agent: AgentCube in caught:
 		var pull: Vector3 = _center - agent.global_position
 		pull.y = 0.0
@@ -145,8 +151,8 @@ func _check_hits() -> void:
 		agent.damageable.take_hit(attack, pull, agent.global_position + HEIGHT)
 		if agent.is_down():
 			continue
-		if _prisoner == null and agent.bind.hold(self, stats.hold_frames):
-			_prisoner = agent
+		if _prisoners.size() < limit and agent.bind.hold(self, stats.hold_frames):
+			_prisoners.append(agent)
 		else:
 			agent.bind.slow(SLOW_FRAMES)
 
@@ -169,20 +175,31 @@ func _on_damaged(hit: AttackData, direction: Vector3, point: Vector3) -> void:
 	super(hit, direction, point)
 
 
-func _update_tether() -> void:
-	if _prisoner == null:
-		return
-	if not is_instance_valid(_prisoner) or _prisoner.bind.captor() != self:
-		release()
-		return
+func mutate() -> void:
+	release()
+	super()
+
+
+func _update_tethers() -> void:
+	var before: int = _prisoners.size()
+	for i: int in range(before - 1, -1, -1):
+		if not is_instance_valid(_prisoners[i]) or _prisoners[i].bind.captor() != self:
+			_prisoners.remove_at(i)
+	if before > 0 and _prisoners.is_empty():
+		_rest = stats.rest_frames
+	for i: int in _tethers.size():
+		_tethers[i].visible = i < _prisoners.size()
+		if _tethers[i].visible:
+			_stretch(_tethers[i], _prisoners[i].global_position + HEIGHT)
+
+
+func _stretch(tether: MeshInstance3D, to: Vector3) -> void:
 	var from: Vector3 = global_position + HEIGHT
-	var to: Vector3 = _prisoner.global_position + HEIGHT
 	var length: float = from.distance_to(to)
 	if length < 0.05:
 		return
-	_tether.visible = true
-	_tether.global_position = (from + to) * 0.5
-	_tether.global_basis = (
+	tether.global_position = (from + to) * 0.5
+	tether.global_basis = (
 		Basis.looking_at((to - from) / length, Vector3.UP)
 		* Basis.from_scale(Vector3(TETHER_WIDTH, TETHER_WIDTH, length))
 	)

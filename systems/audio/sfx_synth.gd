@@ -159,3 +159,30 @@ static func make_fanfare() -> AudioStreamWAV:
 	wav.data = data
 	_cache["fanfare"] = wav
 	return wav
+
+
+## Rugido da mutação: dente de serra grave que sobe e desce, rasgado com ruído.
+static func make_roar() -> AudioStreamWAV:
+	if _cache.has("roar"):
+		return _cache["roar"]
+	var seconds: float = 1.1
+	var length: int = int(RATE * seconds)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 23
+	var phase: float = 0.0
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var env: float = sin(PI * t / seconds)
+		phase += (62.0 + 48.0 * env + 9.0 * sin(t * 70.0)) / RATE
+		var saw: float = fmod(phase, 1.0) * 2.0 - 1.0
+		var tear: float = rng.randf_range(-1.0, 1.0) * 0.4 * env
+		data.encode_s16(i * 2, int(clampf((saw * 0.6 + tear) * env, -1.0, 1.0) * 30000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	_cache["roar"] = wav
+	return wav

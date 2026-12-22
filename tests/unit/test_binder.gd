@@ -44,7 +44,7 @@ func _spawn(scene: PackedScene, pos: Vector3) -> EnemyCube:
 
 func _catch() -> void:
 	_binder = _spawn(BINDER, Vector3(0, 0, -7)) as EnemyBinder
-	await wait_until(func() -> bool: return _binder.prisoner() != null, 5.0)
+	await wait_until(func() -> bool: return not _binder.prisoners().is_empty(), 5.0)
 
 
 func _hurt_binder() -> void:
@@ -73,7 +73,7 @@ func test_acertar_o_controlador_solta_e_da_um_respiro() -> void:
 	await _catch()
 	_hurt_binder()
 	assert_false(_agent.bind.is_held())
-	assert_null(_binder.prisoner())
+	assert_true(_binder.prisoners().is_empty())
 	assert_false(_agent.bind.hold(_binder, 60), "não prende de novo na hora")
 	await wait_physics_frames(AgentBind.FREE_FRAMES + 1)
 	assert_true(_agent.bind.hold(_binder, 60))

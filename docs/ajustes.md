@@ -290,3 +290,29 @@ a mudança foi nos inimigos, não nos números dos agentes.
 
 **Dificuldade medida** (IA no lugar do jogador, caminhos ao acaso, sem ordens, gás nem loja): F com 1 ponto, 7 em 10; E com 2 pontos, 3 em 10;
 D com 3 pontos, 1 em 6. Antes desta rodada: 3 em 4, 4 em 4 e 2 em 4.
+
+O dono jogou e aprovou esta rodada ("Ficou bom", 22/12/2026).
+
+## 22/12/2026: mutação pelo gás
+
+Quando o 5 levanta alguém que usou gás desde a última limpeza, o gás sai do corpo e vira uma nuvem roxa. A doença acaba; a vida máxima gasta não volta
+e o poder sorteado continua o mesmo.
+
+- **Nuvem:** raio de 2 m, 8 s, não fere ninguém. Cada mutante que pisa tem 50% de chance, uma vez por nuvem. No máximo 2 mutados vivos.
+- **Rugido:** 1,2 s, sofrendo 50% a mais de dano. Golpe pesado cancela, inclusive no tanque. Só na primeira mutação da sala o jogo para 0,8 s e a
+  câmera chega perto; a janela para cortar começa depois disso.
+- **Perseguidor:** 35% mais rápido e três pancadas seguidas, a última atrasada.
+- **Investida:** ricocheteia na parede até duas vezes, virando para o agente mais perto.
+- **Tanque:** placa também nos lados (270 graus); só as costas ficam abertas.
+- **Atirador:** segundo tiro 50 quadros depois do primeiro.
+- **Controlador:** prende dois de uma vez.
+
+**Medido** (IA no lugar do jogador, 12 missões por linha, sem ordens nem loja):
+
+| Quem usa gás a cada onda | Nuvens | Mutantes | Vitórias F / E / D |
+| --- | --- | --- | --- |
+| Ninguém | não contado | 0 | 3 / 1 / 1 de 4 |
+| Só o agente do jogador | 11 | 6 | 3 / 2 / 1 de 4 |
+| A equipe toda | 28 | 14 | 0 / 1 / 0 de 4 |
+
+São poucas partidas. A última linha também paga a vida máxima do gás em cinco agentes, então a queda não vem só dos mutantes.

@@ -2,6 +2,9 @@ class_name EnemyStats
 extends Resource
 ## Números de um inimigo. Valores reais em data/.
 
+## O que muda quando o gás dos agentes o alcança.
+enum Mutation { NONE, FRENZY, RICOCHET, SHELL, SECOND_SHOT, ROOTS }
+
 @export var max_health: float = 40.0
 @export var move_speed: float = 3.6
 @export var acceleration: float = 25.0
@@ -31,3 +34,5 @@ extends Resource
 @export var rest_frames: int = 0
 ## Quadros que o controlador segura um agente preso.
 @export var hold_frames: int = 0
+## Mutação pelo gás deste papel.
+@export var mutation: Mutation = Mutation.NONE

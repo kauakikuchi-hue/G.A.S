@@ -19,3 +19,4 @@ money = 12
 keep_distance = 6.0
 rest_frames = 150
 hold_frames = 210
+mutation = 5

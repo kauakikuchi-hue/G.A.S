@@ -23,6 +23,8 @@ const SPAWN_FRAMES: int = 35
 ## Quão atrás do tanque os frágeis se escondem.
 const SHELTER_GAP: float = 2.0
 const SHELTER_REACH: float = 12.0
+const SEQUENCE_DASH: float = 7.0
+const SEQUENCE_STEP: float = 0.9
 const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 
 @export var stats: EnemyStats
@@ -32,6 +34,7 @@ const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 @export var other_attacks: Array[AttackData] = []
 
 var hitstop: HitstopClock = HitstopClock.new()
+var mutation: EnemyMutation = EnemyMutation.new()
 
 var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
@@ -45,6 +48,9 @@ var _length: float = 0.0
 var _already_hit: Array[Damageable] = []
 var _death_left: int = 0
 var _stagger_left: int = 0
+## Golpes em sequência do frenético.
+var _sequence: Array[AttackData] = []
+var _bounces_left: int = 0
 var _slow: float = 1.0
 var _slow_until: int = 0
 var _spawn_left: int = SPAWN_FRAMES
@@ -94,6 +100,9 @@ func _ready() -> void:
 	_damageable.died.connect(_on_died)
 	_damageable.blocked.connect(_on_blocked)
 	_apply_look()
+	mutation.name = "Mutation"
+	mutation.finished.connect(_on_mutated)
+	add_child(mutation)
 	_sfx_warn.stream = SfxSynth.make_warning()
 	_sfx_warn.volume_db = -14.0
 	add_child(_sfx_warn)
@@ -183,8 +192,14 @@ func _physics_process(delta: float) -> void:
 	_guard.keep_out(self)
 	if _spawn_left > 0:
 		_spawn_left -= 1
-		_pose(Vector3.ONE * (1.0 - float(_spawn_left) / SPAWN_FRAMES))
+		set_pose(Vector3.ONE * (1.0 - float(_spawn_left) / SPAWN_FRAMES))
 		return
+	if mutation.is_roaring():
+		_damageable.weakness = EnemyMutation.DATA.roar_weakness
+		velocity = velocity.move_toward(Vector3.ZERO, stats.acceleration * delta)
+		move_and_slide()
+		return
+	_damageable.weakness = 1.0
 	_update_guard(delta)
 	# O aviso não para no hitstop: dura sempre o mesmo tempo.
 	if is_attacking():
@@ -217,6 +232,24 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+func is_alive() -> bool:
+	return _damageable.is_alive()
+
+
+func can_mutate() -> bool:
+	if not is_alive() or _spawn_left > 0 or stats.mutation == EnemyStats.Mutation.NONE:
+		return false
+	return not mutation.is_roaring() and not mutation.is_mutated()
+
+
+## Larga o que fazia e começa a rugir.
+func mutate() -> void:
+	_end_attack()
+	_stagger_left = 0
+	_body.rotation.z = 0.0
+	mutation.begin()
+
+
 ## Supressão: anda só a esta fração da velocidade por um tempo.
 func slow(fraction: float, frames: int) -> void:
 	_slow = fraction
@@ -227,6 +260,7 @@ func slow(fraction: float, frames: int) -> void:
 func stun(frames: int) -> void:
 	if not _damageable.is_alive():
 		return
+	mutation.cancel()
 	_end_attack()
 	velocity = Vector3.ZERO
 	_stagger_left = maxi(_stagger_left, frames)
@@ -384,29 +418,32 @@ func _step_attack() -> void:
 			_update_tell(t)
 			# Pose de aviso: a pancada se ergue; a investida se abaixa e recua.
 			if attack.tracks_target:
-				_pose(Vector3(1.0 - 0.3 * t, 1.0 - 0.15 * t, 1.0 + 0.35 * t))
+				set_pose(Vector3(1.0 - 0.3 * t, 1.0 - 0.15 * t, 1.0 + 0.35 * t))
 			elif _is_lane():
-				_pose(Vector3(1.0 + 0.2 * t, 1.0 - 0.4 * t, 1.0 + 0.2 * t))
+				set_pose(Vector3(1.0 + 0.2 * t, 1.0 - 0.4 * t, 1.0 + 0.2 * t))
 			else:
-				_pose(Vector3(1.0 - 0.2 * t, 1.0 + 0.45 * t, 1.0 - 0.2 * t))
+				set_pose(Vector3(1.0 - 0.2 * t, 1.0 + 0.45 * t, 1.0 - 0.2 * t))
 		AttackTimeline.Phase.ACTIVE:
 			if _frame == attack.startup_frames:
 				_warning.set_progress(1.0)
 				_warning.visible = true
 				_update_tell(0.0)
 				collision_mask = WALLS_ONLY if _is_lane() else collision_mask
-				_pose(Vector3(0.75, 0.9, 1.5) if _is_lane() else Vector3(1.3, 0.55, 1.3))
+				set_pose(Vector3(0.75, 0.9, 1.5) if _is_lane() else Vector3(1.3, 0.55, 1.3))
 				_sfx_slam.play()
 			_check_hits()
 		AttackTimeline.Phase.RECOVERY:
 			if _frame == attack.startup_frames + attack.active_frames:
 				_stop_strike()
 				_warning.visible = not attack.ground_mark
+				if _bounce():
+					return
 			elif _frame == attack.startup_frames + attack.active_frames + IMPACT_FRAMES:
 				_warning.visible = false
 			_body.scale = _body.scale.lerp(Vector3.ONE, 0.12)
 		AttackTimeline.Phase.IDLE:
-			_end_attack()
+			if not _next_in_sequence():
+				_end_attack()
 			return
 	_frame += 1
 
@@ -435,11 +472,103 @@ func _end_attack() -> void:
 	if is_attacking():
 		start_with_attack(_attack_index + 1)
 	_frame = -1
+	_bounces_left = EnemyMutation.DATA.ricochets
 	if is_instance_valid(_target):
 		_target.release_attack(self)
 	_target = null
 	_update_tell(0.0)
-	_pose(Vector3.ONE)
+	set_pose(Vector3.ONE)
+
+
+## Mudou de vez: fica mais forte até morrer, com espinhos roxos.
+func _on_mutated() -> void:
+	var data: MutationData = EnemyMutation.DATA
+	stats = stats.duplicate() as EnemyStats
+	stats.body_color = stats.body_color.lerp(Color(GasFx.COLOR, 1.0), 0.5)
+	_add_spikes()
+	_update_tell(0.0)
+	set_pose(Vector3.ONE)
+	match stats.mutation:
+		EnemyStats.Mutation.FRENZY:
+			stats.move_speed *= data.frenzy_speed
+			_make_sequence()
+		EnemyStats.Mutation.SHELL:
+			stats.guard_deg = data.shell_deg
+			_damageable.guard_deg = data.shell_deg
+			_add_side_plates()
+
+
+## Três pancadas: a segunda vem rápida e a última atrasa, para pegar a esquiva no susto.
+func _make_sequence() -> void:
+	for step: Vector2i in [Vector2i(30, 6), Vector2i(18, 6), Vector2i(34, 40)]:
+		var blow: AttackData = _attacks[0].duplicate() as AttackData
+		blow.startup_frames = step.x
+		blow.recovery_frames = step.y
+		_sequence.append(blow)
+	_attacks = [_sequence[0]]
+	start_with_attack(0)
+
+
+func _next_in_sequence() -> bool:
+	var at: int = _sequence.find(attack)
+	if at < 0 or at == _sequence.size() - 1:
+		return false
+	if not is_instance_valid(_target) or not _target.is_alive():
+		return false
+	var dir: Vector3 = _target.body().global_position - global_position
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.001 else _dir
+	attack = _sequence[at + 1]
+	_start_attack(dir)
+	# Acompanha quem recuou.
+	velocity = dir * SEQUENCE_DASH
+	_center += dir * SEQUENCE_STEP
+	_warning.follow(_center)
+	return true
+
+
+## A investida que bateu na parede vira para o agente mais perto e sai de novo.
+func _bounce() -> bool:
+	if stats.mutation != EnemyStats.Mutation.RICOCHET or not mutation.is_mutated():
+		return false
+	if _bounces_left <= 0 or _length >= attack.reach - 0.05:
+		return false
+	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
+	var next: Damageable = nearest_agent(global_position, nodes, stats.sight)
+	if next == null:
+		return false
+	_bounces_left -= 1
+	var dir: Vector3 = next.body().global_position - global_position
+	dir.y = 0.0
+	attack = attack.duplicate() as AttackData
+	attack.startup_frames = EnemyMutation.DATA.ricochet_startup
+	_start_attack(dir.normalized() if dir.length() > 0.001 else -_dir)
+	return true
+
+
+func _add_spikes() -> void:
+	var base: Vector3 = stats.body_size
+	for x: float in [-0.3, 0.0, 0.3]:
+		var mesh: BoxMesh = BoxMesh.new()
+		mesh.size = Vector3(0.14, 0.5 if x == 0.0 else 0.34, 0.14)
+		mesh.material = GasFx.material(Color(GasFx.COLOR, 1.0))
+		_add_part(mesh, Vector3(base.x * x, base.y + 0.12, base.z * 0.2))
+
+
+func _add_side_plates() -> void:
+	var base: Vector3 = stats.body_size
+	for side: float in [-1.0, 1.0]:
+		var mesh: BoxMesh = BoxMesh.new()
+		mesh.size = Vector3(0.18, base.y * 0.64, base.z * 1.1)
+		mesh.material = (_shield.mesh as BoxMesh).material
+		_add_part(mesh, Vector3(side * base.x * 0.6, base.y * 0.36, 0.0))
+
+
+func _add_part(mesh: Mesh, at: Vector3) -> void:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = at
+	_body.add_child(node)
 
 
 func _reaches(pos: Vector3) -> bool:
@@ -480,6 +609,9 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 	hitstop.add_frames(hit.hitstop_frames)
 	velocity += direction * hit.knockback * stats.knockback_taken
 	_flash.flash()
+	if hit.staggers and mutation.is_roaring():
+		mutation.cancel()
+		set_pose(Vector3.ONE)
 	if hit.staggers and stats.staggerable:
 		_end_attack()
 		_stagger_left = stats.stagger_frames
@@ -492,6 +624,7 @@ func _on_blocked(direction: Vector3, point: Vector3) -> void:
 
 ## Congela branco por um instante e estoura.
 func _on_died() -> void:
+	mutation.cancel()
 	_end_attack()
 	_death_left = DEATH_FRAMES
 	_shape.set_deferred("disabled", true)
@@ -506,7 +639,7 @@ func _tick_death() -> void:
 	queue_free()
 
 
-func _pose(pose: Vector3) -> void:
+func set_pose(pose: Vector3) -> void:
 	_body.scale = pose.maxf(0.01)
 
 
@@ -535,7 +668,7 @@ func _apply_look() -> void:
 	(get_node("HealthBar") as Node3D).position.y = base.y + 0.45
 	if stats.guard_deg > 0.0:
 		_make_shield(base)
-	_pose(Vector3.ZERO)
+	set_pose(Vector3.ZERO)
 
 
 func _make_shield(base: Vector3) -> void:

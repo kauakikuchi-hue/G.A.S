@@ -18,3 +18,4 @@ body_color = Color(0.5, 0.45, 0.48, 1)
 money = 20
 turn_deg = 95.0
 guard_deg = 130.0
+mutation = 3

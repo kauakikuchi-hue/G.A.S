@@ -10,6 +10,8 @@ var uses_left: int = 0
 var max_fraction: float = 1.0
 ## Fração do custo normal de cada uso (caminho Química do 5).
 var cost_scale: float = 1.0
+## Tem gás no corpo desde a última vez que foi limpo: ao ser levantado, solta a nuvem.
+var dosed: bool = false
 ## O poder só é conhecido depois do primeiro uso na run.
 var revealed: bool = false
 ## Doença que ficou no corpo; null = saudável.
@@ -33,6 +35,7 @@ func new_run(rng: RandomNumberGenerator) -> void:
 ## Missão nova na mesma run: os usos voltam, a vida máxima perdida não.
 func start_mission() -> void:
 	uses_left = settings.uses_per_mission
+	dosed = false
 
 
 ## O gás nunca leva a vida máxima a zero.
@@ -44,6 +47,7 @@ func use() -> bool:
 	if not can_use():
 		return false
 	uses_left -= 1
+	dosed = true
 	max_fraction -= settings.health_cost * cost_scale
 	revealed = true
 	return true
@@ -84,3 +88,11 @@ func aim_spread_deg() -> float:
 
 func damage_taken() -> float:
 	return disease.damage_taken if disease else 1.0
+
+
+## O gás sai do corpo: acaba a doença, a vida máxima gasta não volta. Diz se havia gás.
+func flush() -> bool:
+	var had: bool = dosed
+	dosed = false
+	cure()
+	return had

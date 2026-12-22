@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MutationData" format=3]
+
+[ext_resource type="Script" path="res://enemies/mutation_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+cloud_radius = 2.0
+cloud_frames = 480
+chance = 0.5
+max_alive = 2
+roar_frames = 72
+roar_weakness = 1.5
+focus_frames = 48
+frenzy_speed = 1.35
+ricochets = 2
+ricochet_startup = 26
+shell_deg = 270.0
+second_shot_frames = 50
+prisoners = 2

@@ -19,6 +19,7 @@ const CORNERED: float = 2.4
 
 var _rest: int = 0
 var _fired: bool = false
+var _second: bool = false
 var _beam: MeshInstance3D = MeshInstance3D.new()
 var _beam_mat: StandardMaterial3D = StandardMaterial3D.new()
 
@@ -114,6 +115,7 @@ func _reposition(dir: Vector3, dist: float) -> Vector3:
 func _start_attack(dir: Vector3) -> void:
 	_frame = 0
 	_fired = false
+	_second = false
 	_dir = dir
 	_center = global_position
 	_face(dir)
@@ -129,13 +131,15 @@ func _step_attack() -> void:
 				return
 			_center = global_position
 			_update_tell(float(_frame) / attack.startup_frames)
-			_pose(Vector3(1.0, 1.0, 1.0 - 0.15 * _frame / attack.startup_frames))
+			set_pose(Vector3(1.0, 1.0, 1.0 - 0.15 * _frame / attack.startup_frames))
 			var blink: bool = is_locked() and _frame % 4 < 2
 			_place_beam(LOCKED if is_locked() else THIN, 1.0 if blink else 0.6, _cast())
 		AttackTimeline.Phase.ACTIVE:
 			if not _fired:
 				_fire()
 		AttackTimeline.Phase.RECOVERY:
+			if _shoots_again():
+				return
 			var since: int = _frame - attack.startup_frames - attack.active_frames
 			_beam_mat.albedo_color.a = 1.0 - float(since) / FADE_FRAMES
 			_beam.visible = since < FADE_FRAMES
@@ -144,6 +148,16 @@ func _step_attack() -> void:
 			_end_attack()
 			return
 	_frame += 1
+
+
+## Mutação Olho duplo: volta a mirar por menos tempo e atira de novo.
+func _shoots_again() -> bool:
+	if _second or not mutation.is_mutated():
+		return false
+	_second = true
+	_fired = false
+	_frame = attack.startup_frames - EnemyMutation.DATA.second_shot_frames
+	return true
 
 
 ## Falso quando o alvo caiu, fugiu ou entrou atrás de uma parede.
@@ -165,7 +179,7 @@ func _follow_target() -> bool:
 func _fire() -> void:
 	_fired = true
 	_update_tell(0.0)
-	_pose(Vector3(1.1, 0.9, 1.3))
+	set_pose(Vector3(1.1, 0.9, 1.3))
 	_sfx_slam.play()
 	var hit: Dictionary = _cast()
 	_place_beam(FIRED, 1.0, hit)

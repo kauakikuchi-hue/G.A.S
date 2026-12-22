@@ -18,3 +18,4 @@ body_color = Color(0.5, 0.4, 0.3, 1)
 money = 8
 keep_distance = 4.5
 rest_frames = 75
+mutation = 4

@@ -3,6 +3,9 @@ extends Camera3D
 ## Câmera isométrica fixa que segue o alvo suavemente.
 
 const VISION_SHARPNESS: float = 3.0
+## Foco num mutante: aproxima e chega rápido.
+const FOCUS_ZOOM: float = 0.6
+const FOCUS_SHARPNESS: float = 9.0
 
 @export var settings: IsoCameraSettings
 @export var target_path: NodePath
@@ -10,7 +13,11 @@ const VISION_SHARPNESS: float = 3.0
 ## Quanto o campo de visão abre (1 = normal); a câmera desliza até lá.
 var vision: float = 1.0
 
+## O foco já aconteceu nesta sala.
+var focus_used: bool = false
+
 var _target: Node3D
+var _focus: Node3D
 var _offset: Vector3 = Vector3.ZERO
 var _trauma: float = 0.0
 var _kick: Vector2 = Vector2.ZERO
@@ -51,6 +58,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_focused():
+		var near: float = 1.0 - exp(-FOCUS_SHARPNESS * delta)
+		global_position = global_position.lerp(_focus.global_position + _offset, near)
+		size = lerpf(size, settings.ortho_size * FOCUS_ZOOM, near)
+		return
 	if _target != null:
 		var wanted: Vector3 = _target.global_position + _offset
 		var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
@@ -62,6 +74,22 @@ func _physics_process(delta: float) -> void:
 ## Passa a seguir outro corpo, deslizando até ele.
 func follow(target: Node3D) -> void:
 	_target = target
+
+
+## Mostra um corpo de perto, mesmo com o jogo parado, até `end_focus`.
+func focus_on(body: Node3D) -> void:
+	_focus = body
+	focus_used = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func end_focus() -> void:
+	_focus = null
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func is_focused() -> bool:
+	return is_instance_valid(_focus)
 
 
 ## Soma trauma (tremor) e um chute curto na direção do golpe, no plano do chão.
