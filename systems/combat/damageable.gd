@@ -13,6 +13,10 @@ const GROUP: StringName = &"damageable"
 @export var team: Team = Team.ENEMY
 
 var health: float = 0.0
+## Vida máxima sem as perdas do gás.
+var base_max: float = 0.0
+## Fração do dano que entra (poder do gás).
+var damage_multiplier: float = 1.0
 ## Ligado durante a esquiva.
 var invulnerable: bool = false
 ## Metros a mais para ser alcançado (corpo maior que o de um agente).
@@ -26,6 +30,7 @@ var _attackers: Array[int] = []
 
 
 func _ready() -> void:
+	base_max = max_health
 	health = max_health
 	add_to_group(GROUP)
 
@@ -46,8 +51,15 @@ func can_be_hit() -> bool:
 ## Volta com a vida cheia; com valor, troca também a vida máxima.
 func revive(new_max: float = 0.0) -> void:
 	if new_max > 0.0:
+		base_max = new_max
 		max_health = new_max
 	health = max_health
+
+
+## Baixa a vida máxima para uma fração da original (custo do gás).
+func lower_max(fraction: float) -> void:
+	max_health = base_max * fraction
+	health = minf(health, max_health)
 
 
 ## Pede uma vaga para um golpe comum neste alvo. Falso se já há atacantes demais.
@@ -75,7 +87,7 @@ func heal(amount: float) -> void:
 func take_hit(attack: AttackData, direction: Vector3, point: Vector3) -> void:
 	if not can_be_hit():
 		return
-	health = maxf(health - attack.damage, 0.0)
+	health = maxf(health - attack.damage * damage_multiplier, 0.0)
 	damaged.emit(attack, direction, point)
 	if not is_alive():
 		died.emit()

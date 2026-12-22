@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://data/weapon_rifle.tres" id="21_rifle"]
 [ext_resource type="Script" path="res://systems/weapons/weapon_data.gd" id="22_weapon"]
 [ext_resource type="Script" path="res://ui/reload_bar.gd" id="23_reload"]
+[ext_resource type="Script" path="res://agents/agent_gas.gd" id="24_gas"]
+[ext_resource type="Resource" path="res://data/gas.tres" id="25_gasdata"]
+[ext_resource type="Script" path="res://ui/gas_bar.gd" id="26_gasbar"]
 [ext_resource type="Resource" path="res://data/attack_light_2.tres" id="13_light2"]
 [ext_resource type="Resource" path="res://data/attack_heavy.tres" id="14_heavy"]
 [ext_resource type="Script" path="res://agents/agent_dodge.gd" id="15_dodge"]
@@ -105,3 +108,12 @@ script = ExtResource("18_bar")
 [node name="ReloadBar" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
 script = ExtResource("23_reload")
+
+[node name="Gas" type="Node" parent="."]
+script = ExtResource("24_gas")
+settings = ExtResource("25_gasdata")
+
+[node name="GasBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0)
+script = ExtResource("26_gasbar")
+color = Color(0.7, 0.25, 1, 1)

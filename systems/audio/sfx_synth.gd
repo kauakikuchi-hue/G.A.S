@@ -100,3 +100,27 @@ static func make_click() -> AudioStreamWAV:
 	wav.data = data
 	_cache["click"] = wav
 	return wav
+
+
+## Inalada do gás: chiado grave que sobe.
+static func make_gas() -> AudioStreamWAV:
+	if _cache.has("gas"):
+		return _cache["gas"]
+	var length: int = int(RATE * 0.45)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	var noise: float = 0.0
+	var phase: float = 0.0
+	for i: int in length:
+		var t: float = float(i) / length
+		noise = lerpf(noise, randf_range(-1.0, 1.0), 0.1 + 0.4 * t)
+		phase += TAU * lerpf(90.0, 320.0, t * t) / RATE
+		var s: float = (noise * 0.6 + sin(phase) * 0.35) * sin(PI * t)
+		data.encode_s16(i * 2, int(clampf(s, -1.0, 1.0) * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	_cache["gas"] = wav
+	return wav

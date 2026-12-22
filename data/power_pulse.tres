@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PowerPulse" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/power_pulse.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_gas_pulse.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("2")
+interval_frames = 50
+display_name = "Pulso"
+duration_frames = 300

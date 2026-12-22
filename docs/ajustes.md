@@ -58,3 +58,23 @@ Armas por número, como no GDD: pistola (1, 3 e 5), rifle de precisão (2) e rif
 Fontes: [Marine Sidearm](https://enterthegungeon.wiki.gg/wiki/Marine_Sidearm),
 [AR-23 Liberator](https://helldivers.wiki.gg/AR-23_Liberator),
 [rifle do Hades](https://hades.wiki.fextralife.com/Exagryph,+the+Adamant+Rail).
+
+## 21/12/2026: gás, primeira versão
+
+O dono aprovou os tempos de recarga ("Ficaram bons") e estes valores iniciais do gás, que o GDD deixava em aberto:
+3 usos por missão, 15% da vida máxima original por uso até o fim da run, um poder sorteado por run conforme o corpo,
+2 corpos com 2 poderes cada. Doenças ficam para depois. Números em `data/gas.tres`, `data/body_*.tres`, `data/power_*.tres`.
+
+| Corpo | Poder | Efeito |
+| --- | --- | --- |
+| Denso | Pulso, 5 s | Ondas em volta que ferem, empurram e atordoam |
+| Denso | Casca, 7 s | Só 15% do dano entra |
+| Volátil | Descarga, 5 s | Raios no inimigo mais perto, parede bloqueia |
+| Volátil | Vulto, 6 s | Mais rápido, esquiva sem espera e fere quem atravessa |
+
+Escolhas nossas, a testar:
+
+- O nome do poder fica "?" até o primeiro uso da run.
+- Pulso e Vulto ferem aliados (fogo amigo). Descarga mira só em inimigos.
+- O gás não pode ser usado se fosse zerar a vida máxima.
+- Na sala de teste não há missões: a run dura até o jogador cair, e aí vem um recruta com corpo e poder novos.

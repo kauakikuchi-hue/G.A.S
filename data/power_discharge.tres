@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PowerDischarge" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/power_discharge.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_gas_bolt.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("2")
+interval_frames = 18
+display_name = "Descarga"
+duration_frames = 300

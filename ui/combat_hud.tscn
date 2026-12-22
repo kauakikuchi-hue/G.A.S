@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/combat_hud.gd" id="1_hud"]
 [ext_resource type="Shader" path="res://ui/hurt_overlay.gdshader" id="2_hurt"]
 [ext_resource type="Script" path="res://ui/touch_button.gd" id="3_button"]
+[ext_resource type="Script" path="res://ui/gas_panel.gd" id="4_gas"]
 
 [sub_resource type="ShaderMaterial" id="mat_hurt"]
 shader = ExtResource("2_hurt")
@@ -71,3 +72,14 @@ offset_bottom = 0.0
 script = ExtResource("3_button")
 action = &"reload"
 icon = "nenhum"
+
+[node name="Gas" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 324.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("4_gas")
+player_path = NodePath("../../Player")

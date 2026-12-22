@@ -20,6 +20,8 @@ tools\godot\Godot_v4.8-stable_win64.exe --path .
 | Esquiva | Espaço ou Shift | A | botão das setas |
 | Tiro (segurar mira, soltar atira) | botão direito ou K | RB | botão da mira |
 | Recarregar | R | B | tocar no contador de balas |
+| Gás | F | LB | botão da nuvem roxa |
+| Sortear outro recruta (só no protótipo) | T | não tem | não tem |
 | Trocar de número e arma: 1, 2, 4 (só no protótipo) | Q | Y | não tem |
 
 O rifle de assalto (4) atira sem parar enquanto o botão está apertado.

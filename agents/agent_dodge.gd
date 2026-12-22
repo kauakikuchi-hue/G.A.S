@@ -32,6 +32,10 @@ func cancel() -> void:
 		_finish()
 
 
+func clear_cooldown() -> void:
+	_cooldown = 0
+
+
 ## Velocidade deste quadro da esquiva. Chamado pelo agente enquanto ela está ativa.
 func step() -> Vector3:
 	var t: float = float(_frame) / data.frames

@@ -15,6 +15,8 @@ const NEXT_NUMBER: Dictionary = {1: 2, 2: 4, 4: 1}
 var hitstop: HitstopClock = HitstopClock.new()
 ## Fração da velocidade de andar (o golpe reduz enquanto acontece).
 var move_multiplier: float = 1.0
+## Velocidade a mais ou a menos por causa do gás.
+var speed_multiplier: float = 1.0
 ## Velocidade somada por fora (passo à frente do golpe, empurrão).
 var extra_velocity: Vector3 = Vector3.ZERO
 
@@ -28,6 +30,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 @onready var _attack: AgentAttack = $Attack
 @onready var _shot: AgentShot = $Shot
 @onready var _dodge: AgentDodge = $Dodge
+@onready var _gas: AgentGas = $Gas
 @onready var _damageable: Damageable = $Damageable
 @onready var _flash: HitFlash = $HitFlash
 
@@ -49,6 +52,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if is_player and Input.is_action_just_pressed("swap_number"):
 		become_number(NEXT_NUMBER.get(number(), 1))
+	if is_player and Input.is_action_just_pressed("new_recruit") and not is_down():
+		new_recruit()
 	if is_down():
 		_tick_down()
 		return
@@ -59,7 +64,8 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var dir: Vector3 = input_direction()
-	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * _reload_slow()
+	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * speed_multiplier
+	wanted *= _reload_slow()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)
@@ -97,6 +103,21 @@ func become_number(value: int) -> void:
 	tag = "%d%s" % [value, tag.right(1)]
 	_marker.setup(is_player, tag)
 	_shot.equip_for_number(value)
+
+
+## Recruta novo no mesmo número: corpo e poder sorteados, vida e balas cheias.
+func new_recruit() -> void:
+	_gas.new_run()
+	_damageable.revive(stats.max_health)
+	_shot.refill()
+
+
+func damageable() -> Damageable:
+	return _damageable
+
+
+func clear_dodge_cooldown() -> void:
+	_dodge.clear_cooldown()
 
 
 func is_attacking() -> bool:
@@ -179,6 +200,7 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 ## Cai deitado, sem agir, até voltar no ponto de início.
 func _on_died() -> void:
 	interrupt_actions()
+	_gas.cancel()
 	_dodge.cancel()
 	_down_left = stats.respawn_frames
 	velocity = Vector3.ZERO
@@ -191,8 +213,7 @@ func _tick_down() -> void:
 		return
 	global_position = _spawn
 	_body.rotation.x = 0.0
-	_damageable.revive()
-	_shot.refill()
+	new_recruit()
 
 
 func _face(dir: Vector3, delta: float) -> void:

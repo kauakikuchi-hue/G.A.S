@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BodyType" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/body_type.gd" id="1"]
+[ext_resource type="Script" path="res://systems/gas/gas_power.gd" id="2"]
+[ext_resource type="Resource" path="res://data/power_discharge.tres" id="3"]
+[ext_resource type="Resource" path="res://data/power_wraith.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+display_name = "volátil"
+powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])

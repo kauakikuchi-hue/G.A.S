@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GasSettings" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/gas_settings.gd" id="1"]
+[ext_resource type="Script" path="res://systems/gas/body_type.gd" id="2"]
+[ext_resource type="Resource" path="res://data/body_dense.tres" id="3"]
+[ext_resource type="Resource" path="res://data/body_volatile.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+uses_per_mission = 3
+health_cost = 0.15
+inhale_frames = 12
+body_types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])

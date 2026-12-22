@@ -4,6 +4,8 @@ extends MeshInstance3D
 
 const SHADER: Shader = preload("res://ui/health_bar.gdshader")
 
+@export var color: Color = Color(0.95, 0.95, 0.92)
+
 var _mat: ShaderMaterial = ShaderMaterial.new()
 
 @onready var _shot: AgentShot = $"../Shot"
@@ -16,11 +18,16 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mat.shader = SHADER
 	_mat.render_priority = 2
-	_mat.set_shader_parameter("color", Color(0.95, 0.95, 0.92))
+	_mat.set_shader_parameter("color", color)
 	_mat.set_shader_parameter("trail", 0.0)
 	material_override = _mat
 
 
 func _physics_process(_delta: float) -> void:
-	visible = _shot.magazine.is_reloading()
-	_mat.set_shader_parameter("health", _shot.magazine.progress())
+	var now: float = progress()
+	visible = now > 0.0
+	_mat.set_shader_parameter("health", now)
+
+
+func progress() -> float:
+	return _shot.magazine.progress()

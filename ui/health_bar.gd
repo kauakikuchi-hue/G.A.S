@@ -26,8 +26,9 @@ func _ready() -> void:
 	material_override = _mat
 
 
+## Vida sobre a máxima original; o pedaço que o gás levou fica roxo.
 func ratio() -> float:
-	return _damageable.health / _damageable.max_health
+	return _damageable.health / _damageable.base_max
 
 
 func _physics_process(_delta: float) -> void:
@@ -36,3 +37,4 @@ func _physics_process(_delta: float) -> void:
 	visible = now > 0.0 and not (hide_when_full and now >= 1.0)
 	_mat.set_shader_parameter("health", now)
 	_mat.set_shader_parameter("trail", _trail)
+	_mat.set_shader_parameter("cap", _damageable.max_health / _damageable.base_max)
