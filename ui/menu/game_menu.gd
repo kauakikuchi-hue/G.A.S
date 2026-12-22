@@ -35,9 +35,15 @@ func _ready() -> void:
 	middle.add_child(_panel)
 	_panel.add_child(_list)
 	_show(false)
-	Online.hub(get_tree()).changed.connect(_on_online_changed)
+	# A raiz ainda está montando a cena: agora ela recusaria o nó da partida.
+	_listen_online.call_deferred()
 	if DisplayServer.is_touchscreen_available():
 		_add_touch_button()
+
+
+func _listen_online() -> void:
+	if is_inside_tree():
+		Online.hub(get_tree()).changed.connect(_on_online_changed)
 
 
 func _exit_tree() -> void:

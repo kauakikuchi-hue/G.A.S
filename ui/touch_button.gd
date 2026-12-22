@@ -5,7 +5,8 @@ extends Control
 @export var action: StringName = &"attack"
 ## Símbolo desenhado: leque (golpe), mira (tiro) setas (esquiva) ou nuvem (gás), cruz (número).
 ## "nenhum" = só a área de toque (o contador de balas recarrega).
-@export_enum("leque", "mira", "esquiva", "gas", "cruz", "nenhum") var icon: String = "leque"
+@export_enum("leque", "mira", "esquiva", "gas", "cruz", "marca", "nenhum")
+var icon: String = "leque"
 @export var color: Color = Color(0.92, 0.92, 0.95, 1.0)
 
 var _finger: int = -1
@@ -49,6 +50,9 @@ func _draw() -> void:
 	elif icon == "cruz":
 		draw_line(c - Vector2(r * 0.4, 0), c + Vector2(r * 0.4, 0), ink, 9.0)
 		draw_line(c - Vector2(0, r * 0.4), c + Vector2(0, r * 0.4), ink, 9.0)
+	elif icon == "marca":
+		draw_circle(c + Vector2(0, r * 0.35), r * 0.1, ink)
+		draw_line(c - Vector2(0, r * 0.45), c + Vector2(0, r * 0.12), ink, 9.0)
 	elif icon == "esquiva":
 		for x: float in [-0.25, 0.1]:
 			var tip: Vector2 = c + Vector2(r * (x + 0.25), 0.0)

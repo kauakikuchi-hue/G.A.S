@@ -7,7 +7,7 @@
 script = ExtResource("1")
 display_name = "METRÔ 1"
 room_count = 11
-groups = PackedStringArray("ppii", "ppia", "pppii", "ppbi", "pbiia", "ppiica", "bppii", "dppii", "bbiia", "bbiiac")
+groups = PackedStringArray("ppii", "ppea", "pppii", "ppbe", "pbiia", "ppiise", "bppii", "dppei", "bbiia", "bbises")
 boss = ExtResource("2")
 mishaps = 2
 modules = Array[StringName]([&"dark", &"sealed"])

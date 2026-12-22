@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/models/perseguidor.glb" id="m_body"]
+
+[resource]
+script = ExtResource("1")
+max_health = 55.0
+move_speed = 6.0
+acceleration = 25.0
+sight = 40.0
+attack_distance = 1.9
+area_offset = 1.2
+staggerable = true
+stagger_frames = 35
+knockback_taken = 1.0
+body_size = Vector3(0.9, 1.1, 0.9)
+body_color = Color(0.16, 0.17, 0.22, 1)
+money = 12
+mutation = 0
+model = ExtResource("m_body")
+model_scale = 3.1
+model_step = 0.4549
+keep_distance = 7.5
+rest_frames = 200
+model_tint = Color(0.2, 0.22, 0.3, 1)

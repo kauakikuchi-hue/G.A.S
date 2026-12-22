@@ -15,6 +15,8 @@ const MUTATED: Color = Color(0.55, 0.15, 0.85, 0.22)
 const CORPSE_TIME: float = 1.6
 const SINK_TIME: float = 0.7
 
+static var _skins: Dictionary[String, BaseMaterial3D] = {}
+
 var enemy: EnemyCube
 
 var _anim: AnimationPlayer
@@ -63,7 +65,7 @@ func _ready() -> void:
 	_tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(node as MeshInstance3D)
-		_darken((node as MeshInstance3D).mesh)
+		_darken(node as MeshInstance3D)
 	(enemy.get_node("Damageable") as Damageable).died.connect(_on_died)
 	_follow()
 
@@ -80,14 +82,20 @@ func _physics_process(_delta: float) -> void:
 	_paint()
 
 
-## O material é o mesmo para todos do tipo; a cor é posta, nunca somada.
-func _darken(mesh: Mesh) -> void:
-	for surface: int in mesh.get_surface_count():
-		var skin: BaseMaterial3D = mesh.surface_get_material(surface) as BaseMaterial3D
-		if skin:
-			skin.albedo_color = enemy.stats.model_tint
-			skin.roughness = 0.85
-			skin.metallic = 0.0
+## Um material para todos do mesmo corpo e cor: dois papéis podem dividir o modelo.
+func _darken(node: MeshInstance3D) -> void:
+	for surface: int in node.mesh.get_surface_count():
+		var skin: BaseMaterial3D = node.mesh.surface_get_material(surface) as BaseMaterial3D
+		if skin == null:
+			continue
+		var key: String = "%d %s" % [skin.get_instance_id(), enemy.stats.model_tint]
+		if not _skins.has(key):
+			var copy: BaseMaterial3D = skin.duplicate() as BaseMaterial3D
+			copy.albedo_color = enemy.stats.model_tint
+			copy.roughness = 0.85
+			copy.metallic = 0.0
+			_skins[key] = copy
+		node.set_surface_override_material(surface, _skins[key])
 
 
 func _follow() -> void:
@@ -108,6 +116,8 @@ func _choose() -> void:
 		_loop(&"sleep", TICK)
 	elif enemy.is_eating():
 		_play(&"slam", READY + 0.55 * (0.5 + 0.5 * sin(SimClock.now() * 0.16)))
+	elif enemy.casting:
+		_play(&"cast", READY * (0.75 + 0.25 * sin(SimClock.now() * 0.12)))
 	elif enemy.is_attacking():
 		_play(_strike_clip(), strike_time(enemy.attack, enemy.attack_frame()))
 	else:
@@ -142,6 +152,8 @@ func _play(new_clip: StringName, time: float) -> void:
 
 ## Avermelha na preparação, pisca branco pouco antes do golpe e quando apanha.
 func _paint() -> void:
+	for mesh: MeshInstance3D in _meshes:
+		MeshFade.put(mesh, enemy.fade)
 	if enemy.blinking:
 		_cover(Color(1.0, 1.0, 1.0, 0.85))
 	elif _cube.material_overlay:
@@ -164,6 +176,8 @@ func _cover(color: Color) -> void:
 func _on_died() -> void:
 	set_physics_process(false)
 	_cover(Color.TRANSPARENT)
+	for mesh: MeshInstance3D in _meshes:
+		MeshFade.put(mesh, 0.0)
 	reparent.call_deferred(enemy.get_parent())
 	_fall.call_deferred()
 

@@ -26,6 +26,7 @@ const ACTIONS: Array[StringName] = [
 	&"order_defend",
 	&"new_recruit",
 	&"give_up",
+	&"mark",
 ]
 const NO_DEVICE: int = -1
 const DEADZONE: float = 0.25

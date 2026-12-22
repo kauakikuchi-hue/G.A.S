@@ -2,6 +2,7 @@ extends SceneTree
 ## Uma ponta da prova do online, nesta máquina e sem janela. Rode duas ao mesmo tempo:
 ## godot --headless --path . -s res://tools/net_probe.gd -- host 24999 3600
 ## godot --headless --path . -s res://tools/net_probe.gd -- guest 24999 3600
+## Uma letra no fim escolhe o grau, e com ele o mapa.
 ## Cada ponta aperta botões sorteados e imprime a soma do estado de tempos em tempos.
 
 var _log: PackedStringArray = PackedStringArray()
@@ -50,7 +51,10 @@ func _go() -> void:
 			_log.clear()
 		if online.tick == 60 and not sent:
 			sent = true
-			Session.store(current_scene.get_node("Player") as AgentCube)
+			var player: AgentCube = current_scene.get_node("Player") as AgentCube
+			if a.size() > 3:
+				player.tag = "1" + a[3]
+			Session.store(player)
 			Online.change_scene(Session.MISSION)
 		if online.tick % 12 == 0:
 			_press(dice)

@@ -15,9 +15,12 @@ const ENEMIES: Dictionary[String, PackedScene] = {
 	"c": preload("res://enemies/enemy_binder.tscn"),
 	"b": preload("res://enemies/enemy_brute.tscn"),
 	"d": preload("res://enemies/enemy_devourer.tscn"),
+	"s": preload("res://enemies/enemy_supporter.tscn"),
+	"e": preload("res://enemies/enemy_stalker.tscn"),
 }
 ## Salas abertas antes de o vilão agir.
 const MISHAP_AFTER: int = 3
+const RAISED_HEALTH: float = 0.5
 const HEAVY_DOOR_FRAMES: float = 420.0
 const GATE_VISITORS: int = 4
 ## Lanterna de cada agente no escuro, em metros; com visão noturna, a maior.
@@ -87,6 +90,7 @@ func _ready() -> void:
 	for agent: AgentCube in squad.members:
 		_add_lamp(agent)
 		agent.damageable.damaged.connect(_remember_blow)
+		agent.damageable.toughness = _grade.damage_taken
 	start_floor(clampi(Session.first_floor, 0, floors.size() - 1))
 	Session.first_floor = 0
 
@@ -336,10 +340,21 @@ func _enlist(enemy: EnemyCube, cell: Vector2i, spot: Vector3, sleeps: bool) -> E
 		enemy.place_asleep(rng.randf() * TAU)
 		enemy.woke.connect(_wake_room.bind(cell))
 	_home[enemy] = cell
+	if enemy is EnemySupporter:
+		(enemy as EnemySupporter).raised.connect(_on_raised.bind(cell))
 	var life: Damageable = enemy.get_node("Damageable")
 	life.revive(life.max_health * _grade.enemy_power)
 	life.died.connect(_on_enemy_died.bind(enemy))
 	return enemy
+
+
+## O Suporte refez um mutante: volta com meia vida e sem dinheiro.
+func _on_raised(scene: PackedScene, spot: Vector3, cell: Vector2i) -> void:
+	var enemy: EnemyCube = scene.instantiate() as EnemyCube
+	enemy.stats = enemy.stats.duplicate() as EnemyStats
+	enemy.stats.money = 0
+	_enlist(enemy, cell, spot, false)
+	enemy.life.health *= RAISED_HEALTH
 
 
 func _wake_room(cell: Vector2i) -> void:

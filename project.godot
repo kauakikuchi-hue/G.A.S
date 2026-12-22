@@ -118,6 +118,10 @@ give_up={
 "deadzone": 0.2,
 "events": []
 }
+mark={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":81), Object(InputEventMouseButton,"button_index":3), Object(InputEventJoypadButton,"device":-1,"button_index":7)]
+}
 new_recruit={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":84)]

@@ -6,6 +6,10 @@ extends SceneTree
 
 const MAX_FRAMES: int = 60 * 60 * 50
 const STUCK: int = 60 * 45
+## Pontos que a equipe costuma ter ganho até cada grau.
+const POINTS: Dictionary[String, int] = {"F": 1, "E": 2, "D": 4, "C": 5, "B": 7, "A": 9}
+## Um andar mais longo que isto é uma volta sem fim.
+const LONG_FLOOR: int = 60 * 900
 
 var _room: Node
 var _d: BunkerDirector
@@ -38,6 +42,7 @@ func _go() -> void:
 		_skip_to_exit()
 	for agent: AgentCube in _squad.members:
 		agent.damageable.damaged.connect(_on_hurt)
+		_teach(agent, POINTS[a[1]])
 	var frames: int = 0
 	var floor_at: int = 0
 	var last_floor: int = 0
@@ -75,7 +80,7 @@ func _go() -> void:
 		if _d.alive_count() != alive:
 			alive = _d.alive_count()
 			quiet = 0
-		if quiet > STUCK:
+		if quiet > STUCK or frames - floor_at > LONG_FLOOR:
 			result = (
 				"PRESO em %s sala %s indo a %s"
 				% [spot.snapped(Vector3.ONE * 0.1), FloorMap.cell_of(spot), _errand()]
@@ -88,6 +93,17 @@ func _go() -> void:
 		"SIM ", a, " ", result, " ", frames / 3600, "min $", _squad.player.wallet.money, _log, hero
 	)
 	quit()
+
+
+## Um caminho até o fim, depois o outro.
+func _teach(agent: AgentCube, points: int) -> void:
+	var known: SkillSet = agent.skills.learned
+	known.points = points
+	for path: SkillPath in SkillTree.load_tree().of_number(agent.number()):
+		while known.learn(path):
+			pass
+	agent.skills.apply_body()
+	agent.damageable.health = agent.damageable.max_health
 
 
 ## Pula direto para a sala do chefe.
@@ -194,7 +210,9 @@ func _errand() -> Vector3:
 		for stand: ShopStand in stands:
 			if stand.item and stand.can_trigger():
 				return stand.global_position
-		return stands[-1].global_position
+		# A base só arma depois de alguém sair de cima dela.
+		var exit: ShopStand = stands[-1]
+		return exit.global_position + (Vector3.ZERO if exit._armed else Vector3(-3.0, 0.0, 0.0))
 	var best: Vector3 = Vector3.INF
 	var best_cost: float = INF
 	for node: Node in map.find_children("*", "Node3D", true, false):

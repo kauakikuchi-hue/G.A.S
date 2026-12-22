@@ -5,7 +5,10 @@ extends Mishap
 
 const HOLD: float = 260.0
 const RADIUS: float = 2.3
-const PER_ROOM: int = 2
+## Uma só: entre duas, a IA ia e voltava sem achar o caminho.
+const PER_ROOM: int = 1
+## Do centro da mancha à porta: ninguém é obrigado a pisar no veneno para passar.
+const DOOR_GAP: float = 5.0
 const BITE_EVERY: int = 40
 const POISON: AttackData = preload("res://data/attack_poison.tres")
 const COLOR: Color = Color(0.62, 0.7, 0.2, 0.34)
@@ -21,9 +24,15 @@ func _start() -> void:
 	for cell: Vector2i in director.plan.rooms:
 		if cell in [director.plan.start, director.plan.exit, room.cell]:
 			continue
-		var places: Array[Vector3] = director.map.spots(cell, "e")
+		var places: Array[Vector3] = director.map.spots(cell, "e").filter(_leaves_doors_free)
 		for i: int in mini(PER_ROOM, places.size()):
 			_add_cloud(cell, places[(i * 2 + cell.x) % places.size()])
+
+
+func _leaves_doors_free(spot: Vector3) -> bool:
+	return director.map.doors.all(
+		func(door: FloorDoor) -> bool: return door.global_position.distance_to(spot) >= DOOR_GAP
+	)
 
 
 func _stop() -> void:

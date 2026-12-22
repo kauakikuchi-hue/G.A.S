@@ -430,3 +430,14 @@ A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`)
 - Recarga animada na pistola e nos dois rifles; ela dura exatamente o tempo da recarga da arma, com ou sem melhoria.
 - Quem é levantado sobe do chão aos poucos, em vez de pular para a pose em pé.
 - Clarão curto na boca do cano a cada tiro.
+
+### Papéis novos, marcadores e online firme (22/12/2026)
+
+- **Suporte:** fica atrás, corta metade do dano de até dois mutantes ligados a ele e refaz os que caíram (meia vida, sem dinheiro). Golpe pesado interrompe o ritual.
+- **Espreitador:** quase invisível, ronda e pula no agente mais isolado. O 3 perto o revela, o 2 o enxerga de longe, qualquer dano o mostra. Os dois usam corpos que já existiam, com outra cor.
+- Eles entram do laboratório 2 em diante, em `data/floor_*.tres`.
+- **Marcadores rápidos** (Q, botão do meio do mouse, L3 ou botão de toque): um toque aponta o chão ou marca o mutante; segurar avisa perigo. Um por jogador.
+- **Dano por grau:** a equipe sofre 65% no F, 75% no E, até 108% no A (`data/grades.tres`).
+- **Gás tóxico:** uma mancha por sala, longe das portas.
+- **Transparência:** a do próprio nó não aparece no modo gráfico do jogo. Use `MeshFade`. O disfarce do 5 também não aparecia.
+- **Online:** cada mapa começa com um mundo físico novo. O antigo guardava a ordem dos corpos e as máquinas se separavam em cantos de parede.

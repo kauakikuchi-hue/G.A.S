@@ -188,7 +188,7 @@ func _show(on: bool) -> void:
 func _mirror_cube() -> void:
 	for mesh: MeshInstance3D in _meshes:
 		mesh.material_overlay = _cube.material_overlay
-		mesh.transparency = _cube.transparency
+		MeshFade.put(mesh, _cube.transparency)
 	_rig.scale = Vector3.ONE.lerp(_cube.scale, SQUASH_SHARE) * model_scale
 
 

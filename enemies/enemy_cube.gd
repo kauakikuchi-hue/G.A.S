@@ -45,6 +45,13 @@ var asleep: bool = false
 ## De 0 a 1 na preparação do golpe, e o pisca-pisca do fim dela.
 var tell: float = 0.0
 var blinking: bool = false
+## Quanto o corpo some: 0 inteiro, 1 invisível.
+var fade: float = 0.0
+## Parado num ritual.
+var casting: bool = false
+var life: Damageable:
+	get:
+		return _damageable
 
 var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
@@ -763,9 +770,9 @@ func _make_shield(base: Vector3) -> void:
 	var mesh: BoxMesh = BoxMesh.new()
 	mesh.size = Vector3(base.x * 1.2, base.y * 0.64, 0.18)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.75, 0.8) if stats.model == null else Color(0.5, 0.42, 0.36)
-	mat.metallic = 0.4 if stats.model == null else 0.0
-	mat.roughness = 0.5 if stats.model == null else 0.9
+	mat.albedo_color = Color(0.72, 0.75, 0.8) if stats.model == null else Color(0.2, 0.21, 0.22)
+	mat.metallic = 0.4
+	mat.roughness = 0.5
 	mesh.material = mat
 	if _shield:
 		_shield.queue_free()

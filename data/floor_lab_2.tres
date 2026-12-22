@@ -7,7 +7,7 @@
 script = ExtResource("1")
 display_name = "LABORATÓRIO 2"
 room_count = 11
-groups = PackedStringArray("ppac", "ppca", "pbac", "ppaai", "ppcci", "bpaac", "dppac", "bbaca", "ppbacc", "dbaaci")
+groups = PackedStringArray("ppac", "ppca", "ppsa", "ppaai", "ppcci", "bpsac", "dppac", "bbaca", "ppbasc", "dbaaci")
 boss = ExtResource("2")
 mishaps = 2
 modules = Array[StringName]([&"dark", &"watch", &"lasers"])

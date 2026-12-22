@@ -46,7 +46,7 @@ func find_target() -> Node3D:
 	var open: Array[Node3D] = []
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var d: Damageable = node as Damageable
-		if d == null or d.team != Damageable.Team.ENEMY or not d.is_alive():
+		if d == null or d.team != Damageable.Team.ENEMY or not d.is_alive() or d.hidden:
 			continue
 		if _wall_between(d.body()):
 			continue
@@ -64,6 +64,9 @@ func find_target() -> Node3D:
 
 ## Se dá para atirar neste corpo: ao alcance da mira e sem parede no meio.
 func can_see(body: Node3D) -> bool:
+	var life: Damageable = body.get_node_or_null("Damageable") as Damageable
+	if life and life.hidden:
+		return false
 	var dist: float = _agent.global_position.distance_to(body.global_position)
 	return dist <= settings.assist_range and not _wall_between(body)
 
@@ -103,17 +106,26 @@ func _wall_between(body: Node3D) -> bool:
 	return not _agent.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
+## Ponto do chão sob o cursor; nulo se este jogador não usa o cursor.
+func pointed_spot() -> Variant:
+	if _agent.pilot.is_fed():
+		return _agent.pilot.aim_point()
+	return _ground_under_mouse() if uses_pointer and _agent.get_camera() else null
+
+
 func _pointer_direction() -> Vector3:
-	var cam: IsoCamera = _agent.get_camera()
-	var mouse: Vector2 = _agent.get_viewport().get_mouse_position()
-	var ground: Plane = Plane(Vector3.UP, _agent.global_position.y + EYE.y)
-	var point: Variant = ground.intersects_ray(
-		cam.project_ray_origin(mouse), cam.project_ray_normal(mouse)
-	)
+	var point: Variant = _ground_under_mouse()
 	if point == null:
 		return _agent.facing()
 	var spot: Vector3 = point
 	return _flat(spot - _agent.global_position)
+
+
+func _ground_under_mouse() -> Variant:
+	var cam: IsoCamera = _agent.get_camera()
+	var mouse: Vector2 = _agent.get_viewport().get_mouse_position()
+	var ground: Plane = Plane(Vector3.UP, _agent.global_position.y + EYE.y)
+	return ground.intersects_ray(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse))
 
 
 func _flat(v: Vector3) -> Vector3:

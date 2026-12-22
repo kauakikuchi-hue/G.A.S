@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/models/atirador.glb" id="m_body"]
+
+[resource]
+script = ExtResource("1")
+max_health = 80.0
+move_speed = 3.0
+acceleration = 25.0
+sight = 40.0
+attack_distance = 1.9
+area_offset = 1.2
+staggerable = true
+stagger_frames = 45
+knockback_taken = 1.2
+body_size = Vector3(0.8, 1.7, 0.8)
+body_color = Color(0.85, 0.82, 0.72, 1)
+money = 14
+keep_distance = 8.0
+rest_frames = 300
+mutation = 0
+model = ExtResource("m_body")
+model_scale = 2.6
+model_step = 0.6994
+model_strike = &"cast"
+model_tint = Color(0.98, 0.96, 0.9, 1)

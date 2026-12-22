@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy_cube.tscn" id="1_base"]
+[ext_resource type="Script" path="res://enemies/enemy_supporter.gd" id="2_script"]
+[ext_resource type="Resource" path="res://data/enemy_supporter_stats.tres" id="3_stats"]
+[ext_resource type="Resource" path="res://data/attack_enemy_slam.tres" id="4_hit"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="5_attack"]
+
+[node name="EnemySupporter" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+stats = ExtResource("3_stats")
+attack = ExtResource("4_hit")
+other_attacks = Array[ExtResource("5_attack")]([])

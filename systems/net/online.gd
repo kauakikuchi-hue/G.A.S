@@ -320,6 +320,8 @@ func _open_scene(path: String) -> void:
 	tree.paused = false
 	if tree.current_scene:
 		tree.current_scene.free()
+	# Mundo físico novo: o antigo guarda a ordem dos corpos que cada máquina teve antes.
+	tree.root.world_3d = World3D.new()
 	var scene: Node = (load(path) as PackedScene).instantiate()
 	tree.root.add_child(scene)
 	tree.current_scene = scene
@@ -471,7 +473,13 @@ func _pump() -> void:
 			_hear(from, data)
 
 
+func _is_connected() -> bool:
+	return _peer and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
 func _tell(id: int, kind: Kind, what: Variant) -> void:
+	if not _is_connected():
+		return
 	var data: PackedByteArray = PackedByteArray([kind])
 	data.append_array(var_to_bytes(what))
 	_peer.set_target_peer(id)
@@ -552,6 +560,8 @@ func _send_batch(id: int, kind: Kind, from: int, list: Array[PackedByteArray], g
 	data.encode_u32(6, from)
 	for piece: PackedByteArray in list:
 		data.append_array(piece)
+	if not _is_connected():
+		return
 	_peer.set_target_peer(id)
 	_peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
 	_peer.put_packet(data)

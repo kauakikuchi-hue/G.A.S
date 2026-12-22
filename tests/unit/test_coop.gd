@@ -124,3 +124,37 @@ func test_cabem_cinco_e_o_lugar_continua_no_outro_mapa() -> void:
 	add_child_autofree(other)
 	other.assemble(body)
 	assert_eq(other.party.people().size(), 5)
+
+
+func _hold_mark(frames: int) -> void:
+	Input.action_press(&"mark")
+	await wait_physics_frames(frames)
+	Input.action_release(&"mark")
+	await wait_physics_frames(3)
+
+
+func test_toque_aponta_e_segurar_avisa_perigo() -> void:
+	await _hold_mark(4)
+	var first: Node3D = _squad.marks.mark_of(0)
+	assert_not_null(first)
+	assert_null(_squad.marks.target_of(0), "sem mutante, aponta o chão")
+	await _hold_mark(QuickMarks.HOLD_FRAMES + 6)
+	assert_ne(_squad.marks.mark_of(0), first, "o novo substitui o antigo")
+	assert_true(
+		_squad.marks.mark_of(0).get_children().any(func(n: Node) -> bool: return n is Label3D)
+	)
+
+
+func test_toque_no_mutante_marca_e_segue_ate_ele_cair() -> void:
+	var enemy: EnemyCube = (load("res://enemies/enemy_brute.tscn") as PackedScene).instantiate()
+	enemy.position = Vector3(5, 0, 0)
+	add_child_autofree(enemy)
+	await wait_physics_frames(3)
+	_squad.marks.put(_player, QuickMarks.Kind.ENEMY, enemy.global_position)
+	assert_eq(_squad.marks.target_of(0), enemy)
+	enemy.global_position.x = 7.0
+	await wait_physics_frames(2)
+	assert_almost_eq(_squad.marks.mark_of(0).global_position.x, enemy.global_position.x, 0.3)
+	enemy.life.health = 0.0
+	await wait_physics_frames(2)
+	assert_null(_squad.marks.mark_of(0))

@@ -14,6 +14,7 @@ needs_streak = 1
 needs_saved = 0
 max_falls = -1
 enemy_power = 1.0
+damage_taken = 0.65
 
 [sub_resource type="Resource" id="E"]
 script = ExtResource("2")
@@ -26,6 +27,7 @@ needs_streak = 1
 needs_saved = 0
 max_falls = -1
 enemy_power = 1.0
+damage_taken = 0.75
 
 [sub_resource type="Resource" id="D"]
 script = ExtResource("2")
@@ -38,6 +40,7 @@ needs_streak = 1
 needs_saved = 2
 max_falls = -1
 enemy_power = 1.1
+damage_taken = 0.85
 
 [sub_resource type="Resource" id="C"]
 script = ExtResource("2")
@@ -50,6 +53,7 @@ needs_streak = 2
 needs_saved = 2
 max_falls = -1
 enemy_power = 1.2
+damage_taken = 0.92
 
 [sub_resource type="Resource" id="B"]
 script = ExtResource("2")
@@ -62,6 +66,7 @@ needs_streak = 2
 needs_saved = 3
 max_falls = 3
 enemy_power = 1.3
+damage_taken = 1.0
 
 [sub_resource type="Resource" id="A"]
 script = ExtResource("2")
@@ -74,6 +79,7 @@ needs_streak = 1
 needs_saved = 0
 max_falls = -1
 enemy_power = 1.4
+damage_taken = 1.08
 
 [resource]
 script = ExtResource("1")

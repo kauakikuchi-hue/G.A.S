@@ -100,3 +100,18 @@ func test_clube_mostra_a_placa_antiga_e_depois_promove() -> void:
 	await wait_physics_frames(Lobby.PROMOTION_DELAY + 10)
 	assert_eq(player.tag, "1E")
 	assert_eq((lobby.get_node("Hud/Team") as Label).text, "EQUIPE E")
+
+
+func test_missao_facil_perdoa_mais_dano() -> void:
+	var last: float = 0.0
+	for grade: GradeData in _table.grades:
+		assert_gt(grade.damage_taken, last)
+		last = grade.damage_taken
+	var agent: AgentCube = AGENT.instantiate()
+	add_child_autofree(agent)
+	var hit: AttackData = AttackData.new()
+	hit.damage = 20.0
+	agent.damageable.toughness = 0.5
+	var before: float = agent.damageable.health
+	agent.damageable.take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+	assert_almost_eq(before - agent.damageable.health, 10.0, 0.01)

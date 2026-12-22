@@ -22,6 +22,7 @@ var members: Array[AgentCube] = []
 var control: SquadControl = SquadControl.new()
 var orders: SquadOrders = SquadOrders.new()
 var party: SquadParty = SquadParty.new()
+var marks: QuickMarks = QuickMarks.new()
 
 ## Onde o módulo de equipe precisa de cada número; a IA dele vai até lá.
 var duties: Dictionary[int, Vector3] = {}
@@ -48,6 +49,7 @@ var _heading: Vector3 = Vector3.FORWARD
 ## Monta a equipe em volta do jogador, com os números que faltam.
 func assemble(player_agent: AgentCube) -> void:
 	party.setup(self)
+	marks.setup(self)
 	player = player_agent
 	_driven = [player]
 	_enlist(player, Squad.SIZE)
@@ -76,6 +78,7 @@ func assemble(player_agent: AgentCube) -> void:
 	orders.setup(self)
 	add_child(orders)
 	add_child(party)
+	add_child(marks)
 
 
 ## Chamado por SquadControl: `agent` vira o centro do grupo.
