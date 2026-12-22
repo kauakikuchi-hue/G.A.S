@@ -1,0 +1,54 @@
+extends GutTest
+## Caminhos do bunker: nenhuma sala, caixa ou ponto especial fica fora de alcance.
+
+
+func after_each() -> void:
+	PathGrid.current = null
+
+
+func test_way_goes_around_a_wall() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(9, 9))
+	for y: int in 7:
+		grid.set_solid(Vector2i(4, y), true)
+	grid.weigh_edges()
+	var points: PackedVector3Array = grid.way(Vector3(1.5, 0, 1.5), Vector3(7.5, 0, 1.5))
+	assert_gt(points.size(), 10, "passa por baixo da parede")
+	for point: Vector3 in points:
+		assert_false(grid.is_blocked(PathGrid.tile_of(point)))
+
+
+func test_free_spot_stops_before_the_wall() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(9, 9))
+	grid.set_solid(Vector2i(5, 1), true)
+	var spot: Vector3 = grid.free_spot(Vector3(1.5, 0, 1.5), Vector3(7.5, 0, 1.5))
+	assert_lt(spot.x, 5.0)
+
+
+func test_every_corner_of_the_bunker_is_reachable() -> void:
+	var data: FloorData = load("res://data/floor_1.tres")
+	for number: int in 12:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = number
+		var features: Array[StringName] = [&"marks", &"radio", &"bodies", &"station0", &"wounded"]
+		var plan: FloorPlan = FloorPlan.make(rng, data.room_count, features, false)
+		var map: FloorMap = FloorMap.new()
+		add_child(map)
+		map.build(plan, data)
+		for link: FloorLink in plan.links:
+			map._mark_door(link, false)
+		var from: Vector3 = FloorMap.center_of(plan.start)
+		for cell: Vector2i in plan.rooms:
+			for letter: String in ["e", "L", "s"]:
+				for spot: Vector3 in map.spots(cell, letter):
+					var points: PackedVector3Array = map.grid.way(from, spot)
+					var gap: float = 99.0
+					if not points.is_empty():
+						gap = points[-1].distance_to(spot)
+					elif cell == plan.start:
+						gap = 0.0
+					if gap > 1.5:
+						fail_test(
+							"semente %d sala %s letra %s fora de alcance" % [number, cell, letter]
+						)
+		map.free()
+	pass_test("tudo ao alcance")

@@ -27,8 +27,11 @@ func _ready() -> void:
 	var squad: Squad = get_node_or_null(squad_path)
 	if squad:
 		squad.control_changed.connect(_bind)
-	var director: WaveDirector = get_node(director_path)
-	director.wave_started.connect(_on_wave)
+	var director: Node = get_node(director_path)
+	if director is WaveDirector:
+		(director as WaveDirector).wave_started.connect(_on_wave)
+	elif director is BunkerDirector:
+		(director as BunkerDirector).announced.connect(announce)
 
 
 ## O jogador trocou de agente.
@@ -66,7 +69,12 @@ func _on_damaged(_attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
 
 
 func _on_wave(number: int) -> void:
-	_wave.text = "ONDA %d" % number
+	announce("ONDA %d" % number)
+
+
+## Escreve grande no alto da tela.
+func announce(text: String) -> void:
+	_wave.text = text
 	_wave.pivot_offset = _wave.size * 0.5
 	_wave.scale = Vector2.ONE * 1.8
 	_wave.create_tween().tween_property(_wave, "scale", Vector2.ONE, 0.35)

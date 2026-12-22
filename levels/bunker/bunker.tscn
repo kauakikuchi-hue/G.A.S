@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://systems/camera/iso_camera.gd" id="1_cam"]
+[ext_resource type="Resource" path="res://data/camera_iso.tres" id="2_camdata"]
+[ext_resource type="PackedScene" path="res://agents/agent_cube.tscn" id="3_agent"]
+[ext_resource type="PackedScene" path="res://ui/touch_stick.tscn" id="4_touch"]
+[ext_resource type="PackedScene" path="res://ui/combat_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://levels/shop.gd" id="6_shop"]
+[ext_resource type="Resource" path="res://data/shop.tres" id="7_shopdata"]
+[ext_resource type="Script" path="res://agents/squad.gd" id="8_squad"]
+[ext_resource type="Resource" path="res://data/squad.tres" id="9_squaddata"]
+[ext_resource type="Resource" path="res://data/brain.tres" id="10_brain"]
+[ext_resource type="Script" path="res://levels/bunker/bunker_director.gd" id="11_director"]
+[ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="12_floor"]
+[ext_resource type="Resource" path="res://data/floor_1.tres" id="13_f1"]
+[ext_resource type="Resource" path="res://data/floor_2.tres" id="14_f2"]
+[ext_resource type="Resource" path="res://data/floor_3.tres" id="15_f3"]
+[ext_resource type="Script" path="res://ui/minimap.gd" id="16_minimap"]
+
+[sub_resource type="Environment" id="env"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.04, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.66, 0.72, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
+[node name="Bunker" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.556670, 0, 8, 0)
+light_energy = 1.0
+shadow_enabled = true
+
+[node name="IsoCamera" type="Camera3D" parent="."]
+projection = 1
+size = 14.0
+script = ExtResource("1_cam")
+settings = ExtResource("2_camdata")
+target_path = NodePath("../Player")
+
+[node name="Player" parent="." instance=ExtResource("3_agent")]
+camera_path = NodePath("../IsoCamera")
+tag = "1F"
+
+[node name="Squad" type="Node3D" parent="."]
+script = ExtResource("8_squad")
+data = ExtResource("9_squaddata")
+brain = ExtResource("10_brain")
+
+[node name="TouchLayer" parent="." instance=ExtResource("4_touch")]
+
+[node name="Shop" type="Node3D" parent="."]
+script = ExtResource("6_shop")
+data = ExtResource("7_shopdata")
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("11_director")
+player_path = NodePath("../Player")
+shop_path = NodePath("../Shop")
+squad_path = NodePath("../Squad")
+floors = Array[ExtResource("12_floor")]([ExtResource("13_f1"), ExtResource("14_f2"), ExtResource("15_f3")])
+
+[node name="CombatHud" parent="." instance=ExtResource("5_hud")]
+player_path = NodePath("../Player")
+director_path = NodePath("../Director")
+
+[node name="Minimap" type="Control" parent="CombatHud"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -180.0
+offset_top = 66.0
+offset_right = -24.0
+offset_bottom = 160.0
+mouse_filter = 2
+script = ExtResource("16_minimap")
+director_path = NodePath("../../Director")

@@ -20,6 +20,11 @@ var members: Array[AgentCube] = []
 var control: SquadControl = SquadControl.new()
 var orders: SquadOrders = SquadOrders.new()
 
+## Onde o módulo de equipe precisa de cada número; a IA dele vai até lá.
+var duties: Dictionary[int, Vector3] = {}
+## Perigo marcado no chão (x, z) e o raio dele; a IA sai de dentro. Raio 0 = nenhum.
+var hazard: Vector3 = Vector3.ZERO
+var hazard_radius: float = 0.0
 ## O jogador escolheu a formação; a IA do 1 não troca mais nesta missão.
 var formation_chosen: bool = false
 
@@ -53,6 +58,11 @@ func assemble(player_agent: AgentCube) -> void:
 		_enlist(ally, slot)
 		_slots.append(ally)
 		slot += 1
+	# Colega não tranca a passagem: um atravessa o outro, e a IA só se afasta aos poucos.
+	for agent: AgentCube in members:
+		for other: AgentCube in members:
+			if other != agent:
+				agent.add_collision_exception_with(other)
 	control.setup(self)
 	add_child(control)
 	orders.setup(self)
@@ -128,7 +138,8 @@ func slot_spot(agent: AgentCube) -> Vector3:
 	var offset: Vector3 = formation().slots[maxi(_slots.find(agent), 0)]
 	if orders.kind == SquadOrders.Kind.RETREAT:
 		offset *= data.retreat_scale
-	return center + Basis.looking_at(_heading, Vector3.UP) * offset
+	var spot: Vector3 = center + Basis.looking_at(_heading, Vector3.UP) * offset
+	return PathGrid.current.free_spot(center, spot) if PathGrid.current else spot
 
 
 func in_place(agent: AgentCube) -> bool:
@@ -304,5 +315,7 @@ func _in_combat() -> bool:
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var body: Damageable = node as Damageable
 		if body and body.team == Damageable.Team.ENEMY and body.is_alive():
-			return true
+			var enemy: EnemyCube = body.get_parent() as EnemyCube
+			if enemy == null or not enemy.asleep:
+				return true
 	return false

@@ -4,6 +4,9 @@ extends CharacterBody3D
 ## em círculo (pancada) ou em faixa (investida), parada desde o aviso; ou marca um alvo só,
 ## que a mira segue até o bote. O dano só cai quando o aviso termina.
 
+## Acordou: os outros da mesma sala acordam junto.
+signal woke
+
 const SPARK_COLOR: Color = Color(1.0, 0.2, 0.12, 1.0)
 ## Meio corpo de um agente: a investida acerta no contato, antes de empurrar.
 const AGENT_HALF: float = 0.5
@@ -25,6 +28,8 @@ const SHELTER_GAP: float = 2.0
 const SHELTER_REACH: float = 12.0
 const SEQUENCE_DASH: float = 7.0
 const SEQUENCE_STEP: float = 0.9
+## Dormindo, percebe a equipe a esta distância, sem parede no meio.
+const WAKE_DISTANCE: float = 6.5
 const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 
 @export var stats: EnemyStats
@@ -35,6 +40,8 @@ const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 
 var hitstop: HitstopClock = HitstopClock.new()
 var mutation: EnemyMutation
+## Parado no lugar até perceber a equipe ou apanhar.
+var asleep: bool = false
 
 var _guard: WallGuard = WallGuard.new()
 var _attacks: Array[AttackData] = []
@@ -199,6 +206,10 @@ func _physics_process(delta: float) -> void:
 		_spawn_left -= 1
 		set_pose(Vector3.ONE * (1.0 - float(_spawn_left) / SPAWN_FRAMES))
 		return
+	if asleep:
+		if Engine.get_physics_frames() % 10 == 0 and _notices_team():
+			wake()
+		return
 	if mutation.is_roaring():
 		_damageable.weakness = EnemyMutation.DATA.roar_weakness
 		velocity = velocity.move_toward(Vector3.ZERO, stats.acceleration * delta)
@@ -217,6 +228,10 @@ func _physics_process(delta: float) -> void:
 		velocity = _pounce
 		move_and_slide()
 		return
+	_move(delta)
+
+
+func _move(delta: float) -> void:
 	if hitstop.tick():
 		return
 	var wanted: Vector3 = Vector3.ZERO
@@ -239,6 +254,32 @@ func _physics_process(delta: float) -> void:
 
 func is_alive() -> bool:
 	return _damageable.is_alive()
+
+
+## Já está no lugar quando a sala é aberta, virado para qualquer lado.
+func place_asleep(yaw: float) -> void:
+	asleep = true
+	_spawn_left = 0
+	set_pose(Vector3.ONE)
+	_body.rotation.y = yaw
+	_yaw = yaw
+
+
+func wake() -> void:
+	if not asleep:
+		return
+	asleep = false
+	woke.emit()
+
+
+func _notices_team() -> bool:
+	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
+	var target: Damageable = nearest_agent(global_position, nodes, WAKE_DISTANCE)
+	if target == null:
+		return false
+	var to: Vector3 = target.body().global_position - global_position
+	to.y = 0.0
+	return _wall_distance(to.normalized(), to.length()) >= to.length()
 
 
 func can_mutate() -> bool:
@@ -617,6 +658,7 @@ func _on_struck(_target_hit: Damageable) -> void:
 
 
 func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
+	wake()
 	hitstop.add_frames(hit.hitstop_frames)
 	velocity += direction * hit.knockback * stats.knockback_taken
 	_flash.flash()

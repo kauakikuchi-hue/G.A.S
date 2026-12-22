@@ -9,6 +9,8 @@ const PERSONAL_SPACE: float = 1.3
 var data: BrainData
 ## Joga também pelo agente do jogador (simulação de missão).
 var plays_for_player: bool = false
+## Para onde ir quando joga pelo jogador e não há luta (simulação).
+var errand: Vector3 = Vector3.INF
 
 var _squad: Squad
 var _target: Damageable
@@ -55,8 +57,20 @@ func _physics_process(_delta: float) -> void:
 	_use_ability()
 	var left: int = _find_threat()
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
+	var fleeing: Vector3 = _leave_hazard()
+	if fleeing != Vector3.ZERO:
+		goal = fleeing
 	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
 	_shoot(left >= 0)
+
+
+## Para fora do perigo marcado no chão; zero se o agente já está fora.
+func _leave_hazard() -> Vector3:
+	var away: Vector3 = _agent.global_position - _squad.hazard
+	away.y = 0.0
+	if away.length() > _squad.hazard_radius + 0.7 or _squad.hazard_radius <= 0.0:
+		return Vector3.ZERO
+	return away.normalized() if away.length() > 0.05 else Vector3.RIGHT
 
 
 func _is_controlled() -> bool:
@@ -157,7 +171,11 @@ func _travel() -> Vector3:
 		_busy_reviving = here.distance_to(fallen.global_position) < 3.0
 		return _go_to(fallen.global_position, 1.0)
 	var spot: Vector3 = _squad.slot_spot(_agent)
+	if not _is_controlled() and _squad.duties.has(_agent.number()):
+		return _go_to(_squad.duties[_agent.number()], 0.4)
 	if _is_controlled():
+		if _target == null and errand.is_finite():
+			return _go_to(errand, 0.5)
 		return _fight_position(here, true) if _target else Vector3.ZERO
 	var away: float = here.distance_to(spot)
 	if away > _squad.orders.leash():
@@ -184,7 +202,7 @@ func _fight_position(here: Vector3, chase: bool) -> Vector3:
 	var wanted: float = _agent.shot.magazine.data.ai_distance
 	if _target.blocks(dir):
 		return (side + dir * 0.2).normalized()
-	if dist < wanted - 1.5:
+	if dist < wanted - 1.5 and _aim.can_see(_target.body()):
 		return (side * 0.7 - dir).normalized()
 	if chase and (dist > wanted + 1.0 or not _aim.can_see(_target.body())):
 		return _steer.steer(_agent, dir, dist, 0.45)

@@ -1,5 +1,5 @@
 class_name DevourerData
-extends Resource
+extends BossData
 ## Números do Devorador e do mini-chefe que ele vira. Valores reais em data/devourer.tres.
 
 @export_group("Fome")
@@ -20,8 +20,6 @@ extends Resource
 @export var speed_gain: float = 1.1
 @export var guard_deg: float = 130.0
 @export var guard_turn_deg: float = 150.0
-## Quadros lento de quem apanha dele, se ele comeu um controlador.
-@export var grip_frames: int = 75
 ## Quanto do dinheiro da presa ele guarda.
 @export var money_gain: float = 2.0
 @export var charge: AttackData
@@ -31,23 +29,3 @@ extends Resource
 @export var boss_health: float = 1200.0
 @export var boss_speed: float = 3.8
 @export var boss_money: int = 60
-@export var phase_two_at: float = 0.5
-@export var phase_one: Array[AttackData] = []
-@export var phase_two: Array[AttackData] = []
-## Sequência: o último golpe sorteia uma destas preparações.
-@export var combo: Array[AttackData] = []
-@export var endings: PackedInt32Array = [22, 52]
-
-@export_group("Postura")
-@export var posture: float = 100.0
-@export var posture_drain: float = 8.0
-@export var posture_heavy: float = 20.0
-@export var posture_back: float = 6.0
-## Sobrecarga do 3: em vez de paralisar, enche isto.
-@export var posture_stun: float = 40.0
-@export var kneel_frames: int = 180
-
-@export_group("Pune descuido")
-@export var punish: AttackData
-@export var punish_wait: int = 300
-@export var punish_reach: float = 9.0

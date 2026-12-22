@@ -55,6 +55,7 @@ material = SubResource("mat_visor")
 size = Vector3(0.5, 0.18, 0.08)
 
 [node name="AgentCube" type="CharacterBody3D"]
+wall_min_slide_angle = 0.0
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_agent")

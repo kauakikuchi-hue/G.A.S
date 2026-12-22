@@ -5,7 +5,7 @@ extends RefCounted
 ## Vazia, o agente entra como a cena o montou.
 
 const LOBBY: String = "res://levels/lobby/lobby.tscn"
-const MISSION: String = "res://levels/test_room.tscn"
+const MISSION: String = "res://levels/bunker/bunker.tscn"
 
 static var _has_data: bool = false
 static var _tag: String = ""
@@ -113,6 +113,21 @@ static func finish_mission(agent: AgentCube, won: bool, casualties: int) -> void
 	if letter != grade.letter:
 		_promoted_from = grade.letter
 		agent.become("%d%s" % [agent.number(), letter])
+
+
+## Fim da missão, ganha ou perdida: paga, dá os pontos e volta ao clube.
+static func leave_mission(map: Node, player: AgentCube, squad: Squad, won: bool) -> void:
+	var lost: int = squad.casualties() if squad else int(not won)
+	if player.is_down():
+		player.get_up(1.0)
+		player.wallet.inherit(player.stats.money_kept)
+		player.new_recruit()
+	if won and squad:
+		for agent: AgentCube in squad.members:
+			if not squad.is_lost(agent):
+				agent.skills.learned.points += 1
+	finish_mission(player, won, lost)
+	travel(map, player, LOBBY, squad)
 
 
 ## Letra antiga, uma vez só, para o clube mostrar a troca. Vazio = não houve promoção.

@@ -363,3 +363,13 @@ O dono aprovou o modelo do agente 2 (22/12/2026).
 Animações importadas a 60 quadros por segundo: `animation/fps=60` no `.import` de cada personagem. O padrão do Godot (30) deixava o movimento travado (22/12/2026).
 
 Rifle do agente 2 aumentado em 10% a pedido do dono. O dono aprovou tudo daqui em diante e autorizou gastar os créditos da Tripo (saldo existente) em personagens e monstros, seguindo o GDD até o fim sem parar; relatório no final (22/12/2026).
+
+## Bunker de três andares (22/12/2026)
+
+A missão agora é o bunker (`levels/bunker/`). Um robô (`tools/sim_bunker.gd`) joga a missão inteira e mede tempo, dano por tipo de golpe e onde alguém trava. Correções que vieram dele:
+
+- Colegas não se trancam mais na passagem: um atravessa o outro.
+- Agentes e monstros deslizam na parede em qualquer ângulo.
+- A IA sai de dentro do perigo marcado no chão (descarga do alagamento).
+- O atirador da equipe avança quando há parede entre ele e o alvo, em vez de recuar.
+- O elevador devolve 60 de vida a quem está de pé. Quem morreu de vez não é reposto na missão, como no GDD.

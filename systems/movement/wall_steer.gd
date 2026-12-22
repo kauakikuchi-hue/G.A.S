@@ -1,18 +1,30 @@
 class_name WallSteer
 extends RefCounted
 ## Desvio simples de parede: escorrega sempre para o mesmo lado até o corpo inteiro ter
-## caminho livre, não só o centro dele.
+## caminho livre, não só o centro dele. Num mapa com caminhos (PathGrid), segue o caminho.
 
 const WALLS: int = 1
 const HEIGHT: Vector3 = Vector3(0.0, 0.5, 0.0)
+## Quadros até refazer o caminho, mesmo com o destino parado.
+const REPATH: int = 150
+const GOAL_SLACK: float = 1.0
+const LOOK_AHEAD: int = 8
+const LOOK_EVERY: int = 6
 
 var _side: float = 0.0
+var _way: PackedVector3Array = PackedVector3Array()
+var _goal: Vector3 = Vector3.INF
+var _look_at: int = 0
+var _repath_at: int = 0
 
 
 func steer(body: CharacterBody3D, dir: Vector3, distance: float, half_width: float) -> Vector3:
 	if _is_clear(body, dir, distance, half_width):
 		_side = 0.0
+		_way.clear()
 		return dir
+	if PathGrid.current:
+		return _follow_way(body, body.global_position + dir * distance, half_width)
 	if not body.is_on_wall():
 		return dir
 	var normal: Vector3 = body.get_wall_normal()
@@ -20,6 +32,35 @@ func steer(body: CharacterBody3D, dir: Vector3, distance: float, half_width: flo
 	if _side == 0.0:
 		_side = 1.0 if along.dot(dir) >= 0.0 else -1.0
 	return (along * _side - normal * 0.25).normalized()
+
+
+## Segue o caminho guardado, sempre para o ponto mais longe que dá para alcançar em linha
+## reta. Só refaz quando o destino muda, senão dois caminhos iguais fazem ir e voltar.
+func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vector3:
+	var here: Vector3 = body.global_position
+	var now: int = Engine.get_physics_frames()
+	if _way.is_empty() or now >= _repath_at or _goal.distance_to(goal) > GOAL_SLACK:
+		_way = PathGrid.current.way(here, goal)
+		_goal = goal
+		_repath_at = now + REPATH
+		_look_at = 0
+	if _way.is_empty():
+		return Vector3(goal.x - here.x, 0.0, goal.z - here.z).normalized()
+	if now >= _look_at:
+		_look_at = now + LOOK_EVERY
+		for i: int in range(mini(LOOK_AHEAD, _way.size()) - 1, 0, -1):
+			var to: Vector3 = _way[i] - here
+			to.y = 0.0
+			if _is_clear(body, to.normalized(), to.length(), half_width):
+				_way = _way.slice(i)
+				break
+	var step: Vector3 = _way[0] - here
+	step.y = 0.0
+	if step.length() < 0.3 and _way.size() > 1:
+		_way = _way.slice(1)
+		step = _way[0] - here
+		step.y = 0.0
+	return step.normalized()
 
 
 func _is_clear(body: CharacterBody3D, dir: Vector3, distance: float, half_width: float) -> bool:

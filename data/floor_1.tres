@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FloorData" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_henchman_small.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "ANDAR 1"
+room_count = 11
+groups = PackedStringArray("pp", "ppp", "ppa", "pppa", "ppi", "pppaa", "ppii", "ppica", "ppiab")
+boss = ExtResource("2")
+mishaps = 1
+modules = Array[StringName]([&"wounded"])
+gate = "senha"
+heal_on_clear = 25.0

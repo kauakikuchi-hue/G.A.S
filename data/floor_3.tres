@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FloorData" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_henchman_big.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "ANDAR 3"
+room_count = 11
+groups = PackedStringArray("ppai", "pba", "ppic", "ppaii", "pbac", "ppbi", "dppia", "ppbai", "bbaaci", "pppbbac")
+boss = ExtResource("2")
+mishaps = 2
+modules = Array[StringName]([&"wounded"])
+gate = "nenhuma"
+heal_on_clear = 25.0
+floor_a = Color(0.52, 0.45, 0.42, 1)
+floor_b = Color(0.47, 0.4, 0.38, 1)
+seam = Color(0.18, 0.14, 0.14, 1)
+wall = Color(0.42, 0.37, 0.35, 1)
+wall_top = Color(0.56, 0.49, 0.46, 1)
+band = Color(0.3, 0.2, 0.18, 1)
+grime = 0.6
+flesh = 0.6
+ambient = Color(0.66, 0.6, 0.58, 1)
+ambient_energy = 0.8
+sun = Color(1, 0.9, 0.84, 1)
+sun_energy = 0.95
+flesh_color = Color(0.4, 0.27, 0.25, 1)

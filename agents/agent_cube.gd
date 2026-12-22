@@ -37,6 +37,8 @@ var move_intent: Vector3 = Vector3.ZERO
 var waits_for_medic: bool = false
 ## Velocidade a mais pela formação do líder.
 var squad_speed: float = 1.0
+## Velocidade a mais ou a menos por causa do chão (água).
+var ground_speed: float = 1.0
 ## Velocidade somada por fora (passo à frente do golpe, empurrão).
 var extra_velocity: Vector3 = Vector3.ZERO
 
@@ -92,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir: Vector3 = input_direction()
 	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * speed_multiplier
-	wanted *= _reload_slow() * squad_speed * gas.state.speed() * bind.speed()
+	wanted *= _reload_slow() * squad_speed * ground_speed * gas.state.speed() * bind.speed()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)

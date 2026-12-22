@@ -278,14 +278,4 @@ func _leave() -> void:
 	wave = 0
 	if _squad:
 		_squad.control.leave_fallen()
-	var lost: int = _squad.casualties() if _squad else int(not won)
-	if _player.is_down():
-		_player.get_up(1.0)
-		_player.wallet.inherit(_player.stats.money_kept)
-		_player.new_recruit()
-	if won and _squad:
-		for agent: AgentCube in _squad.members:
-			if not _squad.is_lost(agent):
-				agent.skills.learned.points += 1
-	Session.finish_mission(_player, won, lost)
-	Session.travel(get_parent(), _player, Session.LOBBY, _squad)
+	Session.leave_mission(get_parent(), _player, _squad, won)
