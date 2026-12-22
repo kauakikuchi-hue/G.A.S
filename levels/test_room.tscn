@@ -102,4 +102,9 @@ material = SubResource("mat_wall")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 camera_path = NodePath("../IsoCamera")
 
+[node name="Ally" parent="." instance=ExtResource("4_agent")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 4.5)
+is_player = false
+tag = "2B"
+
 [node name="TouchLayer" parent="." instance=ExtResource("5_touch")]

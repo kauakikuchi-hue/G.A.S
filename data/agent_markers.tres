@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MarkerSettings" format=3]
+
+[ext_resource type="Script" path="res://agents/marker_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+player_color = Color(0.95, 0.95, 0.92, 1)
+ally_color = Color(0.55, 0.85, 0.6, 1)
+ring_radius = 0.8
+ally_width = 0.06
+player_width = 0.12
+marker_height = 1.6
+tag_font_size = 80

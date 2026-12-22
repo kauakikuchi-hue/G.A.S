@@ -5,11 +5,14 @@ extends CharacterBody3D
 @export var stats: AgentStats
 @export var camera_path: NodePath
 @export var is_player: bool = true
+## Número e nota do agente, ex.: "1A".
+@export var tag: String = "1A"
 
 var _camera: IsoCamera
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
 @onready var _body: Node3D = $Body
+@onready var _marker: AgentMarker = $Marker
 
 
 func _ready() -> void:
@@ -17,6 +20,7 @@ func _ready() -> void:
 		stats = AgentStats.new()
 	if not camera_path.is_empty():
 		_camera = get_node_or_null(camera_path) as IsoCamera
+	_marker.setup(is_player, tag)
 
 
 func _physics_process(delta: float) -> void:
