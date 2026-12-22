@@ -16,3 +16,4 @@
 | `art_source/agente_1/anim/hurt.glb` | Tripo Studio (assinatura do dono) | Animação pronta `preset:biped:hurt` no esqueleto do agente 1; sentado e ferido; não é mais usado: pernas atravessadas | 22/12/2026 |
 | `art_source/pistola/pistola.glb` | Blender 5.2, feita por código | Gerada por `art_source/pistola/pistola.py`; desenho próprio, sem marca nem modelo real; 848 triângulos. No jogo como `agents/weapons/pistol.glb` (cópia) | 22/12/2026 |
 | `art_source/agente_2/tpose.png` | Codex (geração de imagem) | A partir de `references/recortes/agente_2.png` e de `art_source/agente_1/tpose.png`; prompt em `art_source/agente_2/prompt_tpose.txt` | 22/12/2026 |
+| `art_source/agente_2/agente_2_rig_godot.glb` | Corpo, esqueleto e animações do agente 1 (Tripo Studio + código); número e capa feitos por código no Blender | Montado por `art_source/agente_2/montar.py`; o "2" vem de `tpose.png`; 9.755 triângulos; nove ossos na capa. Ainda fora do jogo | 22/12/2026 |
