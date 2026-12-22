@@ -17,3 +17,4 @@ knockback = 17.0
 move_multiplier = 0.0
 lunge_speed = 0.0
 hurts_mutants = true
+death = 1

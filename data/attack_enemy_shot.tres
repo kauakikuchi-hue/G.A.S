@@ -19,3 +19,4 @@ lunge_speed = 0.0
 lock_frames = 22
 ground_mark = false
 is_shot = true
+death = 2

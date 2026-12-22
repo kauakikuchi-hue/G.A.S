@@ -22,6 +22,9 @@ const HEAVY_DOOR_FRAMES: float = 420.0
 const GATE_VISITORS: int = 4
 ## Vida que a parada no elevador devolve.
 const REST_HEAL: float = 60.0
+const SPOTLIGHT_FRAMES: int = 260
+## Da queda do último agente até a kill cam.
+const FALL_FRAMES: int = 60
 const LEAVE_FRAMES: int = 100
 const ALARM_COLOR: Color = Color(0.95, 0.2, 0.15)
 
@@ -38,6 +41,7 @@ var won: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var code: Array[int] = [1, 1, 1]
 var boss: EnemyCube
+var fight: FinalFight
 var mishaps: Array[Mishap] = []
 
 var _home: Dictionary[EnemyCube, Vector2i] = {}
@@ -48,6 +52,8 @@ var _leave_left: int = 0
 var _offset: int = 0
 var _power: bool = true
 var _lamps: Array[OmniLight3D] = []
+var _last_blow: AttackData.Death = AttackData.Death.BITE
+var _show: KillCam
 var _fade: ColorRect = ColorRect.new()
 
 @onready var squad: Squad = get_node(squad_path)
@@ -66,6 +72,7 @@ func _ready() -> void:
 	squad.control_changed.connect(_on_control_changed)
 	for agent: AgentCube in squad.members:
 		_add_lamp(agent)
+		agent.damageable.damaged.connect(_remember_blow)
 	start_floor(0)
 
 
@@ -112,6 +119,16 @@ func data_now() -> FloorData:
 ## Loja aberta, saindo ou lutando com o chefe: o vilão espera.
 func is_resting() -> bool:
 	return stage != Stage.EXPLORE or _boss_awake()
+
+
+## Água no chão: parada ou do alagamento.
+func has_water() -> bool:
+	if data_now().wet:
+		return true
+	for mishap: Mishap in mishaps:
+		if mishap is MishapFlood and mishap.is_running():
+			return true
+	return false
 
 
 func alive_count() -> int:
@@ -282,6 +299,11 @@ func _place_boss() -> void:
 	boss = data.boss.instantiate() as EnemyCube
 	_enlist(boss, plan.exit, map.spots(plan.exit, "s")[0], true)
 	boss.woke.connect(_begin_boss)
+	if data.gate == "heroi":
+		fight = FinalFight.new()
+		fight.setup(self, boss as EnemyBoss, plan.exit)
+		fight.hero_arrived.connect(_on_hero_arrived)
+		add_child(fight)
 
 
 ## O capanga viu a equipe: a sala fecha com todos dentro.
@@ -361,9 +383,20 @@ func _open_shop() -> void:
 	_shop.open(squad.player, "DESCER", squad.standing())
 
 
+func _on_hero_arrived(data: HeroData) -> void:
+	announced.emit(data.display_name.to_upper() + "!")
+
+
+## O herói fica com o holofote; quem fez o trabalho sai pelos fundos.
 func _win() -> void:
 	won = true
 	_leave_left = LEAVE_FRAMES
+	if fight and fight.hero:
+		_leave_left = SPOTLIGHT_FRAMES
+		fight.hero.celebrate()
+		if _player.camera:
+			squad.player.camera.follow(fight.hero)
+		announced.emit("%s SALVOU O DIA" % fight.hero.data.display_name.to_upper())
 	stage = Stage.LEAVING
 
 
@@ -372,8 +405,12 @@ func _fail() -> void:
 		return
 	won = false
 	_shop.close()
-	_leave_left = LEAVE_FRAMES
+	_leave_left = LEAVE_FRAMES + FALL_FRAMES
 	stage = Stage.LEAVING
+
+
+func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
+	_last_blow = attack.death
 
 
 func _physics_process(_delta: float) -> void:
@@ -388,7 +425,11 @@ func _physics_process(_delta: float) -> void:
 				start_floor(floor_index + 1)
 				_fade_in()
 		Stage.LEAVING:
+			if is_instance_valid(_show):
+				return
 			_leave_left -= 1
+			if _leave_left == LEAVE_FRAMES and not won and GameSettings.value("kill_cam"):
+				_show = KillCam.play(self, _last_blow)
 			_fade.color.a = 1.0 - clampf(_leave_left / 40.0, 0.0, 1.0)
 			if _leave_left == 0:
 				squad.control.leave_fallen()

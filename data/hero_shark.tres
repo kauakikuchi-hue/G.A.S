@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://heroes/hero_data.gd" id="1"]
+[ext_resource type="Script" path="res://heroes/hero_shark.gd" id="2"]
+[ext_resource type="Resource" path="res://data/attack_hero_shark.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Shark"
+pitch = "melhor na água"
+script_path = ExtResource("2")
+strike = ExtResource("3")
+color = Color(0.12, 0.32, 0.85, 1)
+accent = Color(0.92, 0.95, 1, 1)
+speed = 8.0
+strike_wait = 240

@@ -22,3 +22,4 @@
 | `agents/agent_4/agent_4.glb`, `agents/agent_3/agent_3_skin.jpg`, `agents/agent_5/agent_5_skin.jpg` | Corpo do agente 1 (Tripo) com outro número | `art_source/equipe/montar.py` | 22/12/2026 |
 | `agents/agent_3/radio.glb`, `agents/agent_5/medic_bag.glb`, `agents/weapons/assault_rifle.glb` | Feitos por código no Blender, desenho próprio | `art_source/equipe/` | 22/12/2026 |
 | `third_party/kenney_space_station/` e `third_party/kenney_factory/` | Kenney (CC0), pacotes baixados pelo dono em `KENNEY/` | Computadores, camas, máquinas, caixas e alavancas do bunker; as cores do andar são aplicadas por `levels/bunker/bunker_solid.gdshader` | 22/12/2026 |
+| `third_party/kenney_mini_characters/` | Kenney (CC0), pacote baixado pelo dono em `KENNEY/` | Três civis reféns, com as animações do pacote | 22/12/2026 |

@@ -17,3 +17,4 @@ knockback = 9.0
 move_multiplier = 0.0
 lunge_speed = 0.0
 ground_mark = false
+death = 3

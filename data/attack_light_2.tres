@@ -16,3 +16,4 @@ shake_trauma = 0.42
 knockback = 5.0
 move_multiplier = 0.35
 lunge_speed = 4.0
+death = 5

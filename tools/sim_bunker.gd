@@ -2,7 +2,7 @@ extends SceneTree
 ## Um robô joga o bunker inteiro sem janela e imprime tempo, quedas e onde travou.
 ## Uso: godot --headless --fixed-fps 60 --path . -s res://tools/sim_bunker.gd -- 1 F
 ## (semente, letra). Com uma pasta no fim e janela aberta, grava telas nela;
-## um número depois dela começa nesse andar.
+## um número depois dela começa nesse andar, e "chefe" depois vai direto ao chefe.
 
 const MAX_FRAMES: int = 60 * 60 * 50
 const STUCK: int = 60 * 45
@@ -34,6 +34,8 @@ func _go() -> void:
 	_squad = _d.squad
 	if a.size() > 3:
 		_d.start_floor(int(a[3]) - 1)
+	if a.size() > 4:
+		_skip_to_exit()
 	for agent: AgentCube in _squad.members:
 		agent.damageable.damaged.connect(_on_hurt)
 	var frames: int = 0
@@ -43,6 +45,7 @@ func _go() -> void:
 	var alive: int = 0
 	var spot: Vector3 = Vector3.ZERO
 	var result: String = "TEMPO"
+	var hero: String = ""
 	while frames < MAX_FRAMES:
 		await physics_frame
 		frames += 1
@@ -60,6 +63,8 @@ func _go() -> void:
 			_note(last_floor, frames - floor_at)
 			floor_at = frames
 			last_floor = _d.floor_index
+		if _d.fight and _d.fight.hero and hero.is_empty():
+			hero = " heroi=%s aos %ds" % [_d.fight.hero.data.display_name, (frames - floor_at) / 60]
 		if _d.stage == BunkerDirector.Stage.LEAVING:
 			result = "VENCEU" if _d.won else "PERDEU"
 			break
@@ -78,8 +83,19 @@ func _go() -> void:
 			result += _why()
 			break
 	_note(last_floor, frames - floor_at)
-	print("SIM ", a, " ", result, " ", frames / 3600, "min $", _squad.player.wallet.money, _log)
+	print(
+		"SIM ", a, " ", result, " ", frames / 3600, "min $", _squad.player.wallet.money, _log, hero
+	)
 	quit()
+
+
+## Pula direto para a sala do chefe.
+func _skip_to_exit() -> void:
+	var map: FloorMap = _d.map
+	map.open_room(_d.plan.exit)
+	var at: Vector3 = FloorMap.center_of(_d.plan.exit) + Vector3(0.0, 0.0, 5.8)
+	for agent: AgentCube in _squad.members:
+		agent.global_position = at + Vector3(randf() - 0.5, 0.0, randf() - 0.5)
 
 
 func _why() -> String:

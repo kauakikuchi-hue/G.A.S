@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://heroes/hero_data.gd" id="1"]
+[ext_resource type="Script" path="res://heroes/hero_meteor.gd" id="2"]
+[ext_resource type="Resource" path="res://data/attack_hero_meteor.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Meteoro"
+pitch = "resolve tudo"
+script_path = ExtResource("2")
+strike = ExtResource("3")
+color = Color(1, 0.45, 0.08, 1)
+accent = Color(1, 0.8, 0.2, 1)
+unlock_letter = "C"

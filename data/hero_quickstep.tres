@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HeroData" format=3]
+
+[ext_resource type="Script" path="res://heroes/hero_data.gd" id="1"]
+[ext_resource type="Script" path="res://heroes/hero_quickstep.gd" id="2"]
+[ext_resource type="Resource" path="res://data/attack_hero_quickstep.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Quickstep"
+pitch = "salva quem está em perigo"
+script_path = ExtResource("2")
+strike = ExtResource("3")
+color = Color(0.66, 0.95, 0.12, 1)
+accent = Color(0.15, 0.75, 0.95, 1)
+speed = 12.0
+strike_wait = 85

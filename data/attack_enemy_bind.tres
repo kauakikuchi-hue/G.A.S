@@ -17,3 +17,4 @@ knockback = 7.0
 move_multiplier = 0.0
 lunge_speed = 0.0
 lock_frames = 24
+death = 4

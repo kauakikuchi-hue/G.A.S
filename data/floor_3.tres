@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="FloorData" format=3]
 
 [ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://enemies/enemy_henchman_big.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_villain.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -11,7 +11,7 @@ groups = PackedStringArray("ppai", "pba", "ppic", "ppaii", "pbac", "ppbi", "dppi
 boss = ExtResource("2")
 mishaps = 2
 modules = Array[StringName]([&"wounded"])
-gate = "nenhuma"
+gate = "heroi"
 heal_on_clear = 25.0
 floor_a = Color(0.52, 0.45, 0.42, 1)
 floor_b = Color(0.47, 0.4, 0.38, 1)

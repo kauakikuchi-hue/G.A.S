@@ -17,3 +17,4 @@ knockback = 8.0
 move_multiplier = 0.0
 lunge_speed = 0.0
 start_distance = 11.0
+death = 3

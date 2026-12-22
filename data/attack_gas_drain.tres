@@ -11,3 +11,4 @@ hitstop_frames = 0
 shake_trauma = 0.0
 knockback = 0.0
 staggers = false
+death = 4

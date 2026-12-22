@@ -17,3 +17,4 @@ knockback = 14.0
 move_multiplier = 0.1
 lunge_speed = 6.0
 staggers = true
+death = 5

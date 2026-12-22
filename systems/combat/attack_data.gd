@@ -2,6 +2,9 @@ class_name AttackData
 extends Resource
 ## Tabela de um golpe, em quadros de física (60 por segundo). Valores reais em data/.
 
+## Como a kill cam mostra quem morre deste golpe.
+enum Death { BITE, FLAT, HOLE, SWALLOW, ZAP, FRIEND, METEOR }
+
 ## Quadros de preparação antes de o golpe valer.
 @export var startup_frames: int = 4
 ## Quadros em que o golpe acerta.
@@ -42,6 +45,7 @@ extends Resource
 @export var is_shot: bool = false
 ## Golpe de inimigo que também fere outros mutantes no caminho.
 @export var hurts_mutants: bool = false
+@export var death: Death = Death.BITE
 
 
 ## Golpe pesado pela regra da aba Qualidade (6 a 10 quadros de hitstop).

@@ -59,6 +59,12 @@ func stun(frames: int) -> void:
 		_kneel()
 
 
+## Preso pelo herói: aberto e sem agir por estes quadros.
+func pin(frames: int) -> void:
+	_kneel_left = frames
+	super.stun(frames)
+
+
 func _chase() -> Vector3:
 	if _boss and _punish_wait == 0 and _punish_careless():
 		return Vector3.ZERO

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BossData" format=3]
+
+[ext_resource type="Script" path="res://enemies/boss_data.gd" id="1"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_a.tres" id="3"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_b.tres" id="4"]
+[ext_resource type="Resource" path="res://data/attack_boss_combo_c.tres" id="5"]
+[ext_resource type="Resource" path="res://data/attack_boss_punish.tres" id="6"]
+[ext_resource type="Resource" path="res://data/attack_boss_slam.tres" id="7"]
+[ext_resource type="Resource" path="res://data/attack_boss_wave.tres" id="8"]
+[ext_resource type="Resource" path="res://data/attack_devourer_spit.tres" id="9"]
+[ext_resource type="Resource" path="res://data/attack_boss_leap.tres" id="10"]
+[ext_resource type="Resource" path="res://data/attack_enemy_charge.tres" id="11"]
+
+[resource]
+script = ExtResource("1")
+phase_one = Array[ExtResource("2")]([ExtResource("7"), ExtResource("11")])
+phase_two = Array[ExtResource("2")]([ExtResource("8"), ExtResource("10"), ExtResource("7")])
+traits = Array[ExtResource("2")]([ExtResource("9")])
+combo = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+punish = ExtResource("6")
+phase_two_at = 0.5
+endings = PackedInt32Array(26, 56)
+punish_wait = 240
+posture = 140.0

@@ -19,3 +19,4 @@ lunge_speed = 0.0
 tracks_target = true
 lock_frames = 9
 start_distance = 9.0
+death = 3
