@@ -14,3 +14,4 @@
 | `art_source/agente_1/anim/shoot.glb` | Tripo Studio (assinatura do dono) | Animação pronta `preset:biped:shoot` no esqueleto do agente 1; tiro; não é mais usado: ajoelhado e com a arma torta | 22/12/2026 |
 | `art_source/agente_1/anim/fall.glb` | Tripo Studio (assinatura do dono) | Animação pronta `preset:biped:fall` no esqueleto do agente 1; morte; usa os quadros 0 a 66 | 22/12/2026 |
 | `art_source/agente_1/anim/hurt.glb` | Tripo Studio (assinatura do dono) | Animação pronta `preset:biped:hurt` no esqueleto do agente 1; sentado e ferido; não é mais usado: pernas atravessadas | 22/12/2026 |
+| `art_source/pistola/pistola.glb` | Blender 5.2, feita por código | Gerada por `art_source/pistola/pistola.py`; desenho próprio, sem marca nem modelo real; 848 triângulos. No jogo como `agents/weapons/pistol.glb` (cópia) | 22/12/2026 |
