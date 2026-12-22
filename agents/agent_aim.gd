@@ -65,12 +65,14 @@ func can_see(body: Node3D) -> bool:
 
 
 ## Primeira coisa que o tiro encontra nessa direção (vazio se nada).
-func cast(dir: Vector3, reach: float) -> Dictionary:
+func cast(dir: Vector3, reach: float, skip: Array[RID] = []) -> Dictionary:
 	var from: Vector3 = _agent.global_position + EYE
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		from, from + dir * reach
 	)
-	query.exclude = [_agent.get_rid()]
+	var ignored: Array[RID] = [_agent.get_rid()]
+	ignored.append_array(skip)
+	query.exclude = ignored
 	return _agent.get_world_3d().direct_space_state.intersect_ray(query)
 
 

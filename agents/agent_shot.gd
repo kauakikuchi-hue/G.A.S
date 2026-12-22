@@ -214,12 +214,30 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	var target: Damageable = AgentAim.damageable_of(hit)
 	var stopped: bool = target != null and shot.is_shot and target.blocks(dir)
 	if target:
-		target.take_hit(shot, dir, hit["position"])
+		target.take_hit(shot, dir, hit["position"], _agent.skills.power())
+	if target and not stopped:
+		_pierce(dir, hit)
 	if not hit.is_empty() and not stopped:
 		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
 	if _agent.get_camera():
 		_agent.get_camera().add_trauma(shot.shake_trauma, -dir)
+	_agent.skills.after_shot(target if not stopped else null)
 	fired.emit(target)
+
+
+## Caminho Longo alcance: segue pelos inimigos atrás do primeiro. Nunca chega em aliado.
+func _pierce(dir: Vector3, first: Dictionary) -> void:
+	var skip: Array[RID] = []
+	var hit: Dictionary = first
+	for i: int in int(_agent.skills.value(&"pierce")):
+		skip.append(hit["rid"])
+		hit = _aim.cast(dir, shot.reach, skip)
+		var target: Damageable = AgentAim.damageable_of(hit)
+		if target == null or target.team == Damageable.Team.AGENT or target.blocks(dir):
+			break
+		target.take_hit(shot, dir, hit["position"], _agent.skills.power())
+		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
+		_place_beam(dir, hit, 0.12)
 
 
 func _end_aim() -> void:

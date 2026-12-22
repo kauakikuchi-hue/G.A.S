@@ -35,6 +35,8 @@ var guard: Vector3 = Vector3.ZERO
 var guard_deg: float = 0.0
 
 var _attackers: Array[int] = []
+var _exposed: float = 1.0
+var _exposed_until: int = 0
 
 
 func _ready() -> void:
@@ -99,13 +101,27 @@ func blocks(direction: Vector3) -> bool:
 	return (-direction).angle_to(guard) <= deg_to_rad(guard_deg * 0.5)
 
 
-func take_hit(attack: AttackData, direction: Vector3, point: Vector3) -> void:
+## Marcado: sofre mais dano de todos por um tempo.
+func expose(multiplier: float, frames: int) -> void:
+	_exposed = multiplier
+	_exposed_until = Engine.get_physics_frames() + frames
+
+
+func is_exposed() -> bool:
+	return Engine.get_physics_frames() < _exposed_until
+
+
+## `power` multiplica o dano pelo que o atacante tem de bônus.
+func take_hit(attack: AttackData, direction: Vector3, point: Vector3, power: float = 1.0) -> void:
 	if not can_be_hit():
 		return
 	if attack.is_shot and blocks(direction):
 		blocked.emit(direction, point)
 		return
-	health = maxf(health - attack.damage * damage_multiplier * weakness, 0.0)
+	var amount: float = attack.damage * damage_multiplier * weakness * power
+	if is_exposed():
+		amount *= _exposed
+	health = maxf(health - amount, 0.0)
 	damaged.emit(attack, direction, point)
 	if not is_alive():
 		died.emit()

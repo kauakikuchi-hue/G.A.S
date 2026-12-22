@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 	var number: int = _squad.player.number()
 	_touch.visible = (
 		DisplayServer.is_touchscreen_available()
-		and (number == Squad.MEDIC or number == Squad.LEADER)
+		and (number == Squad.LEADER or _ability().has_wait())
 	)
 	queue_redraw()
 
@@ -37,6 +37,10 @@ func _input(event: InputEvent) -> void:
 			touch.position
 		):
 			_squad.control.take_number(number)
+
+
+func _ability() -> AgentAbility:
+	return _squad.player.get_node("Ability") as AgentAbility
 
 
 func _chip(number: int) -> Rect2:
@@ -75,9 +79,9 @@ func _draw() -> void:
 	draw_string(font, Vector2(0, 20), text, left, -1, 20, color)
 	draw_string_outline(font, Vector2(150, 20), order, left, -1, 20, 8, GasPanel.OUTLINE)
 	draw_string(font, Vector2(150, 20), order, left, -1, 20, GasPanel.INK)
-	if _squad.player.number() != Squad.MEDIC:
+	if not _ability().has_wait():
 		return
-	var ready: float = (_squad.player.get_node("Ability") as AgentAbility).readiness()
+	var ready: float = _ability().readiness()
 	var origin: Vector2 = Vector2(0, 32)
 	draw_rect(Rect2(origin - Vector2.ONE * 3.0, BAR + Vector2.ONE * 6.0), GasPanel.OUTLINE)
 	var fill: Color = AgentAbility.HEAL_COLOR if ready >= 1.0 else DIM

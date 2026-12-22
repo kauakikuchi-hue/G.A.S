@@ -6,6 +6,8 @@ extends Node3D
 
 signal wave_started(number: int)
 
+const GHOST_COLOR: Color = Color(0.95, 0.2, 0.15, 0.4)
+
 @export var data: WaveData
 @export var player_path: NodePath
 ## Vazio = as ondas seguem direto, sem loja.
@@ -25,6 +27,9 @@ var won: bool = false
 var _wave_offset: int = 0
 var _pause_left: int = 0
 var _alive: Array[EnemyCube] = []
+## Próxima onda já decidida: {"scene", "spot"} por inimigo.
+var _plan: Array[Dictionary] = []
+var _ghosts: Array[MeshInstance3D] = []
 
 @onready var _player: AgentCube = get_node(player_path)
 @onready var _shop: Shop = get_node_or_null(shop_path)
@@ -63,20 +68,63 @@ func _physics_process(_delta: float) -> void:
 func _start_wave(number: int) -> void:
 	wave = number
 	_pause_left = data.pause_frames
+	if _plan.is_empty():
+		_make_plan(wave)
+	for i: int in _plan.size():
+		_spawn(_plan[i]["scene"], i, _plan[i]["spot"])
+	_plan.clear()
+	_clear_ghosts()
+	wave_started.emit(wave)
+
+
+## Decide quem entra na onda e por onde.
+func _make_plan(number: int) -> void:
+	var at: int = number + _wave_offset
 	var list: Array[PackedScene] = []
-	for i: int in WaveData.count_at(data.brutes, wave + _wave_offset):
+	for i: int in WaveData.count_at(data.brutes, at):
 		list.append(brute)
-	for i: int in WaveData.count_at(data.shooters, wave + _wave_offset):
+	for i: int in WaveData.count_at(data.shooters, at):
 		list.append(shooter)
-	for i: int in WaveData.count_at(data.chargers, wave + _wave_offset):
+	for i: int in WaveData.count_at(data.chargers, at):
 		list.append(charger)
-	for i: int in WaveData.count_at(data.grunts, wave + _wave_offset):
+	for i: int in WaveData.count_at(data.grunts, at):
 		list.append(grunt)
 	var points: Array[Vector3] = _far_points()
 	for i: int in list.size():
 		var spread: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * (i / points.size()) * 1.3
-		_spawn(list[i], i, points[i % points.size()] + spread)
-	wave_started.emit(wave)
+		_plan.append({"scene": list[i], "spot": points[i % points.size()] + spread})
+
+
+## Caminho Reconhecimento do 3: vultos vermelhos onde a próxima onda vai entrar.
+func _show_ghosts() -> void:
+	for entry: Dictionary in _plan:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = _stats_of(entry["scene"]).body_size
+		box.material = GasFx.material(GHOST_COLOR)
+		var ghost: MeshInstance3D = MeshInstance3D.new()
+		ghost.mesh = box
+		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ghost)
+		var spot: Vector3 = entry["spot"]
+		ghost.global_position = spot + Vector3.UP * box.size.y * 0.5
+		_ghosts.append(ghost)
+
+
+## Lê a ficha do inimigo na cena, sem criar o inimigo.
+func _stats_of(scene: PackedScene) -> EnemyStats:
+	var state: SceneState = scene.get_state()
+	while state:
+		for i: int in state.get_node_property_count(0):
+			if state.get_node_property_name(0, i) == &"stats":
+				return state.get_node_property_value(0, i) as EnemyStats
+		state = state.get_base_scene_state()
+	return null
+
+
+func _clear_ghosts() -> void:
+	for ghost: MeshInstance3D in _ghosts:
+		ghost.queue_free()
+	_ghosts.clear()
 
 
 ## Entradas longe do jogador, para ninguém nascer em cima dele.
@@ -117,6 +165,9 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 	won = leaving
 	if _squad:
 		_squad.control.leave_fallen()
+	if _squad and not leaving and _squad.skill(3, &"recon") > 0.0:
+		_make_plan(wave + 1)
+		_show_ghosts()
 	if _shop:
 		var team: Array[AgentCube] = []
 		if _squad:
@@ -141,6 +192,8 @@ func _fail() -> void:
 	if _shop:
 		_shop.close()
 	wave = 0
+	_plan.clear()
+	_clear_ghosts()
 	_pause_left = data.pause_frames
 
 
@@ -159,5 +212,9 @@ func _leave() -> void:
 		_player.get_up(1.0)
 		_player.wallet.inherit(_player.stats.money_kept)
 		_player.new_recruit()
+	if won and _squad:
+		for agent: AgentCube in _squad.members:
+			if not _squad.is_lost(agent):
+				agent.skills.learned.points += 1
 	Session.finish_mission(_player, won, lost)
 	Session.travel(get_parent(), _player, Session.LOBBY, _squad)

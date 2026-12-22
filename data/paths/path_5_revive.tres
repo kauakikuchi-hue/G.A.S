@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"revive"
+number = 5
+display_name = "Reanimação"
+effect = "Levanta mais rápido e com mais vida"
+values = Array[float]([0.25, 0.4, 0.5])

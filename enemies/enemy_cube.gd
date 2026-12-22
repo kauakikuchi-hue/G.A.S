@@ -42,6 +42,8 @@ var _length: float = 0.0
 var _already_hit: Array[Damageable] = []
 var _death_left: int = 0
 var _stagger_left: int = 0
+var _slow: float = 1.0
+var _slow_until: int = 0
 var _spawn_left: int = SPAWN_FRAMES
 var _steer: WallSteer = WallSteer.new()
 var _circle_side: float = 1.0
@@ -179,12 +181,29 @@ func _physics_process(delta: float) -> void:
 			_body.rotation.z = 0.0
 	elif not is_attacking():
 		wanted = _chase()
+		if Engine.get_physics_frames() < _slow_until:
+			wanted *= _slow
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.acceleration, delta
 	)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	move_and_slide()
+
+
+## Supressão: anda só a esta fração da velocidade por um tempo.
+func slow(fraction: float, frames: int) -> void:
+	_slow = fraction
+	_slow_until = Engine.get_physics_frames() + frames
+
+
+## Sobrecarga: corta o golpe e paralisa, até o tanque.
+func stun(frames: int) -> void:
+	if not _damageable.is_alive():
+		return
+	_end_attack()
+	velocity = Vector3.ZERO
+	_stagger_left = maxi(_stagger_left, frames)
 
 
 func _face(dir: Vector3) -> void:

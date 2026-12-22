@@ -181,7 +181,7 @@ func _land_hit(target: Damageable, body: Node3D) -> void:
 	dir = dir.normalized() if dir.length() > 0.001 else _agent.facing()
 	var point: Vector3 = body.global_position + Vector3.UP * 0.45 - dir * 0.4
 	_agent.hitstop.add_frames(attack.hitstop_frames)
-	target.take_hit(attack, dir, point)
+	target.take_hit(attack, dir, point, _agent.skills.power())
 	var cam: IsoCamera = _agent.get_camera()
 	if cam:
 		cam.add_trauma(attack.shake_trauma, dir)

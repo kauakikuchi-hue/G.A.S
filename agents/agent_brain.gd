@@ -99,6 +99,9 @@ func _use_ability() -> void:
 		if _think == THINK_FRAMES and _ability().most_wounded(_squad.data.ai_heal_below):
 			_ability().request()
 		return
+	if _think == THINK_FRAMES and _ability().has_wait() and _should_use():
+		_ability().request()
+		return
 	if _agent.number() != Squad.LEADER or _squad.formation_chosen:
 		return
 	_formation_wait -= 1
@@ -109,6 +112,24 @@ func _use_ability() -> void:
 		_squad.set_formation(1)
 	else:
 		_squad.set_formation(2 if _target else 0)
+
+
+## O 3 ajuda quem está ferido ou para um grupo perto; o 4 só joga longe da equipe.
+func _should_use() -> bool:
+	var own: AgentSkills = _agent.skills
+	if own.value(&"base") > 0.0 and _squad.average_health() < _squad.data.ai_heal_below:
+		return true
+	if _target == null:
+		return false
+	var spot: Vector3 = _target.body().global_position
+	if own.value(&"jam") > 0.0:
+		return _agent.global_position.distance_to(spot) < 7.0
+	if own.value(&"grenade") <= 0.0:
+		return false
+	for other: AgentCube in _squad.standing():
+		if other.global_position.distance_to(spot) < Grenade.RADIUS + 1.2:
+			return false
+	return _agent.global_position.distance_to(spot) <= SkillActions.THROW_RANGE
 
 
 func _ability() -> AgentAbility:
@@ -213,7 +234,7 @@ func _shoot(in_danger: bool) -> void:
 	if not gun.is_aiming():
 		_pause -= 1
 		if _pause <= 0 and to.length() <= gun.shot.reach and not _ally_in_line(dir):
-			_error = deg_to_rad(randf_range(-data.aim_error_deg, data.aim_error_deg))
+			_error = deg_to_rad(randf_range(-data.aim_error_deg, data.aim_error_deg)) * _looseness()
 			_burst = data.burst_frames
 			gun.begin_aim()
 		return
@@ -224,7 +245,7 @@ func _shoot(in_danger: bool) -> void:
 	_burst -= 1
 	if not gun.magazine.data.automatic or _burst <= 0:
 		gun.release()
-		_pause = randi_range(data.pause_min, data.pause_max)
+		_pause = int(randi_range(data.pause_min, data.pause_max) * _looseness())
 
 
 ## Se o tiro, com o desvio da arma, pode pegar alguém da equipe.
@@ -237,3 +258,10 @@ func _ally_in_line(dir: Vector3) -> bool:
 		if who and who.team == Damageable.Team.AGENT:
 			return true
 	return false
+
+
+## Caminho Comando do 1: sob ordem, o aliado demora menos e erra menos.
+func _looseness() -> float:
+	if _squad.orders.kind == SquadOrders.Kind.FOLLOW:
+		return 1.0
+	return 1.0 - _squad.skill(Squad.LEADER, &"command")

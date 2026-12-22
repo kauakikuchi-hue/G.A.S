@@ -10,6 +10,10 @@ const COMBAT_NODES: Array[String] = ["Attack", "Shot", "Gas", "AimMarker"]
 
 var _lockers: ShopStand
 var _board: ShopStand
+## Uma base por caminho do número atual.
+var _path_stands: Array[ShopStand] = []
+var _tree: SkillTree = SkillTree.load_tree()
+var _path_text: Label = Label.new()
 ## Letra nova que ainda não apareceu na placa.
 var _pending_letter: String = ""
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -36,6 +40,11 @@ func _ready() -> void:
 	_board.triggered.connect(_start_mission)
 	_lockers = _stand($LockerSpot, "")
 	_lockers.triggered.connect(_next_number)
+	for i: int in 3:
+		var stand: ShopStand = _stand(get_node("PathSpot%d" % (i + 1)), "")
+		stand.triggered.connect(_learn.bind(i))
+		_path_stands.append(stand)
+	_make_path_text()
 	_update_lockers()
 	_sfx.stream = SfxSynth.make_fanfare()
 	_sfx.volume_db = -6.0
@@ -49,6 +58,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_money.text = "$ %d" % _player.wallet.money
+	var text: String = ""
+	var paths: Array[SkillPath] = _tree.of_number(_player.number())
+	for i: int in _path_stands.size():
+		if _path_stands[i].is_near():
+			text = paths[i].effect
+	_path_text.text = text
 
 
 func _play_music() -> void:
@@ -77,7 +92,41 @@ func _next_number() -> void:
 
 
 func _update_lockers() -> void:
-	_lockers.set_title("VESTIÁRIO\nvirar %d" % _next_of(_player.number()))
+	var learned: SkillSet = _player.skills.learned
+	var title: String = "VESTIÁRIO\nvirar %d" % _next_of(_player.number())
+	if learned.points > 0:
+		title += "\n%d ponto%s" % [learned.points, "s" if learned.points > 1 else ""]
+	_lockers.set_title(title)
+	var paths: Array[SkillPath] = _tree.of_number(_player.number())
+	for i: int in _path_stands.size():
+		var level: int = learned.level(paths[i].id)
+		var dots: String = "●".repeat(level) + "○".repeat(paths[i].values.size() - level)
+		_path_stands[i].set_title("%s\n%s" % [paths[i].display_name, dots])
+		_path_stands[i].enabled = learned.can_learn(paths[i])
+
+
+func _learn(index: int) -> void:
+	if not _player.skills.learned.learn(_tree.of_number(_player.number())[index]):
+		return
+	Session.store(_player)
+	if get_tree().current_scene == self:
+		Session.save()
+	_update_lockers()
+	var above: Vector3 = _player.global_position + Vector3.UP * 0.9
+	HitSpark.spawn(self, above, ShopStand.TECH, 1.4)
+
+
+## O que o caminho faz, embaixo na tela, só perto da base dele.
+func _make_path_text() -> void:
+	_path_text.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_path_text.offset_top = -70.0
+	_path_text.offset_bottom = -30.0
+	_path_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_path_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_path_text.add_theme_font_size_override("font_size", 24)
+	_path_text.add_theme_constant_override("outline_size", 8)
+	_path_text.add_theme_color_override("font_outline_color", GasPanel.OUTLINE)
+	$Hud.add_child(_path_text)
 
 
 ## A placa chega com o grau antigo e troca na frente do jogador.

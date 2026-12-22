@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillTree" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_tree.gd" id="1"]
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="2"]
+[ext_resource type="Resource" path="res://data/paths/path_1_formation.tres" id="p0"]
+[ext_resource type="Resource" path="res://data/paths/path_1_command.tres" id="p1"]
+[ext_resource type="Resource" path="res://data/paths/path_1_morale.tres" id="p2"]
+[ext_resource type="Resource" path="res://data/paths/path_2_stealth.tres" id="p3"]
+[ext_resource type="Resource" path="res://data/paths/path_2_pierce.tres" id="p4"]
+[ext_resource type="Resource" path="res://data/paths/path_2_mark.tres" id="p5"]
+[ext_resource type="Resource" path="res://data/paths/path_3_recon.tres" id="p6"]
+[ext_resource type="Resource" path="res://data/paths/path_3_base.tres" id="p7"]
+[ext_resource type="Resource" path="res://data/paths/path_3_jam.tres" id="p8"]
+[ext_resource type="Resource" path="res://data/paths/path_4_pressure.tres" id="p9"]
+[ext_resource type="Resource" path="res://data/paths/path_4_grenade.tres" id="p10"]
+[ext_resource type="Resource" path="res://data/paths/path_4_front.tres" id="p11"]
+[ext_resource type="Resource" path="res://data/paths/path_5_heal.tres" id="p12"]
+[ext_resource type="Resource" path="res://data/paths/path_5_revive.tres" id="p13"]
+[ext_resource type="Resource" path="res://data/paths/path_5_chem.tres" id="p14"]
+
+[resource]
+script = ExtResource("1")
+start_points = 1
+paths = Array[ExtResource("2")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5"), ExtResource("p6"), ExtResource("p7"), ExtResource("p8"), ExtResource("p9"), ExtResource("p10"), ExtResource("p11"), ExtResource("p12"), ExtResource("p13"), ExtResource("p14")])

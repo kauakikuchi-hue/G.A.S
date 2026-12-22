@@ -12,6 +12,8 @@ const DENIED: Color = Color(0.55, 0.55, 0.58)
 
 ## Nulo na base que chama a próxima onda.
 var item: ShopItem
+## Falso = aparece cinza e não aciona.
+var enabled: bool = true
 
 var _agent: AgentCube
 var _title: String = ""
@@ -53,12 +55,20 @@ func set_agent(agent: AgentCube) -> void:
 	_armed = false
 
 
+## Se o agente está na base ou bem ao lado dela.
+func is_near(margin: float = 0.7) -> bool:
+	var to: Vector3 = _agent.global_position - global_position
+	return Vector2(to.x, to.z).length() <= RADIUS + margin
+
+
 func set_title(title: String) -> void:
 	_title = title
 
 
 func can_trigger() -> bool:
-	return item == null or (item.is_useful(_agent) and _agent.wallet.money >= item.price)
+	if item == null:
+		return enabled
+	return item.is_useful(_agent) and _agent.wallet.money >= item.price
 
 
 func _physics_process(_delta: float) -> void:

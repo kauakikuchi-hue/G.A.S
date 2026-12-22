@@ -8,6 +8,8 @@ var power: GasPower
 var uses_left: int = 0
 ## Parte da vida máxima original que resta (1 = inteira).
 var max_fraction: float = 1.0
+## Fração do custo normal de cada uso (caminho Química do 5).
+var cost_scale: float = 1.0
 ## O poder só é conhecido depois do primeiro uso na run.
 var revealed: bool = false
 ## Doença que ficou no corpo; null = saudável.
@@ -35,14 +37,14 @@ func start_mission() -> void:
 
 ## O gás nunca leva a vida máxima a zero.
 func can_use() -> bool:
-	return uses_left > 0 and max_fraction - settings.health_cost > 0.001
+	return uses_left > 0 and max_fraction - settings.health_cost * cost_scale > 0.001
 
 
 func use() -> bool:
 	if not can_use():
 		return false
 	uses_left -= 1
-	max_fraction -= settings.health_cost
+	max_fraction -= settings.health_cost * cost_scale
 	revealed = true
 	return true
 

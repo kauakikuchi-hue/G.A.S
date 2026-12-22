@@ -37,3 +37,7 @@ extends Resource
 @export var defend_leash: float = 2.5
 ## Recuando, o grupo se fecha: fração da distância normal da formação.
 @export var retreat_scale: float = 0.6
+
+## Espera da mecânica do 3 (suprimento, sobrecarga) e da granada do 4, em quadros.
+@export var radio_wait: float = 1080.0
+@export var grenade_wait: float = 720.0

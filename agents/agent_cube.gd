@@ -21,6 +21,8 @@ var camera: IsoCamera
 ## Congela só este agente por alguns quadros no acerto.
 var hitstop: HitstopClock = HitstopClock.new()
 var wallet: Wallet = Wallet.new()
+## O que aprendeu nos caminhos do número.
+var skills: AgentSkills = AgentSkills.new()
 ## Fração da velocidade de andar (o golpe reduz enquanto acontece).
 var move_multiplier: float = 1.0
 ## Velocidade a mais ou a menos por causa do gás.
@@ -59,6 +61,8 @@ func _ready() -> void:
 	damageable.revive(stats.max_health)
 	damageable.max_attackers = stats.max_attackers
 	damageable.aggro = 1.0 if is_player else stats.ally_aggro
+	skills.name = "Skills"
+	add_child(skills)
 	damageable.damaged.connect(_on_damaged)
 	damageable.died.connect(_on_died)
 
@@ -66,7 +70,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_guard.keep_out(self)
 	if is_player and Input.is_action_just_pressed("new_recruit") and not is_down():
+		var kept: SkillSet = skills.learned
 		new_recruit()
+		skills.learned = kept
+		skills.apply_body()
 	if is_down():
 		_tick_down()
 		return
@@ -125,6 +132,7 @@ func become(new_tag: String) -> void:
 
 ## Recruta novo no mesmo número: corpo e poder sorteados, vida e balas cheias.
 func new_recruit() -> void:
+	skills.learned = SkillSet.new()
 	gas.new_run()
 	damageable.revive(stats.max_health)
 	shot.refill()

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"jam"
+number = 3
+display_name = "Interferência"
+effect = "E: sobrecarga que paralisa um grupo de inimigos"
+values = Array[float]([60.0, 90.0, 120.0])

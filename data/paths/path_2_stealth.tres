@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stealth"
+number = 2
+display_name = "Furtividade"
+effect = "Parado o fogo por 2 s, some; o tiro escondido fere mais"
+values = Array[float]([0.5, 0.9, 1.3])

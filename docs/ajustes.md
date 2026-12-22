@@ -260,3 +260,17 @@ A linha ficou mais grossa. Ele não atira de fora da tela, só um por vez mira e
 **Dificuldade medida** (IA no lugar do jogador, sem ordens, gás nem loja): F 3 em 4, E 4 em 4, D 1 em 4.
 
 **Falta:** os 3 caminhos de cada número e a tela para escolhê-los, e botões de ordem no toque.
+
+## 22/12/2026: os 15 caminhos de habilidade
+
+O dono pediu os caminhos para montar as builds da equipe. Os nomes são do GDD; os efeitos, níveis e números são propostas, em `data/paths/`.
+
+- **Pontos:** 1 ao chegar e 1 por missão vencida, para cada agente que voltou. Quem não foi salvo recomeça. São 3 níveis por caminho.
+- **Escolha:** no clube, em três bases perto do vestiário, para o número atual. O efeito aparece embaixo da tela ao chegar perto.
+- **Tecla E:** o 3 (suprimento e sobrecarga, espera de 18 s) e o 4 (granada, 12 s) ganham a deles ao aprender. A IA também usa.
+- **Fogo amigo:** a granada fere aliados. O tiro que atravessa para antes de um aliado.
+- **Tecla T** (protótipo): o sorteio de corpo e poder mantém os caminhos.
+- **Fica para a missão completa:** o que depende do bunker (câmeras, armadilhas, mapa, reforços, herói).
+
+**Dificuldade medida** (IA no lugar do jogador, caminhos ao acaso, sem ordens, gás nem loja): F com 1 ponto, 3 em 4; E com 2 pontos, 4 em 4;
+D com 3 pontos, 2 em 4. Sem caminhos era 3, 4 e 1. São poucas partidas, então serve de direção.

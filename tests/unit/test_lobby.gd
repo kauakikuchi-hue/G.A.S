@@ -72,7 +72,7 @@ func test_da_para_andar_ate_o_quadro_e_o_vestiario() -> void:
 	var lobby: Lobby = _lobby()
 	var player: AgentCube = lobby.get_node("Player")
 	await wait_physics_frames(3)
-	for spot: String in ["MissionSpot", "LockerSpot"]:
+	for spot: String in ["MissionSpot", "LockerSpot", "PathSpot1", "PathSpot2", "PathSpot3"]:
 		var pos: Vector3 = (lobby.get_node(spot) as Node3D).global_position
 		var ray: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 		var box: BoxShape3D = BoxShape3D.new()

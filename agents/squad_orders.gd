@@ -60,7 +60,7 @@ func title() -> String:
 
 ## Dá a ordem. Falso se o 1 está no chão ou se não há alvo para focar.
 func give(wanted: Kind) -> bool:
-	if not _squad.has_leader():
+	if _squad.leader_ability() == null:
 		_click(0.5)
 		return false
 	if wanted == kind:
@@ -74,6 +74,7 @@ func give(wanted: Kind) -> bool:
 	kind = wanted
 	target = found
 	point = _squad.player.global_position
+	_squad.leader_ability().rally_squad()
 	_click(1.3)
 	return true
 
@@ -107,7 +108,7 @@ func _physics_process(_delta: float) -> void:
 				give(wanted)
 	if kind == Kind.FOCUS and not (is_instance_valid(target) and target.is_alive()):
 		clear()
-	if not _squad.has_leader():
+	if _squad.leader_ability() == null:
 		clear()
 	_ring.visible = kind == Kind.FOCUS or kind == Kind.DEFEND
 	if _ring.visible:

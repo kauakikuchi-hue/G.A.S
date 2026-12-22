@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pressure"
+number = 4
+display_name = "Pressão"
+effect = "Os tiros deixam o inimigo lento"
+values = Array[float]([0.2, 0.3, 0.4])

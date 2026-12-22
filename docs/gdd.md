@@ -131,11 +131,38 @@ Ordens para os aliados (proposta):
 
 As ordens passam pela voz do 1: com ele no chão, ninguém obedece. Por isso as quatro ordens deixam de ser compradas no caminho Comando do 1, que passa a melhorar a obediência e a resposta dos aliados.
 
-**Em aberto:** como se escolhe entre os 3 caminhos de cada número, e quando. No co-op, falta definir se o jogador pode assumir um agente da IA.
+**Em aberto:** no co-op, falta definir se o jogador pode assumir um agente da IA.
 
 ## Caminhos de habilidade por número (rascunho)
 
 Tudo aqui é proposta minha, a partir do que você descreveu para cada número. Cada número tem 3 caminhos; o jogador escolhe em qual investir ao subir de nível. As habilidades de base (dano, vida, velocidade, tolerância ao gás) ficam fora desta tabela.
+
+**Como se escolhe (proposta, em teste no protótipo):**
+
+- **Pontos:** todo recruta chega com 1 ponto. Cada missão vencida dá mais 1 a cada agente que voltou.
+- **Onde:** no vestiário do clube. O jogador vira cada número e gasta o ponto dele na base do caminho. O jogador solo monta assim a equipe inteira.
+- **Níveis:** cada caminho tem 3. Dá para concentrar os pontos ou misturar.
+- **Perda:** quem não foi salvo perde os pontos e os caminhos, e o recruta recomeça com 1 ponto.
+
+**Efeito de cada caminho no protótipo (proposta):** é uma primeira versão da tabela mais abaixo. O que depende do bunker (mapa, câmeras, armadilhas, chamada do herói) entra com a missão completa.
+
+| Número | Caminho | Efeito no protótipo |
+| --- | --- | --- |
+| 1 | Formação | Bônus da formação maiores |
+| 1 | Comando | Sob ordem, os aliados atiram mais e erram menos |
+| 1 | Moral | Uma ordem ou um golpe pesado do 1 aumenta o dano da equipe por 5 s |
+| 2 | Furtividade | Some depois de 2 s sem lutar, e o tiro escondido fere mais |
+| 2 | Longo alcance | O tiro atravessa inimigos |
+| 2 | Marcação | O alvo atingido sofre mais dano de todos por 5 s |
+| 3 | Reconhecimento | Vê mais longe e mostra onde a próxima onda entra |
+| 3 | Base | Suprimento de vida e balas para quem está perto |
+| 3 | Interferência | Sobrecarga que paralisa um grupo de inimigos |
+| 4 | Pressão | Os tiros deixam o inimigo lento |
+| 4 | Dano | Granada em área, que também fere aliados |
+| 4 | Linha de frente | Mais vida, e os inimigos preferem atacar o 4 |
+| 5 | Cura | Cura maior e em área; no nível 3, cura doença |
+| 5 | Reanimação | Levanta mais rápido e com mais vida |
+| 5 | Química | O gás custa menos vida máxima a toda a equipe |
 
 | Número | Caminho | O que faz |
 | --- | --- | --- |

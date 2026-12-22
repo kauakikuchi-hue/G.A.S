@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heal"
+number = 5
+display_name = "Cura"
+effect = "A cura é maior e pega quem está em volta; no nível 3, cura doença"
+values = Array[float]([10.0, 20.0, 30.0])

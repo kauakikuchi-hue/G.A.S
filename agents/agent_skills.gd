@@ -1,0 +1,115 @@
+class_name AgentSkills
+extends Node
+## Efeitos dos caminhos em um agente: furtividade, bônus de dano, marcação e supressão.
+
+## Quadros sem atirar, golpear nem apanhar até sumir (caminho Furtividade).
+const HIDE_FRAMES: int = 120
+const HIDDEN_AGGRO: float = 0.2
+const HIDDEN_ALPHA: float = 0.65
+const MARK_FRAMES: int = 300
+const SLOW_FRAMES: int = 60
+const FRONT_AGGRO: float = 1.4
+const RALLY_COLOR: Color = Color(1.0, 0.86, 0.35, 0.8)
+
+var learned: SkillSet = SkillSet.new()
+
+var _quiet: int = 0
+var _hidden: bool = false
+var _rally: float = 0.0
+var _rally_until: int = 0
+
+@onready var _agent: AgentCube = get_parent() as AgentCube
+
+
+func _ready() -> void:
+	_agent.damageable.damaged.connect(_on_damaged)
+	_agent.get_node("Attack").connect("hit_landed", _on_melee)
+
+
+func value(id: StringName) -> float:
+	return learned.value(id)
+
+
+func is_hidden() -> bool:
+	return _hidden
+
+
+## Vida e corpo de acordo com o que aprendeu. Chamado ao entrar na missão.
+func apply_body() -> void:
+	var life: Damageable = _agent.damageable
+	var part: float = life.health / life.max_health
+	life.base_max = _agent.stats.max_health + value(&"front")
+	life.max_health = life.base_max * _agent.gas.state.max_fraction
+	life.health = life.max_health * part
+
+
+## Quanto este agente chama a atenção além do normal.
+func aggro_scale() -> float:
+	if _hidden:
+		return HIDDEN_AGGRO
+	return FRONT_AGGRO if value(&"front") > 0.0 else 1.0
+
+
+## Multiplicador do dano que sai deste agente agora.
+func power() -> float:
+	var total: float = 1.0
+	if Engine.get_physics_frames() < _rally_until:
+		total += _rally
+	if _hidden:
+		total += value(&"stealth")
+	return total
+
+
+## O 1 anima este agente por um tempo.
+func rally(bonus: float, frames: int) -> void:
+	_rally = bonus
+	_rally_until = Engine.get_physics_frames() + frames
+	GasFx.ring(_agent.get_parent(), _agent.global_position, 1.0, RALLY_COLOR)
+
+
+## Depois de um tiro. `target` nulo = errou.
+func after_shot(target: Damageable) -> void:
+	_reveal()
+	if target == null or target.team != Damageable.Team.ENEMY:
+		return
+	if value(&"mark") > 0.0:
+		target.expose(1.0 + value(&"mark"), MARK_FRAMES)
+	var enemy: EnemyCube = target.body() as EnemyCube
+	if enemy and value(&"pressure") > 0.0:
+		enemy.slow(1.0 - value(&"pressure"), SLOW_FRAMES)
+
+
+func _physics_process(_delta: float) -> void:
+	if value(&"stealth") <= 0.0:
+		return
+	if _agent.is_down() or _agent.is_attacking() or _agent.gas.is_active():
+		_reveal()
+		return
+	_quiet += 1
+	if _quiet >= HIDE_FRAMES and not _hidden:
+		_set_hidden(true)
+
+
+func _reveal() -> void:
+	_quiet = 0
+	if _hidden:
+		_set_hidden(false)
+
+
+func _set_hidden(on: bool) -> void:
+	_hidden = on
+	var mesh: MeshInstance3D = _agent.get_node("Body/Mesh")
+	mesh.transparency = HIDDEN_ALPHA if on else 0.0
+
+
+func _on_damaged(_hit: AttackData, _dir: Vector3, _point: Vector3) -> void:
+	_reveal()
+
+
+func _on_melee(target: Damageable) -> void:
+	_reveal()
+	var heavy: bool = (_agent.get_node("Attack") as AgentAttack).attack.is_heavy()
+	if heavy and target.team == Damageable.Team.ENEMY:
+		var ability: AgentAbility = _agent.get_node_or_null("Ability")
+		if ability:
+			ability.rally_squad()

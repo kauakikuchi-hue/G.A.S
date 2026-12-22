@@ -2,6 +2,7 @@ extends SceneTree
 ## Joga uma missão inteira sem janela e imprime o resultado, para medir a dificuldade.
 ## Uso: godot --headless --fixed-fps 60 --path . -s res://tools/sim_mission.gd -- brain F 1
 ## brain = a IA joga pelo jogador; idle = o jogador fica parado. Depois, a letra e a semente.
+## Um quarto número dá a cada agente essa quantidade de pontos, gastos ao acaso.
 
 
 func _initialize() -> void:
@@ -19,6 +20,8 @@ func _go() -> void:
 	await physics_frame
 	var sq: Squad = room.get_node("Squad")
 	var d: WaveDirector = room.get_node("WaveDirector")
+	if a.size() > 3:
+		_teach(sq, int(a[3]))
 	var shop: Shop = room.get_node("Shop")
 	if a[0] == "brain":
 		for m: AgentCube in sq.members:
@@ -60,3 +63,12 @@ func _go() -> void:
 			shop.close()
 	print("SIM ", a, " ganhou=", d.won, " baixas=", sq.casualties(), " $", p.wallet.money, out)
 	quit()
+
+
+func _teach(squad: Squad, points: int) -> void:
+	var tree: SkillTree = SkillTree.load_tree()
+	for agent: AgentCube in squad.members:
+		agent.skills.learned.points = points
+		while agent.skills.learned.points > 0:
+			agent.skills.learned.learn(tree.of_number(agent.number()).pick_random())
+		agent.skills.apply_body()

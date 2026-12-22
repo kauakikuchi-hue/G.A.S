@@ -27,3 +27,5 @@ advance_leash = 9.0
 retreat_leash = 0.8
 defend_leash = 2.5
 retreat_scale = 0.6
+radio_wait = 1080.0
+grenade_wait = 720.0

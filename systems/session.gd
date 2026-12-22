@@ -10,7 +10,7 @@ const MISSION: String = "res://levels/test_room.tscn"
 static var _has_data: bool = false
 static var _tag: String = ""
 static var _wallet: Wallet
-## Por número: {"gas": GasState, "reload_time": float}.
+## Por número: {"gas": GasState, "reload_time": float, "skills": SkillSet}.
 static var _members: Dictionary = {}
 ## Letra de antes da promoção que o clube ainda não mostrou.
 static var _promoted_from: String = ""
@@ -25,7 +25,11 @@ static func store(agent: AgentCube) -> void:
 
 ## Guarda o gás e as melhorias deste número.
 static func remember(agent: AgentCube) -> void:
-	_members[agent.number()] = {"gas": agent.gas.state, "reload_time": agent.shot.reload_time}
+	_members[agent.number()] = {
+		"gas": agent.gas.state,
+		"reload_time": agent.shot.reload_time,
+		"skills": agent.skills.learned,
+	}
 
 
 ## Guarda a equipe. Quem se perdeu vira recruta: entra sorteado na próxima missão.
@@ -66,6 +70,7 @@ static func restore_member(agent: AgentCube) -> void:
 	var gas: GasState = saved["gas"]
 	agent.gas.state = gas
 	gas.start_mission()
+	agent.skills.learned = saved["skills"]
 	agent.shot.set_reload_time(saved["reload_time"])
 	agent.damageable.set_max_fraction(gas.max_fraction)
 	agent.damageable.health = agent.damageable.max_health

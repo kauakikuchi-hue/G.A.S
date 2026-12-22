@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"front"
+number = 4
+display_name = "Linha de frente"
+effect = "Mais vida, e os inimigos preferem você"
+values = Array[float]([20.0, 35.0, 50.0])

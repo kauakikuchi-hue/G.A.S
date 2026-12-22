@@ -1,0 +1,57 @@
+class_name SkillSet
+extends RefCounted
+## O que um agente aprendeu: pontos guardados e o nível em cada caminho. Sem nada visual.
+
+var points: int = 0
+
+var _tree: SkillTree
+var _levels: Dictionary = {}
+
+
+func _init() -> void:
+	_tree = SkillTree.load_tree()
+	points = _tree.start_points
+
+
+func level(id: StringName) -> int:
+	return _levels.get(id, 0)
+
+
+## Força do caminho no nível atual; 0 se não aprendeu.
+func value(id: StringName) -> float:
+	var at: int = level(id)
+	return _tree.find(id).values[at - 1] if at > 0 else 0.0
+
+
+func can_learn(path: SkillPath) -> bool:
+	return points > 0 and level(path.id) < path.values.size()
+
+
+func learn(path: SkillPath) -> bool:
+	if not can_learn(path):
+		return false
+	points -= 1
+	_levels[path.id] = level(path.id) + 1
+	return true
+
+
+func to_data() -> Dictionary:
+	var levels: Dictionary = {}
+	for id: StringName in _levels:
+		levels[String(id)] = _levels[id]
+	return {"points": points, "levels": levels}
+
+
+## Aproveita só o que existe no jogo e serve a este número.
+static func from_data(data: Variant, number: int) -> SkillSet:
+	var found: SkillSet = SkillSet.new()
+	if not data is Dictionary:
+		return found
+	var saved: Dictionary = data
+	found.points = clampi(int(saved.get("points", 0)), 0, 99)
+	var levels: Dictionary = saved["levels"] if saved.get("levels") is Dictionary else {}
+	for path: SkillPath in found._tree.of_number(number):
+		var at: int = clampi(int(levels.get(String(path.id), 0)), 0, path.values.size())
+		if at > 0:
+			found._levels[path.id] = at
+	return found

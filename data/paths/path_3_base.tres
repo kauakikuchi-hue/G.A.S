@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillPath" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"base"
+number = 3
+display_name = "Base"
+effect = "E: suprimento de vida e balas para quem está perto"
+values = Array[float]([15.0, 25.0, 35.0])

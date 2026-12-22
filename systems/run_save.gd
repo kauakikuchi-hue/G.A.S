@@ -41,6 +41,7 @@ static func _member_data(member: Dictionary) -> Dictionary:
 		"disease": gas.disease.resource_path if gas.disease else "",
 		"max_fraction": gas.max_fraction,
 		"revealed": gas.revealed,
+		"skills": (member["skills"] as SkillSet).to_data(),
 	}
 
 
@@ -48,7 +49,7 @@ static func _member_data(member: Dictionary) -> Dictionary:
 static func members_from(data: Dictionary, settings: GasSettings) -> Dictionary:
 	if data.is_empty():
 		return {}
-	var own: Dictionary = _member_from(data, settings)
+	var own: Dictionary = _member_from(data, settings, str(data["tag"]).to_int())
 	if own.is_empty():
 		return {}
 	var members: Dictionary = {}
@@ -56,19 +57,21 @@ static func members_from(data: Dictionary, settings: GasSettings) -> Dictionary:
 	for number: int in range(1, 6):
 		if not saved.get(str(number)) is Dictionary:
 			continue
-		var member: Dictionary = _member_from(saved[str(number)], settings)
+		var member: Dictionary = _member_from(saved[str(number)], settings, number)
 		if not member.is_empty():
 			members[number] = member
 	members[str(data["tag"]).to_int()] = own
 	return members
 
 
-static func _member_from(data: Dictionary, settings: GasSettings) -> Dictionary:
+static func _member_from(data: Dictionary, settings: GasSettings, number: int) -> Dictionary:
 	var gas: GasState = gas_from(data, settings)
 	if gas == null:
 		return {}
 	var reload: float = clampf(float(data.get("reload_time", 1.0)), 0.1, 1.0)
-	return {"gas": gas, "reload_time": reload}
+	return {
+		"gas": gas, "reload_time": reload, "skills": SkillSet.from_data(data.get("skills"), number)
+	}
 
 
 ## Vazio se não há run guardada ou se o arquivo não serve.

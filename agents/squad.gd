@@ -49,6 +49,7 @@ func assemble(player_agent: AgentCube) -> void:
 		ally.wallet = player.wallet
 		ally.position = to_local(player.global_position + around)
 		add_child(ally)
+		Session.restore_member(ally)
 		_enlist(ally, slot)
 		_slots.append(ally)
 		slot += 1
@@ -70,8 +71,16 @@ func change_player(agent: AgentCube) -> void:
 	control_changed.emit(agent)
 
 
-func has_leader() -> bool:
-	return _standing_number(LEADER) != null
+## Força de um caminho na equipe: só vale com o número dono dele de pé.
+func skill(number: int, id: StringName) -> float:
+	var agent: AgentCube = _standing_number(number)
+	return agent.skills.value(id) if agent else 0.0
+
+
+## A habilidade do 1; nula se ele está no chão.
+func leader_ability() -> AgentAbility:
+	var leader: AgentCube = _standing_number(LEADER)
+	return leader.get_node("Ability") as AgentAbility if leader else null
 
 
 func standing() -> Array[AgentCube]:
@@ -130,7 +139,7 @@ func in_place(agent: AgentCube) -> bool:
 
 ## A formação vale com o 1 de pé e gente bastante na posição.
 func formation_holds() -> bool:
-	if not has_leader() or player.is_down():
+	if leader_ability() == null or player.is_down():
 		return false
 	var count: int = 0
 	for agent: AgentCube in members:
@@ -150,7 +159,7 @@ func average_health() -> float:
 
 ## Ritmo da espera da cura.
 func medic_rate(agent: AgentCube) -> float:
-	return formation().medic_rate if _has_bonus(agent) else 1.0
+	return _boost(formation().medic_rate) if _has_bonus(agent) else 1.0
 
 
 func nearest_down(from: Vector3) -> AgentCube:
@@ -185,10 +194,14 @@ func rest(health: float) -> void:
 func _physics_process(_delta: float) -> void:
 	_update_formation()
 	var healer: AgentCube = medic()
+	var quick: float = skill(MEDIC, &"revive")
+	var cheaper: float = 1.0 - skill(MEDIC, &"chem")
 	for agent: AgentCube in members:
-		match clock_of(agent).tick(_can_revive(healer, agent)):
+		agent.gas.state.cost_scale = cheaper
+		_set_aggro(agent)
+		match clock_of(agent).tick(_can_revive(healer, agent), 1.0 / (1.0 - quick)):
 			DownClock.Event.SAVED:
-				agent.get_up(data.revive_health)
+				agent.get_up(data.revive_health + quick * 0.7)
 			DownClock.Event.LOST:
 				_bury(agent)
 
@@ -196,6 +209,7 @@ func _physics_process(_delta: float) -> void:
 func _enlist(agent: AgentCube, think_order: int) -> void:
 	members.append(agent)
 	agent.waits_for_medic = true
+	agent.skills.apply_body()
 	_set_aggro(agent)
 	var mind: AgentBrain = AgentBrain.new()
 	mind.setup(self, brain, think_order)
@@ -241,6 +255,7 @@ func _set_aggro(agent: AgentCube) -> void:
 		agent.damageable.aggro = data.medic_aggro
 	else:
 		agent.damageable.aggro = agent.stats.ally_aggro
+	agent.damageable.aggro *= agent.skills.aggro_scale()
 
 
 func _closer(from: Vector3, a: AgentCube, b: AgentCube) -> bool:
@@ -259,6 +274,11 @@ func _has_bonus(agent: AgentCube) -> bool:
 	return formation_holds() and (agent == player or in_place(agent))
 
 
+## Caminho Formação do 1: aumenta o que a formação dá.
+func _boost(bonus: float) -> float:
+	return 1.0 + (bonus - 1.0) * (1.0 + skill(LEADER, &"formation"))
+
+
 func _update_formation() -> void:
 	var walk: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
 	if walk.length() > 1.0:
@@ -267,11 +287,12 @@ func _update_formation() -> void:
 		var turn: float = 0.015 if _in_combat() else 0.08
 		_heading = _heading.rotated(Vector3.UP, angle * turn).normalized()
 	for agent: AgentCube in members:
-		agent.squad_speed = formation().speed if _has_bonus(agent) else 1.0
+		agent.squad_speed = _boost(formation().speed) if _has_bonus(agent) else 1.0
 	var camera: IsoCamera = player.get_camera()
 	if camera:
 		var eyes: float = data.sniper_vision if player.number() == 2 else 1.0
-		camera.vision = eyes * (formation().vision if _has_bonus(player) else 1.0)
+		camera.vision = eyes * (_boost(formation().vision) if _has_bonus(player) else 1.0)
+		camera.vision *= 1.0 + skill(3, &"recon")
 
 
 func _in_combat() -> bool:

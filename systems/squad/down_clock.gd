@@ -11,7 +11,7 @@ var down: bool = false
 var lost: bool = false
 var left: int = 0
 
-var _progress: int = 0
+var _progress: float = 0.0
 
 
 func _init(squad_data: SquadData) -> void:
@@ -28,7 +28,7 @@ func fall() -> void:
 	falls += 1
 	down = true
 	left = window(data, falls)
-	_progress = 0
+	_progress = 0.0
 
 
 func give_up() -> void:
@@ -38,16 +38,16 @@ func give_up() -> void:
 
 
 ## Um quadro caído. Com o médico perto, o tempo para e o levantar avança.
-func tick(medic_near: bool) -> Event:
+func tick(medic_near: bool, speed: float = 1.0) -> Event:
 	if not down:
 		return Event.NONE
 	if medic_near:
-		_progress += 1
+		_progress += speed
 		if _progress >= data.revive_frames:
 			down = false
 			return Event.SAVED
 		return Event.NONE
-	_progress = maxi(_progress - 1, 0)
+	_progress = maxf(_progress - 1.0, 0.0)
 	left -= 1
 	if left > 0:
 		return Event.NONE
@@ -56,4 +56,4 @@ func tick(medic_near: bool) -> Event:
 
 
 func progress() -> float:
-	return float(_progress) / data.revive_frames if down else 0.0
+	return _progress / data.revive_frames if down else 0.0
