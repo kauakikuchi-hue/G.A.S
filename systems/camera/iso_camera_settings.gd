@@ -12,3 +12,11 @@ extends Resource
 @export var ortho_size: float = 14.0
 ## Quão rápido a câmera alcança o alvo (maior = mais grudada).
 @export var follow_sharpness: float = 8.0
+## Deslocamento máximo do tremor, em metros (com trauma 1).
+@export var shake_max_offset: float = 0.45
+## Quanto trauma some por segundo (trauma 0,35 some em ~0,2 s).
+@export var shake_decay: float = 1.8
+## Frequência do ruído do tremor.
+@export var shake_frequency: float = 30.0
+## Chute curto da câmera na direção do golpe, em metros.
+@export var kick_distance: float = 0.12

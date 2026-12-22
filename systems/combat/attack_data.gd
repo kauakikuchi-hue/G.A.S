@@ -1,0 +1,27 @@
+class_name AttackData
+extends Resource
+## Tabela de um golpe, em quadros de física (60 por segundo). Valores reais em data/.
+
+## Quadros de preparação antes de o golpe valer.
+@export var startup_frames: int = 4
+## Quadros em que o golpe acerta.
+@export var active_frames: int = 3
+## Quadros de recuperação depois do golpe.
+@export var recovery_frames: int = 14
+## A partir de quantos quadros de recuperação dá para cancelar com outro golpe.
+@export var cancel_after_frames: int = 6
+@export var damage: float = 10.0
+## Alcance do golpe, em metros, a partir do centro do agente.
+@export var reach: float = 1.6
+## Abertura do golpe, em graus, à frente do agente.
+@export var arc_deg: float = 110.0
+## Quadros de hitstop em quem bate e em quem apanha (leve: 2 a 4; pesado: 6 a 10).
+@export var hitstop_frames: int = 3
+## Trauma somado à câmera no acerto (0 a 1; o tremor usa o quadrado).
+@export var shake_trauma: float = 0.35
+## Velocidade do empurrão no alvo, em m/s.
+@export var knockback: float = 4.0
+## Fração da velocidade de andar permitida durante o golpe.
+@export var move_multiplier: float = 0.25
+## Passo à frente durante preparação e golpe, em m/s.
+@export var lunge_speed: float = 2.5

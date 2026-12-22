@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://data/agent_cube_stats.tres" id="2_stats"]
 [ext_resource type="Script" path="res://agents/agent_marker.gd" id="3_marker"]
 [ext_resource type="Resource" path="res://data/agent_markers.tres" id="4_markdata"]
+[ext_resource type="Script" path="res://agents/agent_attack.gd" id="5_attack"]
+[ext_resource type="Resource" path="res://data/attack_light.tres" id="6_atkdata"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(0.8, 0.9, 0.8)
@@ -48,3 +50,7 @@ mesh = SubResource("mesh_visor")
 [node name="Marker" type="Node3D" parent="."]
 script = ExtResource("3_marker")
 settings = ExtResource("4_markdata")
+
+[node name="Attack" type="Node3D" parent="."]
+script = ExtResource("5_attack")
+attack = ExtResource("6_atkdata")

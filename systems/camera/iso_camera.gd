@@ -7,6 +7,10 @@ extends Camera3D
 
 var _target: Node3D
 var _offset: Vector3 = Vector3.ZERO
+var _trauma: float = 0.0
+var _kick: Vector2 = Vector2.ZERO
+var _noise: FastNoiseLite = FastNoiseLite.new()
+var _time: float = 0.0
 
 
 ## Posição da câmera relativa ao alvo, a partir de inclinação, giro e distância.
@@ -16,9 +20,22 @@ static func compute_offset(pitch_deg: float, yaw_deg: float, dist: float) -> Vec
 	return (back * cos(pitch) + Vector3.UP * sin(pitch)) * dist
 
 
+## Tamanho do tremor para um trauma (0 a 1): cresce ao quadrado.
+static func shake_amount(trauma: float) -> float:
+	var t: float = clampf(trauma, 0.0, 1.0)
+	return t * t
+
+
+## Trauma depois de um quadro de decaimento.
+static func decay_trauma(trauma: float, rate: float, delta: float) -> float:
+	return maxf(trauma - rate * delta, 0.0)
+
+
 func _ready() -> void:
 	if settings == null:
 		settings = IsoCameraSettings.new()
+	_noise.seed = 3
+	_noise.frequency = 1.0
 	projection = PROJECTION_ORTHOGONAL
 	size = settings.ortho_size
 	_offset = compute_offset(settings.pitch_deg, settings.yaw_deg, settings.distance)
@@ -29,11 +46,33 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _target == null:
-		return
-	var wanted: Vector3 = _target.global_position + _offset
-	var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
-	global_position = global_position.lerp(wanted, weight)
+	if _target != null:
+		var wanted: Vector3 = _target.global_position + _offset
+		var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
+		global_position = global_position.lerp(wanted, weight)
+	_update_shake(delta)
+
+
+## Soma trauma (tremor) e um chute curto na direção do golpe, no plano do chão.
+func add_trauma(amount: float, world_dir: Vector3 = Vector3.ZERO) -> void:
+	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+	if world_dir.length_squared() > 0.0001:
+		var local: Vector3 = global_basis.inverse() * world_dir.normalized()
+		_kick = Vector2(local.x, local.y).normalized() * settings.kick_distance
+
+
+func get_trauma() -> float:
+	return _trauma
+
+
+func _update_shake(delta: float) -> void:
+	_time += delta
+	_trauma = decay_trauma(_trauma, settings.shake_decay, delta)
+	_kick = _kick.lerp(Vector2.ZERO, 1.0 - exp(-25.0 * delta))
+	var amount: float = shake_amount(_trauma) * settings.shake_max_offset
+	var f: float = _time * settings.shake_frequency
+	h_offset = _noise.get_noise_2d(f, 0.0) * amount + _kick.x
+	v_offset = _noise.get_noise_2d(0.0, f) * amount + _kick.y
 
 
 ## Giro da câmera em graus, usado para transformar a entrada em direção no mundo.

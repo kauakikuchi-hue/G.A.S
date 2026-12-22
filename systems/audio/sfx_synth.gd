@@ -1,0 +1,50 @@
+class_name SfxSynth
+extends RefCounted
+## Sons de protótipo gerados em código, até os sons de verdade chegarem.
+
+const RATE: int = 22050
+
+
+## Acerto em duas camadas: estalo seco (ruído curto) e corpo grave (seno caindo).
+static func make_hit() -> AudioStreamWAV:
+	var length: int = int(RATE * 0.14)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var phase: float = 0.0
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var crack: float = rng.randf_range(-1.0, 1.0) * exp(-t * 90.0)
+		var freq: float = lerpf(140.0, 55.0, minf(t / 0.12, 1.0))
+		phase += TAU * freq / RATE
+		var body: float = sin(phase) * exp(-t * 28.0)
+		var s: float = clampf(crack * 0.55 + body * 0.75, -1.0, 1.0)
+		data.encode_s16(i * 2, int(s * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+
+## Golpe no ar (sem acerto): sopro curto de ruído filtrado.
+static func make_swing() -> AudioStreamWAV:
+	var length: int = int(RATE * 0.1)
+	var data: PackedByteArray = PackedByteArray()
+	data.resize(length * 2)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 11
+	var last: float = 0.0
+	for i: int in length:
+		var t: float = float(i) / RATE
+		var env: float = sin(PI * t / 0.1)
+		last = lerpf(last, rng.randf_range(-1.0, 1.0), 0.25)
+		data.encode_s16(i * 2, int(clampf(last * env * 0.5, -1.0, 1.0) * 32000.0))
+	var wav: AudioStreamWAV = AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	return wav

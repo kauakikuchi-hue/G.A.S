@@ -9,3 +9,7 @@ yaw_deg = 45.0
 distance = 20.0
 ortho_size = 14.0
 follow_sharpness = 8.0
+shake_max_offset = 0.45
+shake_decay = 1.8
+shake_frequency = 30.0
+kick_distance = 0.12

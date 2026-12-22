@@ -5,6 +5,7 @@
 [ext_resource type="Shader" path="res://levels/checker_floor.gdshader" id="3_floor"]
 [ext_resource type="PackedScene" path="res://agents/agent_cube.tscn" id="4_agent"]
 [ext_resource type="PackedScene" path="res://ui/touch_stick.tscn" id="5_touch"]
+[ext_resource type="PackedScene" path="res://enemies/training_dummy.tscn" id="6_dummy"]
 
 [sub_resource type="ShaderMaterial" id="mat_floor"]
 shader = ExtResource("3_floor")
@@ -108,3 +109,6 @@ is_player = false
 tag = "2B"
 
 [node name="TouchLayer" parent="." instance=ExtResource("5_touch")]
+
+[node name="Dummy" parent="." instance=ExtResource("6_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 1)
