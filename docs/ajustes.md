@@ -344,3 +344,5 @@ na frente dele, no máximo a cada 3 s.
 - Missões normais: F 5 em 9, E 4 em 9, D 1 em 6. Virou mini-chefe em 4 das 24.
 
 **Defeitos corrigidos:** a loja abria se a equipe e o último mutante caíssem no mesmo golpe; inimigos de cena herdada vazavam nós de som.
+
+O dono jogou e aprovou o Devorador e o mini-chefe ("Ficou bom", 22/12/2026). Rodada tática em cubos encerrada.
