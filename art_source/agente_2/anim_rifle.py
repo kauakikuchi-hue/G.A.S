@@ -287,16 +287,16 @@ def downed(body):
     low = pose(
         quadril=(0.0, -0.030, -drop),
         bacia=(-4, 5, 0),
-        tronco=(-4, 17, 5),
-        cabeca=(-4, 15, 4),
-        arma=((0.222, 0.115, 0.182), (0.27, 0.14, 0.95), 0.0, HOLD, 1.0),
+        tronco=(12, 30, 20),
+        cabeca=(-10, 4, -6),
+        arma=((0.222, 0.125, 0.114), (0.27, 0.14, 0.95), 0.0, HOLD, 1.0),
         livre=((-0.125, 0.125, 0.285), (0.25, 1, -0.55), (0.1, -0.5, -1), 0.45),
         cotovelo_d=(0.8, -0.8, 0.0),
         cotovelo_e=(1.0, -0.35, 0.05),
         pe_d=(0.095, -0.200, 0.088, -6, 78),
         pe_e=(-0.095, 0.110, 0.0, 10),
     )
-    high = {**low, "tronco": (-3, 11, 4), "cabeca": (-3, 9, 2)}
+    high = {**low, "tronco": (12, 27, 19), "cabeca": (-9, 1, -6)}
     return frames(body, "downed", [(0, low, ""), (40, high, "suave"), (100, low, "suave")])
 
 
@@ -310,7 +310,7 @@ def run(body):
         p = pose(**{k: base[k] for k in ("quadril", "bacia", "cabeca", "pe_d", "pe_e")})
         p["tronco"] = (-14 - 9 * reach, base["tronco"][1], base["tronco"][2])
         p["arma"] = (
-            (0.130 + 0.018 * reach, 0.222, 0.346 - 0.016 * bob),
+            (0.130 + 0.018 * reach, 0.230, 0.352 - 0.014 * bob),
             (-0.80 - 0.05 * reach, 0.55, 0.06 + 0.05 * reach),
             0.0,
             HOLD,
@@ -397,7 +397,7 @@ def lay_rifle(body, poses, start=14, end=28):
         body.cache = {}
         spin = body.at("R_Hand").to_quaternion() @ body.rest["R_Hand"].to_quaternion().inverted()
         way = spin @ Vector((-1, 0, 0))
-        lowest = (0.035 - body.head("R_Hand").z) / 0.47
+        lowest = (0.035 - body.head("R_Hand").z) / 0.52
         if way.z < lowest:
             flat = Vector((way.x, way.y, 0)).normalized() * math.sqrt(1 - lowest**2)
             body.spin("R_Hand", way.rotation_difference(flat + Vector((0, 0, lowest))))

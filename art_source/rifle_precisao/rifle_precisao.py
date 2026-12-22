@@ -135,8 +135,11 @@ bpy.context.view_layer.objects.active = parts[0]
 bpy.ops.object.join()
 gun = bpy.context.view_layer.objects.active
 gun.name = gun.data.name = "rifle_precisao"
+SIZE = 1.10  # pedido do dono: 66% da altura do agente; cresce a partir do punho
+gun.data.transform(Matrix.Scale(SIZE, 4))
+gun.data.update()
 gun.data.calc_loop_triangles()
-print("RIFLE triângulos", len(gun.data.loop_triangles), "tamanho", [round(d, 3) for d in gun.dimensions])
+print("RIFLE triângulos", len(gun.data.loop_triangles), "tamanho", round(max(v.co.y for v in gun.data.vertices) - min(v.co.y for v in gun.data.vertices), 3))
 bpy.ops.export_scene.gltf(
     filepath=os.path.join(HERE, "rifle_precisao.glb"), export_format="GLB", use_selection=True
 )
@@ -160,7 +163,7 @@ for power, spot in ((3.0, (0.6, -1, 1.2)), (1.6, (-1, -0.6, 0.4))):
     sun.rotation_euler = Vector(spot).to_track_quat("Z", "Y").to_euler()
     bpy.context.collection.objects.link(sun)
 camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-camera.data.type, camera.data.ortho_scale = "ORTHO", 1.0
+camera.data.type, camera.data.ortho_scale = "ORTHO", 1.1
 camera.location = (0, -2, 0.35)
 camera.rotation_euler = (Vector((0, 0, 0)) - camera.location).to_track_quat("-Z", "Y").to_euler()
 bpy.context.collection.objects.link(camera)
