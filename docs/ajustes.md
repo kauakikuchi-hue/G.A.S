@@ -355,3 +355,5 @@ O dono jogou e aprovou o Devorador e o mini-chefe ("Ficou bom", 22/12/2026). Rod
   Nenhum número do combate mudou. A pistola na mão é um modelo próprio (`agents/weapons/`).
 
 O dono aprovou o agente 1 no jogo (22/12/2026).
+
+O dono aprovou a pistola e os braços corrigidos (22/12/2026).

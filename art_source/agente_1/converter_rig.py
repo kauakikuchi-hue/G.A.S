@@ -105,6 +105,32 @@ def on_floor(body, points, poses):
             )
 
 
+def free_arm(body, poses, side, offset, fingers, grip, start=22, end=36):
+    """Na queda, a cabeça grande cai em cima dos braços: a mão vai para `offset`, a partir do ombro."""
+    upper = side + "_Upperarm"
+    names = [n for n in body.rest if is_under(body, n, upper)]
+    for frame in range(start + 1, len(poses)):
+        t = min((frame - start) / (end - start), 1.0)
+        t = t * t * (3 - 2 * t)
+        load(body, poses[frame])
+        target = body.head(upper) + Vector(offset)
+        target.z = max(target.z, 0.068)
+        body.reach(upper, side + "_Forearm", side + "_Hand", target, Vector((-1, 0, 0.2)))
+        body.hand(side, Vector(fingers), Vector((0, 0, -1)), grip)
+        for name in names:
+            place, turn = poses[frame][name]
+            goal = body.basis[name].to_quaternion()
+            if goal.dot(turn) < 0:
+                goal.negate()
+            poses[frame][name] = [place, turn.slerp(goal, t)]
+
+
+def is_under(body, name, top):
+    while name and name != top:
+        name = body.parent[name]
+    return name == top
+
+
 def write(rig, name, poses):
     action = bpy.data.actions.new(name)
     action.use_fake_user = True
@@ -149,6 +175,8 @@ body, points = anim_chibi.Body(rig), mesh_points(rig)
 
 death = read_clip(rig, "fall", death_times())
 on_floor(body, points, death)
+free_arm(body, death, "L", (-0.075, -0.185, -0.10), (-0.35, -1, 0), 0.3)
+free_arm(body, death, "R", (-0.115, -0.165, -0.13), (-0.8, -0.6, -0.25), 0.9)
 write(rig, "death", death)
 for name, make in anim_chibi.MADE.items():
     write(rig, name, make(body))
