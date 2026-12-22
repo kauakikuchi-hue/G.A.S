@@ -4,9 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-move_speed = 5.0
-acceleration = 40.0
-deceleration = 60.0
-turn_sharpness = 18.0
+move_speed = 6.2
+acceleration = 80.0
+deceleration = 100.0
+turn_sharpness = 26.0
 max_health = 100.0
 respawn_frames = 90
+shot_recoil = 3.0
+ally_aggro = 0.35

@@ -1,0 +1,90 @@
+class_name WaveDirector
+extends Node3D
+## Manda ondas cada vez mais difíceis. Cada filho Marker3D é um ponto de entrada.
+## Quando o jogador cai, a sala limpa e volta para a primeira onda.
+
+signal wave_started(number: int)
+
+@export var data: WaveData
+@export var player_path: NodePath
+@export var grunt: PackedScene
+@export var charger: PackedScene
+@export var brute: PackedScene
+
+var wave: int = 0
+
+var _pause_left: int = 0
+var _alive: Array[EnemyCube] = []
+
+@onready var _player: AgentCube = get_node(player_path)
+
+
+func _ready() -> void:
+	_pause_left = data.pause_frames
+	(_player.get_node("Damageable") as Damageable).died.connect(_restart)
+
+
+func alive_count() -> int:
+	return _alive.size()
+
+
+func _physics_process(_delta: float) -> void:
+	if not _alive.is_empty():
+		return
+	_pause_left -= 1
+	if _pause_left <= 0 and not _player.is_down():
+		_start_wave(wave + 1)
+
+
+func _start_wave(number: int) -> void:
+	wave = number
+	_pause_left = data.pause_frames
+	var list: Array[PackedScene] = []
+	for i: int in WaveData.count_at(data.brutes, wave):
+		list.append(brute)
+	for i: int in WaveData.count_at(data.chargers, wave):
+		list.append(charger)
+	for i: int in WaveData.count_at(data.grunts, wave):
+		list.append(grunt)
+	var points: Array[Vector3] = _far_points()
+	for i: int in list.size():
+		var spread: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * (i / points.size()) * 1.3
+		_spawn(list[i], points[i % points.size()] + spread)
+	wave_started.emit(wave)
+
+
+## Entradas longe do jogador, para ninguém nascer em cima dele.
+func _far_points() -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for child: Node in get_children():
+		var marker: Marker3D = child as Marker3D
+		if marker:
+			points.append(marker.global_position)
+	var from: Vector3 = _player.global_position
+	points.sort_custom(
+		func(a: Vector3, b: Vector3) -> bool:
+			return a.distance_squared_to(from) > b.distance_squared_to(from)
+	)
+	return points.slice(0, maxi(points.size() - 1, 1))
+
+
+func _spawn(scene: PackedScene, pos: Vector3) -> void:
+	var enemy: EnemyCube = scene.instantiate()
+	enemy.position = get_parent_node_3d().to_local(pos)
+	get_parent().add_child(enemy)
+	_alive.append(enemy)
+	(enemy.get_node("Damageable") as Damageable).died.connect(_on_enemy_died.bind(enemy))
+
+
+func _on_enemy_died(enemy: EnemyCube) -> void:
+	_alive.erase(enemy)
+	if _alive.is_empty():
+		(_player.get_node("Damageable") as Damageable).heal(data.heal_on_clear)
+
+
+func _restart() -> void:
+	for enemy: EnemyCube in _alive:
+		enemy.queue_free()
+	_alive.clear()
+	wave = 0
+	_pause_left = data.pause_frames

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/combat_hud.gd" id="1_hud"]
+[ext_resource type="Shader" path="res://ui/hurt_overlay.gdshader" id="2_hurt"]
+
+[sub_resource type="ShaderMaterial" id="mat_hurt"]
+shader = ExtResource("2_hurt")
+
+[node name="CombatHud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Hurt" type="ColorRect" parent="."]
+material = SubResource("mat_hurt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Wave" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 16.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1

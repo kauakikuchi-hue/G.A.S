@@ -16,6 +16,8 @@ material = SubResource("mat_body")
 size = Vector3(0.9, 1.1, 0.9)
 
 [node name="TrainingDummy" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 7
 script = ExtResource("1_dummy")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

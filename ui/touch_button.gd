@@ -3,8 +3,8 @@ extends Control
 ## Botão de toque que segura uma ação do mapa. Só aparece em tela de toque.
 
 @export var action: StringName = &"attack"
-## Símbolo desenhado: leque (golpe) ou mira (tiro).
-@export_enum("leque", "mira") var icon: String = "leque"
+## Símbolo desenhado: leque (golpe), mira (tiro) ou setas (esquiva).
+@export_enum("leque", "mira", "esquiva") var icon: String = "leque"
 @export var color: Color = Color(0.92, 0.92, 0.95, 1.0)
 
 var _finger: int = -1
@@ -40,6 +40,11 @@ func _draw() -> void:
 	if icon == "mira":
 		draw_arc(c, r * 0.35, 0.0, TAU, 24, ink, 4.0)
 		draw_circle(c, r * 0.09, ink)
+	elif icon == "esquiva":
+		for x: float in [-0.25, 0.1]:
+			var tip: Vector2 = c + Vector2(r * (x + 0.25), 0.0)
+			draw_line(tip + Vector2(-r * 0.25, -r * 0.3), tip, ink, 6.0)
+			draw_line(tip + Vector2(-r * 0.25, r * 0.3), tip, ink, 6.0)
 	else:
 		draw_arc(c + Vector2(0, r * 0.25), r * 0.5, -PI * 0.85, -PI * 0.15, 16, ink, 9.0)
 

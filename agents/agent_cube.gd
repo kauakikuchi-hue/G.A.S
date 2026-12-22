@@ -24,6 +24,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 @onready var _marker: AgentMarker = $Marker
 @onready var _attack: AgentAttack = $Attack
 @onready var _shot: AgentShot = $Shot
+@onready var _dodge: AgentDodge = $Dodge
 @onready var _damageable: Damageable = $Damageable
 @onready var _flash: HitFlash = $HitFlash
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_marker.setup(is_player, tag)
 	_spawn = global_position
 	_damageable.revive(stats.max_health)
+	_damageable.aggro = 1.0 if is_player else stats.ally_aggro
 	_damageable.damaged.connect(_on_damaged)
 	_damageable.died.connect(_on_died)
 
@@ -46,11 +48,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if hitstop.tick():
 		return
-	var input: Vector2 = Vector2.ZERO
-	if is_player:
-		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var yaw: float = _camera.get_yaw_deg() if _camera else 45.0
-	var dir: Vector3 = MovementMath.input_to_world(input, yaw)
+	if _dodge.is_active():
+		velocity = _dodge.step()
+		move_and_slide()
+		return
+	var dir: Vector3 = input_direction()
 	var wanted: Vector3 = dir * stats.move_speed * move_multiplier
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
@@ -65,6 +67,15 @@ func _physics_process(delta: float) -> void:
 		_face(dir, delta)
 
 
+## Direção pedida no comando, já no chão do mundo.
+func input_direction() -> Vector3:
+	var input: Vector2 = Vector2.ZERO
+	if is_player:
+		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var yaw: float = _camera.get_yaw_deg() if _camera else 45.0
+	return MovementMath.input_to_world(input, yaw)
+
+
 ## Direção para onde o agente está virado, no chão.
 func facing() -> Vector3:
 	return -_body.global_basis.z.normalized()
@@ -75,8 +86,51 @@ func face_now(dir: Vector3) -> void:
 	_body.rotation.y = atan2(-dir.x, -dir.z)
 
 
-func is_attacking() -> bool:
-	return _attack.is_attacking()
+func is_dodging() -> bool:
+	return _dodge.is_active()
+
+
+## Ocupado com golpe ou esquiva.
+func is_busy() -> bool:
+	return _attack.is_attacking() or is_dodging()
+
+
+## Para golpe e mira na hora (a esquiva cancela tudo).
+func interrupt_actions() -> void:
+	_attack.cancel()
+	_shot.cancel()
+
+
+func set_pose(pose: Vector3) -> void:
+	_body.scale = pose
+
+
+## Volta aos poucos à forma normal.
+func relax_pose() -> void:
+	_body.scale = _body.scale.lerp(Vector3.ONE, 0.25)
+
+
+## Coice do tiro.
+func recoil(dir: Vector3) -> void:
+	velocity -= dir * stats.shot_recoil
+
+
+## Rastro da esquiva: cópia do corpo que some.
+func leave_ghost() -> void:
+	var source: MeshInstance3D = _body.get_node("Mesh")
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.95, 0.95, 0.92, 0.4)
+	var ghost: MeshInstance3D = MeshInstance3D.new()
+	ghost.mesh = source.mesh
+	ghost.material_override = mat
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(ghost)
+	ghost.global_transform = source.global_transform
+	var tween: Tween = ghost.create_tween()
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.25)
+	tween.tween_callback(ghost.queue_free)
 
 
 func get_camera() -> IsoCamera:
@@ -97,8 +151,8 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 
 ## Cai deitado, sem agir, até voltar no ponto de início.
 func _on_died() -> void:
-	_attack.cancel()
-	_shot.cancel()
+	interrupt_actions()
+	_dodge.cancel()
 	_down_left = stats.respawn_frames
 	velocity = Vector3.ZERO
 	_body.rotation.x = PI * 0.5

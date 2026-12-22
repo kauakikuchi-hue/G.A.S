@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://systems/combat/damageable.gd" id="4_dmg"]
 [ext_resource type="Script" path="res://systems/combat/hit_flash.gd" id="5_flash"]
 [ext_resource type="Script" path="res://systems/combat/ground_warning.gd" id="6_warn"]
+[ext_resource type="Script" path="res://ui/health_bar.gd" id="7_bar"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(1, 1.2, 1)
@@ -27,6 +28,8 @@ material = SubResource("mat_eyes")
 size = Vector3(0.7, 0.16, 0.08)
 
 [node name="EnemyCube" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 7
 script = ExtResource("1_enemy")
 stats = ExtResource("2_stats")
 attack = ExtResource("3_slam")
@@ -54,3 +57,8 @@ mesh_path = NodePath("../Body/Mesh")
 
 [node name="Warning" type="MeshInstance3D" parent="."]
 script = ExtResource("6_warn")
+
+[node name="HealthBar" type="MeshInstance3D" parent="."]
+script = ExtResource("7_bar")
+color = Color(1, 0.55, 0.2, 1)
+hide_when_full = true

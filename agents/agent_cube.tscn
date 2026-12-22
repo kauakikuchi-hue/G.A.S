@@ -12,6 +12,13 @@
 [ext_resource type="Resource" path="res://data/aim.tres" id="10_aimdata"]
 [ext_resource type="Script" path="res://agents/agent_shot.gd" id="11_shot"]
 [ext_resource type="Resource" path="res://data/attack_shot.tres" id="12_shotdata"]
+[ext_resource type="Resource" path="res://data/attack_light_2.tres" id="13_light2"]
+[ext_resource type="Resource" path="res://data/attack_heavy.tres" id="14_heavy"]
+[ext_resource type="Script" path="res://agents/agent_dodge.gd" id="15_dodge"]
+[ext_resource type="Resource" path="res://data/dodge.tres" id="16_dodgedata"]
+[ext_resource type="Script" path="res://agents/aim_marker.gd" id="17_aimmark"]
+[ext_resource type="Script" path="res://ui/health_bar.gd" id="18_bar"]
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="19_atkscript"]
 
 [sub_resource type="BoxShape3D" id="shape_body"]
 size = Vector3(0.8, 0.9, 0.8)
@@ -36,6 +43,8 @@ material = SubResource("mat_visor")
 size = Vector3(0.5, 0.18, 0.08)
 
 [node name="AgentCube" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
 script = ExtResource("1_agent")
 stats = ExtResource("2_stats")
 
@@ -60,6 +69,7 @@ settings = ExtResource("4_markdata")
 [node name="Attack" type="Node3D" parent="."]
 script = ExtResource("5_attack")
 attack = ExtResource("6_atkdata")
+follow_ups = Array[ExtResource("19_atkscript")]([ExtResource("13_light2"), ExtResource("14_heavy")])
 
 [node name="Damageable" type="Node" parent="."]
 script = ExtResource("7_dmg")
@@ -76,3 +86,14 @@ settings = ExtResource("10_aimdata")
 [node name="Shot" type="Node3D" parent="."]
 script = ExtResource("11_shot")
 shot = ExtResource("12_shotdata")
+
+[node name="Dodge" type="Node" parent="."]
+script = ExtResource("15_dodge")
+data = ExtResource("16_dodgedata")
+
+[node name="AimMarker" type="Node3D" parent="."]
+script = ExtResource("17_aimmark")
+
+[node name="HealthBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+script = ExtResource("18_bar")

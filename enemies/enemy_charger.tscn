@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/enemy_cube.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://data/enemy_charger_stats.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://data/attack_enemy_charge.tres" id="3_attack"]
+
+[node name="EnemyCharger" instance=ExtResource("1_base")]
+stats = ExtResource("2_stats")
+attack = ExtResource("3_attack")

@@ -4,9 +4,14 @@ extends RefCounted
 
 const RATE: int = 22050
 
+## Cada som é gerado uma vez só e reaproveitado por todos.
+static var _cache: Dictionary = {}
+
 
 ## Acerto em duas camadas: estalo seco (ruído curto) e corpo grave (seno caindo).
 static func make_hit() -> AudioStreamWAV:
+	if _cache.has("hit"):
+		return _cache["hit"]
 	var length: int = int(RATE * 0.14)
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(length * 2)
@@ -26,11 +31,14 @@ static func make_hit() -> AudioStreamWAV:
 	wav.mix_rate = RATE
 	wav.stereo = false
 	wav.data = data
+	_cache["hit"] = wav
 	return wav
 
 
 ## Golpe no ar (sem acerto): sopro curto de ruído filtrado.
 static func make_swing() -> AudioStreamWAV:
+	if _cache.has("swing"):
+		return _cache["swing"]
 	var length: int = int(RATE * 0.1)
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(length * 2)
@@ -47,11 +55,14 @@ static func make_swing() -> AudioStreamWAV:
 	wav.mix_rate = RATE
 	wav.stereo = false
 	wav.data = data
+	_cache["swing"] = wav
 	return wav
 
 
 ## Aviso de ataque: dois bipes curtos subindo, sempre iguais.
 static func make_warning() -> AudioStreamWAV:
+	if _cache.has("warning"):
+		return _cache["warning"]
 	var length: int = int(RATE * 0.2)
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(length * 2)
@@ -67,4 +78,5 @@ static func make_warning() -> AudioStreamWAV:
 	wav.mix_rate = RATE
 	wav.stereo = false
 	wav.data = data
+	_cache["warning"] = wav
 	return wav

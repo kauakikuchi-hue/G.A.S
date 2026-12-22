@@ -32,6 +32,22 @@ func test_numbers_do_golpe_leve_dentro_da_aba_qualidade() -> void:
 	assert_between(shake_seconds, 0.1, 0.3, "tremor de 0,1 a 0,3 s")
 
 
+func test_golpe_pesado_dentro_da_aba_qualidade() -> void:
+	var heavy: AttackData = load("res://data/attack_heavy.tres")
+	assert_between(heavy.hitstop_frames, 6, 10, "hitstop pesado: 6 a 10 quadros")
+	assert_between(heavy.shake_trauma / 1.8, 0.1, 0.3)
+	assert_true(heavy.staggers)
+
+
+func test_faixa_acerta_dentro_e_erra_fora() -> void:
+	var o: Vector3 = Vector3.ZERO
+	var f: Vector3 = Vector3.FORWARD
+	assert_true(AttackMath.in_lane(o, f, Vector3(0.6, 0, -7), 8.0, 1.5))
+	assert_false(AttackMath.in_lane(o, f, Vector3(0.9, 0, -4), 8.0, 1.5))
+	assert_false(AttackMath.in_lane(o, f, Vector3(0, 0, -8.5), 8.0, 1.5))
+	assert_false(AttackMath.in_lane(o, f, Vector3(0, 0, 1), 8.0, 1.5))
+
+
 func test_alcance_frente_sim_costas_nao() -> void:
 	var o: Vector3 = Vector3.ZERO
 	var f: Vector3 = Vector3.FORWARD

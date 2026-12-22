@@ -25,3 +25,12 @@ extends Resource
 @export var move_multiplier: float = 0.25
 ## Passo à frente durante preparação e golpe, em m/s.
 @export var lunge_speed: float = 2.5
+## Se interrompe o ataque de inimigos comuns (golpe pesado).
+@export var staggers: bool = false
+## Largura da faixa, em metros; 0 = o golpe é em arco ou círculo.
+@export var lane_width: float = 0.0
+
+
+## Golpe pesado pela regra da aba Qualidade (6 a 10 quadros de hitstop).
+func is_heavy() -> bool:
+	return hitstop_frames >= 6

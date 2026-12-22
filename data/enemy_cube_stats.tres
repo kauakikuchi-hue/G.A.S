@@ -4,10 +4,14 @@
 
 [resource]
 script = ExtResource("1")
-max_health = 50.0
-move_speed = 2.8
+max_health = 40.0
+move_speed = 3.8
 acceleration = 25.0
-sight = 9.0
+sight = 40.0
 attack_distance = 1.9
 area_offset = 1.2
-respawn_frames = 150
+staggerable = true
+stagger_frames = 35
+knockback_taken = 1.0
+body_size = Vector3(1, 1.2, 1)
+body_color = Color(0.78, 0.74, 0.66, 1)

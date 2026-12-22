@@ -48,7 +48,7 @@ func is_aiming() -> bool:
 
 
 func begin_aim() -> void:
-	if is_aiming() or _cooldown > 0 or _agent.is_down() or _agent.is_attacking():
+	if is_aiming() or _cooldown > 0 or _agent.is_down() or _agent.is_busy():
 		return
 	_aim_frames = 0
 	_release_asked = false
@@ -101,12 +101,13 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	_cooldown = shot.recovery_frames
 	_place_beam(dir, hit, 0.12)
 	_tracer_left = TRACER_FRAMES
+	_agent.recoil(dir)
 	_sfx.play()
 	var target: Damageable = AgentAim.damageable_of(hit)
 	if target:
 		target.take_hit(shot, dir, hit["position"])
 	if not hit.is_empty():
-		HitSpark.spawn(_agent.get_parent(), hit["position"])
+		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
 	if _agent.get_camera():
 		_agent.get_camera().add_trauma(shot.shake_trauma, -dir)
 	fired.emit(target)

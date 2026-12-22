@@ -9,5 +9,5 @@ ally_color = Color(0.55, 0.85, 0.6, 1)
 ring_radius = 0.8
 ally_width = 0.06
 player_width = 0.12
-marker_height = 1.6
+marker_height = 1.75
 tag_font_size = 80

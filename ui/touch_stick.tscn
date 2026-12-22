@@ -43,3 +43,18 @@ offset_bottom = -30.0
 script = ExtResource("2_button")
 action = &"shoot"
 icon = "mira"
+
+[node name="DodgeButton" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -300.0
+offset_right = -40.0
+offset_bottom = -190.0
+script = ExtResource("2_button")
+action = &"dodge"
+icon = "esquiva"

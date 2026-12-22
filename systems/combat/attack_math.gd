@@ -17,3 +17,14 @@ static func in_arc(
 		return false
 	var angle: float = rad_to_deg(flat_facing.angle_to(to_target))
 	return angle <= arc_deg * 0.5
+
+
+## Se o alvo está na faixa que sai de `origin` na direção `dir`.
+static func in_lane(
+	origin: Vector3, dir: Vector3, target: Vector3, length: float, width: float
+) -> bool:
+	var to: Vector3 = target - origin
+	to.y = 0.0
+	var along: float = to.dot(dir)
+	var side: float = (to - dir * along).length()
+	return along >= 0.0 and along <= length and side <= width * 0.5

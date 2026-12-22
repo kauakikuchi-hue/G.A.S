@@ -14,3 +14,7 @@ extends Resource
 @export var max_health: float = 100.0
 ## Quadros caído até voltar (só no protótipo).
 @export var respawn_frames: int = 90
+## Atenção que um aliado parado chama (o jogador vale 1).
+@export var ally_aggro: float = 0.35
+## Velocidade do coice ao atirar, em m/s.
+@export var shot_recoil: float = 3.0

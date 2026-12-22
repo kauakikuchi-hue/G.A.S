@@ -2,6 +2,7 @@ extends GutTest
 ## Inimigo de verdade numa cena: aviso, dano na hora certa e área fixa.
 
 const LIGHT: AttackData = preload("res://data/attack_light.tres")
+const HEAVY: AttackData = preload("res://data/attack_heavy.tres")
 
 var _agent: AgentCube
 var _enemy: EnemyCube
@@ -33,7 +34,7 @@ func _warning() -> GroundWarning:
 
 
 func test_dano_so_quando_o_aviso_termina() -> void:
-	await wait_until(_enemy.is_attacking, 1.0)
+	await wait_until(_enemy.is_attacking, 2.0)
 	assert_true(_warning().visible, "aviso aparece junto com o golpe")
 	await wait_physics_frames(_enemy.attack.startup_frames - 5)
 	assert_eq(_health(_agent), 100.0, "nada antes do fim do aviso")
@@ -42,14 +43,14 @@ func test_dano_so_quando_o_aviso_termina() -> void:
 
 
 func test_sair_da_area_evita_o_dano() -> void:
-	await wait_until(_enemy.is_attacking, 1.0)
+	await wait_until(_enemy.is_attacking, 2.0)
 	_agent.global_position = Vector3(0, 0, 4)
 	await wait_physics_frames(_enemy.attack.startup_frames + 8)
 	assert_eq(_health(_agent), 100.0)
 
 
 func test_apanhar_nao_atrasa_o_aviso_nem_move_a_area() -> void:
-	await wait_until(_enemy.is_attacking, 1.0)
+	await wait_until(_enemy.is_attacking, 2.0)
 	var center: Vector3 = _warning().global_position
 	var hit: AttackData = LIGHT
 	(_enemy.get_node("Damageable") as Damageable).take_hit(hit, Vector3.FORWARD, Vector3.ZERO)
@@ -59,15 +60,22 @@ func test_apanhar_nao_atrasa_o_aviso_nem_move_a_area() -> void:
 	assert_eq(_health(_agent), 80.0)
 
 
-func test_inimigo_cai_some_o_aviso_e_volta() -> void:
-	await wait_until(_enemy.is_attacking, 1.0)
+func test_inimigo_cai_e_some_com_o_aviso() -> void:
+	await wait_until(_enemy.is_attacking, 2.0)
 	var hit: AttackData = AttackData.new()
 	hit.damage = 999.0
 	(_enemy.get_node("Damageable") as Damageable).take_hit(hit, Vector3.FORWARD, Vector3.ZERO)
 	assert_false(_warning().visible)
-	_agent.global_position = Vector3(0, 0, 15)
-	await wait_physics_frames(_enemy.stats.respawn_frames + 5)
-	assert_eq(_health(_enemy), _enemy.stats.max_health)
+	await wait_physics_frames(EnemyCube.DEATH_FRAMES + 3)
+	assert_false(is_instance_valid(_enemy))
+
+
+func test_golpe_pesado_interrompe_o_inimigo_comum() -> void:
+	await wait_until(_enemy.is_attacking, 2.0)
+	(_enemy.get_node("Damageable") as Damageable).take_hit(HEAVY, Vector3.FORWARD, Vector3.ZERO)
+	assert_false(_enemy.is_attacking())
+	assert_true(_enemy.is_staggered())
+	assert_false(_warning().visible)
 
 
 func test_agente_cai_e_volta_com_vida_cheia() -> void:

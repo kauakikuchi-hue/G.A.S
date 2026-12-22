@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+startup_frames = 8
+active_frames = 4
+recovery_frames = 20
+cancel_after_frames = 10
+damage = 25.0
+reach = 2.2
+arc_deg = 160.0
+hitstop_frames = 9
+shake_trauma = 0.54
+knockback = 14.0
+move_multiplier = 0.1
+lunge_speed = 6.0
+staggers = true

@@ -1,0 +1,18 @@
+class_name WaveData
+extends Resource
+## Quantos inimigos de cada tipo vêm em cada onda. Valores reais em data/waves.tres.
+
+@export var grunts: PackedInt32Array = [3]
+@export var chargers: PackedInt32Array = [0]
+@export var brutes: PackedInt32Array = [0]
+## Quadros de respiro entre uma onda e outra.
+@export var pause_frames: int = 90
+## Vida que o jogador recupera ao vencer uma onda.
+@export var heal_on_clear: float = 35.0
+
+
+## Quantidade na onda (a partir de 1). Depois do fim da tabela, repete a última.
+static func count_at(table: PackedInt32Array, wave: int) -> int:
+	if table.is_empty():
+		return 0
+	return table[clampi(wave - 1, 0, table.size() - 1)]

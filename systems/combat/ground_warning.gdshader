@@ -5,16 +5,28 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform vec4 color : source_color = vec4(1.0, 0.12, 0.08, 1.0);
 uniform vec4 rim_color : source_color = vec4(1.0, 0.85, 0.8, 1.0);
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
-uniform float outline = 0.07;
+// Tamanho da área em metros (largura, comprimento) e contorno em metros.
+uniform vec2 size = vec2(3.0);
+uniform float outline = 0.1;
+uniform bool lane = false;
 
 void fragment() {
-	float d = length(UV - vec2(0.5)) * 2.0;
-	if (d > 1.0) {
+	float to_edge;
+	float reached;
+	if (lane) {
+		vec2 inside = (vec2(0.5) - abs(UV - vec2(0.5))) * size;
+		to_edge = min(inside.x, inside.y);
+		reached = 1.0 - UV.y;
+	} else {
+		reached = length(UV - vec2(0.5)) * 2.0;
+		to_edge = (1.0 - reached) * size.x * 0.5;
+	}
+	if (to_edge < 0.0) {
 		discard;
 	}
-	float edge = step(1.0 - outline, d);
-	float rim = step(1.0 - outline * 0.35, d);
-	float filled = step(d, progress);
+	float edge = step(to_edge, outline);
+	float rim = step(to_edge, outline * 0.35);
+	float filled = step(reached, progress);
 	ALBEDO = mix(color.rgb, rim_color.rgb, rim);
 	ALPHA = max(edge, mix(0.16, 0.6, filled));
 }

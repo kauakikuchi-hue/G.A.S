@@ -105,7 +105,7 @@ func test_fogo_amigo_avisa_e_fere_quem_esta_na_linha() -> void:
 	assert_true(marker.is_in_fire_line(), "aliado na linha é avisado")
 	_shot().release()
 	await wait_physics_frames(15)
-	assert_eq(_health(ally), 92.0)
+	assert_eq(_health(ally), 100.0 - _shot().shot.damage)
 	assert_eq(d.hits_taken, 0, "o tiro para no aliado")
 	assert_false(marker.is_in_fire_line())
 
