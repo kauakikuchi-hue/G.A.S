@@ -221,6 +221,120 @@ O jogo é um action RPG em tempo real com elementos táticos, visto de cima em c
 - **Parte tática:** os aliados de IA seguem a formação e as ordens do 1 (líder). Quando o jogador é o 1, ele dá as ordens (caminho Comando); quando não é, o líder de IA decide. O jogador não controla os outros diretamente.
 - **Investigação:** antes da luta contra o vilão, a missão tem fases de reconhecimento (achar pistas, eliminar capangas, achar o esconderijo).
 
+## Inimigos: papéis, mutação e mini-chefes
+
+Cada mutante tem um papel e obriga a equipe a responder de um jeito diferente. O jogo é difícil porque os papéis se protegem, não porque os inimigos têm vida demais.
+
+**Decidido pelo dono do projeto (22/12/2026):**
+
+- Todo inimigo comum é desafiador pelo seu papel: atirador, controlador de grupo, tanque e outros.
+- Mutantes podem sofrer uma mutação extra durante a missão, por exemplo ao tocar o gás de um agente.
+- Quando um agente que usou gás cai e é levantado, o gás nele reseta e deixa uma pequena nuvem no lugar.
+- A câmera pode parar por um instante e focar o monstro rugindo enquanto ele muda.
+- Um tipo de mutante mata e devora os próprios aliados até virar mini-chefe.
+- Os mini-chefes são difíceis no estilo Dark Souls.
+
+Os números e detalhes abaixo são propostas, a testar em cubos.
+
+### Papéis
+
+| Papel | O que faz | O que exige da equipe | Como se vence | Entrada |
+| --- | --- | --- | --- | --- |
+| Perseguidor | Corre até o alvo, golpe de perto e bote | Não ficar parado | Combo, ou esquiva e contra-ataque | Já existe |
+| Investida | Dispara em linha reta | Sair da linha na hora certa | Esquivar e bater enquanto ele se recupera, ou fazê-lo acertar outro mutante | Já existe |
+| Tanque | Lento, protege quem está atrás e bloqueia tiros pela frente | Dividir a atenção dele | Um agente atrai, outro bate pelo lado ou por trás | Já existe como bruto; falta o bloqueio |
+| Atirador | Mantém distância, mira com linha visível e atira forte; muda de lugar depois de atirar | Usar cobertura | Quebrar a linha de visão e avançar, ou tiro do 2 | Primeira run |
+| Controlador de grupo | Fraco de dano; prende, puxa ou deixa lento quem está junto | Espalhar a equipe e soltar o preso | Matar primeiro; acertá-lo solta o preso | Primeira run |
+| Suporte | Levanta mutantes caídos e protege os vivos | Trocar de alvo no meio da luta | Interromper o ritual com qualquer golpe pesado | Depois |
+| Espreitador | Espera escondido e ataca o agente mais isolado | Andar junto e olhar os cantos | O 3 revela, o 2 enxerga antes | Depois |
+| Devorador | Come os próprios aliados e cresce | Decidir quem morre primeiro | Ver Devorador, abaixo | Primeira run, como mini-chefe |
+
+Os cinco primeiros são os 4 a 5 tipos de monstro previstos na primeira run.
+
+**Regras de grupo:**
+
+- **Mistura:** todo grupo tem pelo menos dois papéis que se cobrem, como tanque na frente de atirador. Grupos de 4 a 7, em vez de hordas grandes.
+- **Aprender antes de misturar:** cada papel aparece primeiro sozinho ou com perseguidores.
+- **Dificuldade por grau:** graus altos trazem combinações piores e mais mutações. A vida dos inimigos quase não sobe.
+- **Ataques por vez:** no máximo 2 golpes comuns ao mesmo tempo em cada agente. Tiro e controle contam nesse limite.
+- **Leitura:** cada papel tem silhueta própria. Golpe comum avisa pela pose; golpe grande marca o chão.
+- **Fogo amigo entre mutantes:** a investida e o golpe do tanque ferem outros mutantes.
+
+### Mutação pelo gás
+
+O gás que dá poder ao agente também fortalece o mutante, então salvar alguém tem um custo.
+
+1. Um agente que usou gás na missão cai.
+2. O 5 o levanta. O poder ativo e a doença acabam; a vida máxima gasta não volta.
+3. Sai do corpo uma nuvem roxa de 2 m de raio, que dura 8 segundos.
+4. Cada mutante que pisa nela tem 50% de chance de mudar, uma vez por nuvem.
+5. Ele para, ruge e se deforma por 1,2 segundo, recebendo 50% mais dano. Um golpe pesado cancela a mutação.
+6. Se terminar, ele fica mais forte até morrer.
+
+| Papel | Mutação | O que muda na luta |
+| --- | --- | --- |
+| Perseguidor | Frenético | Mais rápido, e o golpe vira sequência de três |
+| Investida | Ricochete | Bate na parede e investe de novo |
+| Tanque | Casca fechada | Bloqueia também pelos lados; só as costas ficam abertas |
+| Atirador | Olho duplo | Dois tiros seguidos, o segundo atrasado |
+| Controlador de grupo | Raízes | Prende dois agentes ao mesmo tempo |
+
+- **Limites:** uma mutação por mutante e no máximo dois mutados vivos por sala.
+- **Sem perseguir a nuvem:** os mutantes não vão até ela de propósito. A equipe pode puxar a luta para longe.
+- **Foco da câmera:** 0,8 segundo, com o jogo inteiro parado, para ninguém apanhar sem ver. Só na primeira mutação de cada sala; nas outras, bastam o rugido e o brilho roxo. No co-op online o jogo não para, só o som e o brilho avisam.
+- **Sem texto:** nenhum aviso explica a regra. O rugido e a cor roxa ensinam.
+- **Gás tóxico dos contratempos:** é veneno simples e não causa mutação.
+
+### Devorador
+
+O Devorador começa como um mutante comum e vira mini-chefe se a equipe deixar.
+
+1. **Fome:** quando há um mutante ferido por perto, ele larga a equipe e ataca o próprio grupo. Só aparece em grupos com pelo menos três outros mutantes.
+2. **Refeição:** leva 3 segundos para devorar cada um. Um golpe pesado interrompe.
+3. **Crescimento:** cada refeição cura, aumenta o corpo e dá um traço do papel comido. Comeu um atirador, cospe de longe; comeu um tanque, ganha bloqueio na frente.
+4. **Mini-chefe:** com três refeições, a câmera foca o rugido e ele vira mini-chefe.
+
+A equipe escolhe: gastar tudo nele cedo, matar os outros antes que ele coma, ou deixá-lo crescer pela recompensa maior. Aparece no máximo um por andar.
+
+### Mini-chefes
+
+O mini-chefe vence quem aperta botão sem olhar e perde para quem aprende o ritmo dele.
+
+- **Aviso justo:** todo golpe tem sinal legível. Do começo do sinal ao fim do golpe passam no mínimo 0,34 segundo; os golpes fortes levam 0,8 ou mais.
+- **Ritmo que engana:** pelo menos um golpe atrasado e uma sequência com final variável, para punir a esquiva no susto.
+- **Janela de punição:** todo golpe forte termina em pelo menos 0,5 segundo de abertura.
+- **Postura:** golpes pesados e pelas costas enchem uma barra de postura. Cheia, ele cai de joelhos por 3 segundos.
+- **Pune descuido:** avança em quem recarrega, cura ou levanta um aliado na frente dele.
+- **Segunda fase:** com metade da vida, muda o conjunto de golpes, não só a velocidade.
+- **Duração:** 60 a 90 segundos de luta. Se passar disso, tira-se vida dele.
+- **Golpe mortal:** o mais forte derruba com um acerto quem está com menos de 60% da vida.
+
+| Mini-chefe | Onde | O que ele cobra |
+| --- | --- | --- |
+| Capanga pequeno | Fim do andar 1 | Esquiva no tempo certo e uso de cobertura |
+| Capanga médio | Fim do andar 2 | Equipe espalhada; mistura tanque e controle de grupo |
+| Devorador crescido | Qualquer andar, se a equipe deixar | Escolha de alvo durante a luta anterior |
+
+### O que veio da pesquisa
+
+| Referência | O que o GAS aproveita | Fonte |
+| --- | --- | --- |
+| Jogos de ação corpo a corpo | Todo ataque tem sinal, golpes fortes têm sinal mais claro, e só o grupo próximo ataca, sem ser ao mesmo tempo | [Game Developer](https://gamedeveloper.com/design/enemy-design-and-enemy-ai-for-melee-combat-systems) |
+| Death of a Wish | Cada inimigo pune um hábito; golpe que pune jogo passivo tem preparação e recuperação longas | [Game Developer](https://www.gamedeveloper.com/design/enemy-design-in-death-of-a-wish) |
+| Dark Souls 3 | Cinco fases do ataque; sinal mais golpe duram ao menos 340 ms | [Game Developer](https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3) |
+| Resident Evil (remake) | Zumbi não queimado volta mais forte: resolver agora ou pagar depois | A conferir |
+| Borderlands 2 | O Goliath ataca os aliados e sobe de nível a cada morte | A conferir |
+| Dead Space | O Infector transforma corpos em inimigos e vira o alvo urgente | A conferir |
+
+“A conferir” quer dizer que só o resumo da busca foi lido, porque a página não abriu.
+
+**Em aberto:**
+
+- Se os poderes de gás dos agentes que deixam rastro ou névoa também causam mutação. Proposta: não, para usar o gás não ser sempre um erro.
+- Se o gás do cenário (canos, cápsulas quebradas) também causa mutação.
+- Se o reset do gás também sorteia outro poder. Proposta: não.
+- A recompensa por matar mutados e o Devorador crescido.
+
 ## Heróis licenciados e luta final
 
 Os heróis licenciados são celebridades e funcionam como progressão: o jogador os desbloqueia ao longo do jogo e escolhe qual chamar quando acha o vilão. Só o 3 (comunicador) pode fazer a chamada.
