@@ -6,6 +6,7 @@ extends Node3D
 signal wiped
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
+const LEADER: int = 1
 const MEDIC: int = 5
 const SIZE: int = 5
 
@@ -16,6 +17,9 @@ var player: AgentCube
 var members: Array[AgentCube] = []
 
 var _clocks: Dictionary = {}
+var _formation: int = 0
+## Para onde o grupo anda: a frente da formação.
+var _heading: Vector3 = Vector3.FORWARD
 
 
 ## Monta a equipe em volta do jogador, com os números que faltam.
@@ -34,6 +38,7 @@ func assemble(player_agent: AgentCube) -> void:
 		add_child(ally)
 		var mind: AgentBrain = AgentBrain.new()
 		mind.setup(self, brain, slot)
+		mind.name = "Brain"
 		ally.add_child(mind)
 		_enlist(ally)
 		slot += 1
@@ -58,10 +63,60 @@ func casualties() -> int:
 
 ## O 5, se estiver de pé.
 func medic() -> AgentCube:
-	for agent: AgentCube in standing():
-		if agent.number() == MEDIC:
-			return agent
-	return null
+	return _standing_number(MEDIC)
+
+
+func formation() -> FormationData:
+	return data.formations[_formation]
+
+
+func next_formation() -> void:
+	set_formation((_formation + 1) % data.formations.size())
+
+
+func set_formation(index: int) -> void:
+	_formation = index
+
+
+## Lugar deste aliado na formação, em volta de quem o grupo acompanha.
+func slot_spot(agent: AgentCube) -> Vector3:
+	var anchor: AgentCube = leader_for(agent)
+	if anchor == null:
+		return agent.global_position
+	var index: int = maxi(members.find(agent) - 1, 0)
+	var turn: Basis = Basis.looking_at(_heading, Vector3.UP)
+	return anchor.global_position + turn * formation().slots[index]
+
+
+func in_place(agent: AgentCube) -> bool:
+	if agent.is_down():
+		return false
+	return agent.global_position.distance_to(slot_spot(agent)) <= data.hold_distance
+
+
+## A formação vale com o 1 de pé e gente bastante na posição.
+func formation_holds() -> bool:
+	if _standing_number(LEADER) == null or player.is_down():
+		return false
+	var count: int = 0
+	for agent: AgentCube in members:
+		if agent != player and in_place(agent):
+			count += 1
+	return count >= data.hold_count
+
+
+## Vida média de quem está de pé, de 0 a 1.
+func average_health() -> float:
+	var total: float = 0.0
+	var up: Array[AgentCube] = standing()
+	for agent: AgentCube in up:
+		total += agent.damageable.health / agent.damageable.max_health
+	return total / up.size() if not up.is_empty() else 0.0
+
+
+## Ritmo da espera da cura.
+func medic_rate(agent: AgentCube) -> float:
+	return formation().medic_rate if _has_bonus(agent) else 1.0
 
 
 func nearest_down(from: Vector3) -> AgentCube:
@@ -93,6 +148,7 @@ func rest(health: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_update_formation()
 	var healer: AgentCube = medic()
 	for agent: AgentCube in members:
 		match clock_of(agent).tick(_can_revive(healer, agent)):
@@ -110,6 +166,9 @@ func _enlist(agent: AgentCube) -> void:
 		agent.damageable.aggro = data.medic_aggro
 	_clocks[agent] = DownClock.new(data)
 	agent.damageable.died.connect(_on_fell.bind(agent))
+	var ability: AgentAbility = AgentAbility.new()
+	ability.setup(self)
+	agent.add_child(ability)
 	var mark: DownMarker = DownMarker.new()
 	mark.clock = _clocks[agent]
 	agent.add_child(mark)
@@ -155,3 +214,28 @@ func _update_camera() -> void:
 
 func _closer(from: Vector3, a: AgentCube, b: AgentCube) -> bool:
 	return from.distance_to(a.global_position) < from.distance_to(b.global_position)
+
+
+func _standing_number(number: int) -> AgentCube:
+	for agent: AgentCube in standing():
+		if agent.number() == number:
+			return agent
+	return null
+
+
+## O jogador é o centro do grupo, então basta a formação valer.
+func _has_bonus(agent: AgentCube) -> bool:
+	return formation_holds() and (agent == player or in_place(agent))
+
+
+func _update_formation() -> void:
+	var walk: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z)
+	if walk.length() > 1.0:
+		var angle: float = _heading.signed_angle_to(walk, Vector3.UP)
+		_heading = _heading.rotated(Vector3.UP, angle * 0.08).normalized()
+	for agent: AgentCube in members:
+		agent.squad_speed = formation().speed if _has_bonus(agent) else 1.0
+	var camera: IsoCamera = player.get_camera()
+	if camera:
+		var eyes: float = data.sniper_vision if player.number() == 2 else 1.0
+		camera.vision = eyes * (formation().vision if _has_bonus(player) else 1.0)

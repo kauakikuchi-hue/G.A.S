@@ -2,6 +2,7 @@ extends GutTest
 ## Equipe de cinco: janela de levantar, só o 5 levanta, e a IA não fere aliado.
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
+const ROOM: PackedScene = preload("res://levels/test_room.tscn")
 
 var _squad: Squad
 var _player: AgentCube
@@ -105,7 +106,7 @@ func test_aliado_acompanha_o_jogador() -> void:
 	_player.global_position = Vector3(12, 0, -8)
 	await wait_physics_frames(200)
 	for agent: AgentCube in _squad.members:
-		assert_lt(agent.global_position.distance_to(_player.global_position), 5.0, agent.tag)
+		assert_lt(agent.global_position.distance_to(_player.global_position), 6.5, agent.tag)
 
 
 func test_aliado_mata_inimigo_sem_ferir_a_equipe() -> void:
@@ -121,7 +122,7 @@ func test_aliado_mata_inimigo_sem_ferir_a_equipe() -> void:
 
 
 func test_empurrado_para_dentro_da_parede_volta() -> void:
-	var room: Node = (load("res://levels/test_room.tscn") as PackedScene).instantiate()
+	var room: Node = ROOM.instantiate()
 	add_child_autofree(room)
 	var player: AgentCube = room.get_node("Player")
 	player.is_player = false
@@ -129,3 +130,66 @@ func test_empurrado_para_dentro_da_parede_volta() -> void:
 	player.global_position = Vector3(0.0, 0.0, 12.6)
 	await wait_physics_frames(2)
 	assert_lt(player.global_position.z, 11.8)
+
+
+func _settle() -> void:
+	_player.global_position = Vector3(2, 0, 2)
+	await wait_physics_frames(150)
+
+
+func test_formacao_em_linha_acelera_so_na_posicao() -> void:
+	_make(2)
+	(_member(1).get_node("Brain") as AgentBrain).data = _squad.brain
+	await _settle()
+	assert_true(_squad.formation_holds())
+	assert_gt(_player.squad_speed, 1.0)
+	_member(4).global_position = Vector3(20, 0, 20)
+	await wait_physics_frames(2)
+	assert_eq(_member(4).squad_speed, 1.0, "longe do lugar não ganha")
+	_kill(_member(1))
+	await wait_physics_frames(2)
+	assert_eq(_player.squad_speed, 1.0, "sem o 1 de pé, a formação não vale")
+
+
+func test_jogador_no_1_troca_a_formacao() -> void:
+	var before: FormationData = _squad.formation()
+	(_player.get_node("Ability") as AgentAbility).request()
+	assert_ne(_squad.formation(), before)
+	(_member(3).get_node("Ability") as AgentAbility).request()
+	assert_eq(_squad.formation(), _squad.data.formations[1], "só o 1 troca")
+
+
+func test_so_o_cinco_cura_e_a_retranca_acelera() -> void:
+	_make(5)
+	var ability: AgentAbility = _player.get_node("Ability")
+	_player.damageable.health = 50.0
+	(_member(3).get_node("Ability") as AgentAbility).request()
+	assert_eq(_player.damageable.health, 50.0)
+	ability.request()
+	ability.request()
+	assert_eq(_player.damageable.health, 80.0, "uma cura por espera")
+	assert_almost_eq(ability.readiness(), 0.0, 0.01)
+	(_member(1).get_node("Brain") as AgentBrain).process_mode = Node.PROCESS_MODE_DISABLED
+	_squad.set_formation(1)
+	await _settle()
+	assert_gt(_squad.medic_rate(_player), 1.0)
+
+
+func test_medico_de_ia_cura_ferido() -> void:
+	_player.damageable.health = 40.0
+	await wait_physics_frames(30)
+	assert_eq(_player.damageable.health, 70.0)
+
+
+func test_bruto_contorna_a_parede_comprida() -> void:
+	var room: Node = ROOM.instantiate()
+	(room.get_node("WaveDirector") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(room)
+	var player: AgentCube = room.get_node("Player")
+	player.global_position = Vector3(-2.6, 0.0, 6.4)
+	player.damageable.invulnerable = true
+	var brute: EnemyCube = (load("res://enemies/enemy_brute.tscn") as PackedScene).instantiate()
+	brute.position = Vector3(-5.7, 0.0, -4.6)
+	room.add_child(brute)
+	await wait_until(func() -> bool: return brute.global_position.z > -1.0, 15.0)
+	assert_gt(brute.global_position.z, -1.0)

@@ -162,3 +162,30 @@ func test_cair_corta_o_poder_e_vem_recruta_novo() -> void:
 	await wait_physics_frames(_agent.stats.respawn_frames + 4)
 	assert_eq(_agent.damageable.max_health, 100.0)
 	assert_eq(_gas().state.uses_left, 3)
+
+
+func test_doenca_fica_ate_o_antidoto_ou_o_recruta_novo() -> void:
+	var settings: GasSettings = _settings.duplicate() as GasSettings
+	settings.disease_chance = 1.0
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var state: GasState = GasState.new(settings)
+	state.new_run(rng)
+	assert_eq(state.speed(), 1.0)
+	assert_true(state.roll_disease(rng))
+	assert_true(state.speed() < 1.0 or state.aim_spread_deg() > 0.0)
+	assert_false(state.roll_disease(rng), "uma doença por vez")
+	state.start_mission()
+	assert_not_null(state.disease, "continua entre missões")
+	state.cure()
+	assert_null(state.disease)
+	state.roll_disease(rng)
+	state.new_run(rng)
+	assert_null(state.disease, "o recruta novo chega saudável")
+
+
+func test_cada_corpo_tem_a_sua_doenca() -> void:
+	var names: Array[String] = []
+	for body: BodyType in _settings.body_types:
+		assert_not_null(body.disease, body.display_name)
+		assert_false(names.has(body.disease.display_name))
+		names.append(body.disease.display_name)

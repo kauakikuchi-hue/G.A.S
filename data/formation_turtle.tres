@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FormationData" format=3]
+
+[ext_resource type="Script" path="res://systems/squad/formation_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Retranca"
+slots = Array[Vector3]([Vector3(1.5, 0, 0), Vector3(-1.5, 0, 0), Vector3(0, 0, 1.5), Vector3(0, 0, -1.5)])
+leash = 2.5
+medic_rate = 1.8

@@ -201,7 +201,7 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 		return
 	if _release_asked or not magazine.data.automatic or magazine.is_empty():
 		_end_aim()
-	var spread: float = magazine.data.spread_deg
+	var spread: float = magazine.data.spread_deg + _agent.gas.state.aim_spread_deg()
 	if spread > 0.0:
 		dir = dir.rotated(Vector3.UP, deg_to_rad(randf_range(-spread, spread)))
 		hit = _aim.cast(dir, shot.reach)

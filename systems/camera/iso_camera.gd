@@ -2,8 +2,13 @@ class_name IsoCamera
 extends Camera3D
 ## Câmera isométrica fixa que segue o alvo suavemente.
 
+const VISION_SHARPNESS: float = 3.0
+
 @export var settings: IsoCameraSettings
 @export var target_path: NodePath
+
+## Quanto o campo de visão abre (1 = normal); a câmera desliza até lá.
+var vision: float = 1.0
 
 var _target: Node3D
 var _offset: Vector3 = Vector3.ZERO
@@ -50,6 +55,7 @@ func _physics_process(delta: float) -> void:
 		var wanted: Vector3 = _target.global_position + _offset
 		var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
 		global_position = global_position.lerp(wanted, weight)
+	size = lerpf(size, settings.ortho_size * vision, 1.0 - exp(-VISION_SHARPNESS * delta))
 	_update_shake(delta)
 
 

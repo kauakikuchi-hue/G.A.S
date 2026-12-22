@@ -11,5 +11,4 @@ aim_error_deg = 9.0
 pause_min = 50
 pause_max = 110
 burst_frames = 24
-leash = 8.0
-follow_radius = 2.6
+formation_frames = 180

@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://ui/hurt_overlay.gdshader" id="2_hurt"]
 [ext_resource type="Script" path="res://ui/touch_button.gd" id="3_button"]
 [ext_resource type="Script" path="res://ui/gas_panel.gd" id="4_gas"]
+[ext_resource type="Script" path="res://ui/squad_panel.gd" id="5_squad"]
 
 [sub_resource type="ShaderMaterial" id="mat_hurt"]
 shader = ExtResource("2_hurt")
@@ -98,3 +99,30 @@ theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 2
+
+[node name="AbilityTouch" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -390.0
+offset_top = -230.0
+offset_right = -300.0
+offset_bottom = -140.0
+script = ExtResource("3_button")
+action = &"ability"
+icon = "cruz"
+
+[node name="Squad" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 86.0
+offset_right = 324.0
+offset_bottom = 140.0
+mouse_filter = 2
+script = ExtResource("5_squad")
+squad_path = NodePath("../../Squad")
+touch_path = NodePath("../AbilityTouch")

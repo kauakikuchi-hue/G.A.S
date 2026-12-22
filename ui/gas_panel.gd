@@ -4,6 +4,7 @@ extends Control
 
 const PIP: float = 11.0
 const INK: Color = Color(0.95, 0.95, 0.92)
+const SICK: Color = Color(0.72, 0.8, 0.3)
 const OUTLINE: Color = Color(0.08, 0.08, 0.1)
 
 @export var player_path: NodePath
@@ -18,6 +19,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var state: GasState = _gas.state
 	_text(Vector2(0, 18), "Corpo %s" % state.body.display_name, 18, INK)
+	if state.disease:
+		_text(Vector2(140, 18), state.disease.display_name, 18, SICK)
 	for i: int in state.settings.uses_per_mission:
 		var c: Vector2 = Vector2(PIP + i * 30.0, 42.0)
 		draw_circle(c, PIP, OUTLINE)

@@ -15,6 +15,5 @@ extends Resource
 @export var pause_max: int = 60
 ## Quadros de rajada da arma automática.
 @export var burst_frames: int = 30
-## Distância máxima de quem ele acompanha.
-@export var leash: float = 8.0
-@export var follow_radius: float = 2.6
+## Quadros entre uma decisão de formação e outra do líder de IA.
+@export var formation_frames: int = 180

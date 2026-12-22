@@ -21,6 +21,7 @@ tools\godot\Godot_v4.8-stable_win64.exe --path .
 | Tiro (segurar mira, soltar atira) | botão direito ou K | RB | botão da mira |
 | Recarregar | R | B | tocar no contador de balas |
 | Gás | F | LB | botão da nuvem roxa |
+| Mecânica do número: o 1 troca a formação, o 5 cura | E | Y | botão da cruz |
 | Sortear outro recruta (só no protótipo) | T | não tem | não tem |
 
 O rifle de assalto (4) atira sem parar enquanto o botão está apertado.

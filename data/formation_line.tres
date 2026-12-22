@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FormationData" format=3]
+
+[ext_resource type="Script" path="res://systems/squad/formation_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Linha reta"
+slots = Array[Vector3]([Vector3(0, 0, 1.3), Vector3(0, 0, 2.6), Vector3(0, 0, 3.9), Vector3(0, 0, 5.2)])
+leash = 3.0
+speed = 1.15

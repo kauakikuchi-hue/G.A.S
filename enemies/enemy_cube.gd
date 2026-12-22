@@ -42,7 +42,7 @@ var _already_hit: Array[Damageable] = []
 var _death_left: int = 0
 var _stagger_left: int = 0
 var _spawn_left: int = SPAWN_FRAMES
-var _detour_side: float = 0.0
+var _steer: WallSteer = WallSteer.new()
 var _circle_side: float = 1.0
 var _eyes_scale: float = 1.0
 var _body_material: StandardMaterial3D = StandardMaterial3D.new()
@@ -193,7 +193,7 @@ func _chase() -> Vector3:
 		_target = target
 		_start_attack(dir)
 		return Vector3.ZERO
-	dir = _around_wall(dir, blocked)
+	dir = _steer.steer(self, dir, to.length(), stats.body_size.x * 0.5)
 	_body.rotation.y = atan2(-dir.x, -dir.z)
 	return dir * stats.move_speed
 
@@ -206,20 +206,6 @@ func _circle(dir: Vector3, dist: float) -> Vector3:
 	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
 	var pull: float = clampf(dist - CIRCLE_DISTANCE, -1.0, 1.0)
 	return (side + dir * pull).normalized() * stats.move_speed * 0.6
-
-
-## Contorna a parede sempre pelo mesmo lado, até enxergar o alvo de novo.
-func _around_wall(dir: Vector3, blocked: bool) -> Vector3:
-	if not blocked:
-		_detour_side = 0.0
-		return dir
-	if not is_on_wall():
-		return dir
-	var normal: Vector3 = get_wall_normal()
-	var along: Vector3 = normal.cross(Vector3.UP).normalized()
-	if _detour_side == 0.0:
-		_detour_side = 1.0 if along.dot(dir) >= 0.0 else -1.0
-	return (along * _detour_side - normal * 0.25).normalized()
 
 
 ## Distância livre até uma parede nessa direção (personagens não contam).

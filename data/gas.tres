@@ -11,3 +11,4 @@ uses_per_mission = 3
 health_cost = 0.15
 inhale_frames = 12
 body_types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+disease_chance = 0.35

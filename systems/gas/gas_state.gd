@@ -10,6 +10,8 @@ var uses_left: int = 0
 var max_fraction: float = 1.0
 ## O poder só é conhecido depois do primeiro uso na run.
 var revealed: bool = false
+## Doença que ficou no corpo; null = saudável.
+var disease: Disease
 
 
 func _init(gas_settings: GasSettings) -> void:
@@ -22,6 +24,7 @@ func new_run(rng: RandomNumberGenerator) -> void:
 	power = body.powers[rng.randi_range(0, body.powers.size() - 1)]
 	max_fraction = 1.0
 	revealed = false
+	disease = null
 	start_mission()
 
 
@@ -55,3 +58,23 @@ func add_use() -> void:
 ## Devolve parte da vida máxima perdida.
 func restore(fraction: float) -> void:
 	max_fraction = minf(max_fraction + fraction, 1.0)
+
+
+## Efeito que sobra depois do poder: às vezes o corpo adoece.
+func roll_disease(rng: RandomNumberGenerator) -> bool:
+	if disease or body.disease == null or rng.randf() >= settings.disease_chance:
+		return false
+	disease = body.disease
+	return true
+
+
+func cure() -> void:
+	disease = null
+
+
+func speed() -> float:
+	return disease.speed if disease else 1.0
+
+
+func aim_spread_deg() -> float:
+	return disease.aim_spread_deg if disease else 0.0

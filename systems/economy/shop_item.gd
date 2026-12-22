@@ -24,7 +24,7 @@ func is_useful(agent: AgentCube) -> bool:
 		Kind.GAS_USE:
 			return agent.gas.state.can_add_use()
 		Kind.ANTIDOTE:
-			return agent.gas.state.max_fraction < 0.999
+			return agent.gas.state.max_fraction < 0.999 or agent.gas.state.disease != null
 	return false
 
 

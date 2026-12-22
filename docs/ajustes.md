@@ -146,18 +146,38 @@ a missão acaba quando todos caem; quem não foi salvo é trocado por um recruta
   golpes. Não usam o gás e não compram nada; a reserva deles enche entre ondas.
 - O Q saiu: o número só muda no vestiário do clube, porque agora outro agente já ocupa cada número.
 
-**Ondas maiores** para compensar os quatro aliados, com moedas menores (5, 8 e 20) para a renda total não subir.
-
-Medido com `tools/sim_mission.gd`, em que a IA joga pelo jogador, sem gás nem loja:
-
-| Missão | Resultado |
-| --- | --- |
-| F | 8 vitórias em 8, com 1 delas perdendo três agentes |
-| E | 0 em 7, quase sempre caindo na última onda |
-| D | 0 em 2 |
-| F com o jogador parado | 0 em 3: os aliados não vencem sozinhos |
-
-Falta o dono dizer se a E está justa para quem usa o gás, a loja e a esquiva.
+**Ondas maiores** para compensar os quatro aliados, com moedas menores (5, 8 e 20) para a renda não subir demais.
 
 **Erro corrigido:** apertados entre corpos, inimigos entravam na parede ou caíam do mapa, e a onda nunca acabava. As paredes
 da sala agora são sólidas por dentro, e `WallGuard` devolve ao último lugar livre quem for empurrado para dentro.
+
+## 21/12/2026: cura do 5, formações do 1, visão do 2 e doenças do gás
+
+Mecânicas já decididas no GDD. O dono pediu para seguir o GDD à risca; todo número abaixo é provisório. Ficam em
+`data/squad.tres`, `data/formation_*.tres`, `data/disease_*.tres` e `data/gas.tres`.
+
+| Mecânica | Do GDD | Provisório |
+| --- | --- | --- |
+| Cura | Só o 5 cura | 30 de vida em quem está pior até 6 m, a cada 10 s |
+| Linha reta | Mais velocidade | 15% |
+| Retranca | O médico cura mais rápido | A espera passa 1,8 vez mais rápido |
+| Leque | Mais campo de visão | Câmera 20% mais aberta |
+| Visão do 2 | Campo de visão maior | Câmera 15% mais aberta |
+| Doença | O gás pode deixar doente, conforme o corpo | 35% por uso: denso fica com Rigidez (15% mais lento), volátil com Tremor (7 graus de desvio) |
+
+- A tecla da mecânica do número é E (Y no controle).
+- A formação só vale com o 1 de pé e pelo menos dois aliados no lugar. Quem está fora do lugar não ganha.
+- O grupo se forma em volta do jogador, seja qual for o número dele. O 1 de IA usa linha para andar, leque para lutar e
+  retranca quando a vida média cai abaixo de 60%.
+- A doença dura até o antídoto ou o recruta novo. Aliados de IA não usam o gás.
+- O 3 ainda não tem mecânica própria: reconhecimento e chamada do herói dependem do mapa e da luta final (etapa 5).
+
+**Dificuldade medida** com `tools/sim_mission.gd` (a IA joga pelo jogador, sem gás nem loja), com estes números:
+
+| Missão | Vitórias |
+| --- | --- |
+| F | 6 em 6 (antes de um ajuste só nas ondas 6 e 7, que a F não usa) |
+| E | 4 em 6, com uma delas perdendo dois agentes |
+| D | 0 em 3 |
+
+**Erro corrigido:** o bruto, por ser largo, ia e voltava atrás do muro sem nunca contornar, e a onda não acabava.

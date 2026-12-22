@@ -9,10 +9,10 @@ const PERSONAL_SPACE: float = 1.3
 var data: BrainData
 
 var _squad: Squad
-var _slot: Vector3 = Vector3.ZERO
 var _target: Damageable
 var _think: int = 0
 var _pause: int = 0
+var _formation_wait: int = 0
 var _burst: int = 0
 var _error: float = 0.0
 var _strafe: float = 1.0
@@ -30,7 +30,6 @@ var _steer: WallSteer = WallSteer.new()
 func setup(squad: Squad, brain_data: BrainData, slot_index: int) -> void:
 	_squad = squad
 	data = brain_data
-	_slot = Vector3.BACK.rotated(Vector3.UP, (slot_index - 1.5) * 1.0 + PI * 0.25)
 	_think = slot_index * 3
 	_strafe = 1.0 if slot_index % 2 == 0 else -1.0
 	# Decide antes de o corpo e a arma andarem neste quadro.
@@ -48,6 +47,7 @@ func _physics_process(_delta: float) -> void:
 		_target = body.get_node("Damageable") as Damageable if body else null
 	if not is_instance_valid(_target) or not _target.is_alive():
 		_target = null
+	_use_ability()
 	var left: int = _find_threat()
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
 	_agent.move_intent = (goal + _spread_out()).limit_length(1.0)
@@ -72,6 +72,28 @@ func _find_threat() -> int:
 	return soonest if found else -1
 
 
+## O 5 cura quem precisa; o 1 escolhe a formação pelo momento.
+func _use_ability() -> void:
+	if _agent.number() == Squad.MEDIC:
+		if _think == THINK_FRAMES and _ability().most_wounded(_squad.data.ai_heal_below):
+			_ability().request()
+		return
+	if _agent.number() != Squad.LEADER:
+		return
+	_formation_wait -= 1
+	if _formation_wait > 0:
+		return
+	_formation_wait = data.formation_frames
+	if _squad.average_health() < _squad.data.ai_turtle_below:
+		_squad.set_formation(1)
+	else:
+		_squad.set_formation(2 if _target else 0)
+
+
+func _ability() -> AgentAbility:
+	return _agent.get_node("Ability") as AgentAbility
+
+
 func _escape(left: int) -> Vector3:
 	var away: Vector3 = _threat.way_out(_agent.global_position) * 1.0
 	if left <= data.dodge_lead and _will_dodge and not _agent.is_dodging():
@@ -88,12 +110,9 @@ func _travel() -> Vector3:
 	if fallen:
 		_busy_reviving = here.distance_to(fallen.global_position) < 3.0
 		return _go_to(fallen.global_position, 1.0)
-	var leader: AgentCube = _squad.leader_for(_agent)
-	if leader == null:
-		leader = _agent
-	var spot: Vector3 = leader.global_position + _slot * data.follow_radius
-	if _target == null or here.distance_to(leader.global_position) > data.leash:
-		return _go_to(spot, 0.7)
+	var spot: Vector3 = _squad.slot_spot(_agent)
+	if _target == null or here.distance_to(spot) > _squad.formation().leash:
+		return _go_to(spot, 0.5)
 	return _fight_position(here)
 
 
@@ -121,7 +140,7 @@ func _go_to(spot: Vector3, near: float) -> Vector3:
 	to.y = 0.0
 	if to.length() <= near:
 		return Vector3.ZERO
-	return _steer.steer(_agent, to.normalized(), to.length())
+	return _steer.steer(_agent, to.normalized(), to.length(), 0.45)
 
 
 ## Ninguém da equipe se empilha.

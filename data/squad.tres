@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="SquadData" format=3]
 
 [ext_resource type="Script" path="res://systems/squad/squad_data.gd" id="1"]
+[ext_resource type="Script" path="res://systems/squad/formation_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/formation_line.tres" id="3"]
+[ext_resource type="Resource" path="res://data/formation_turtle.tres" id="4"]
+[ext_resource type="Resource" path="res://data/formation_fan.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
@@ -10,3 +14,12 @@ revive_frames = 120
 revive_radius = 1.7
 revive_health = 0.4
 medic_aggro = 0.45
+heal_amount = 30.0
+heal_radius = 6.0
+heal_cooldown_frames = 600.0
+ai_heal_below = 0.65
+sniper_vision = 1.15
+formations = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+hold_distance = 2.2
+hold_count = 2
+ai_turtle_below = 0.6

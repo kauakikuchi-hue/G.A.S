@@ -4,8 +4,10 @@
 [ext_resource type="Script" path="res://systems/gas/gas_power.gd" id="2"]
 [ext_resource type="Resource" path="res://data/power_discharge.tres" id="3"]
 [ext_resource type="Resource" path="res://data/power_wraith.tres" id="4"]
+[ext_resource type="Resource" path="res://data/disease_tremor.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
 display_name = "volátil"
 powers = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+disease = ExtResource("5")

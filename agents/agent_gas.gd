@@ -51,6 +51,7 @@ func request() -> void:
 
 func restore_max(fraction: float) -> void:
 	state.restore(fraction)
+	state.cure()
 	_agent.damageable.set_max_fraction(state.max_fraction)
 
 
@@ -84,6 +85,7 @@ func _physics_process(_delta: float) -> void:
 	_update_aura()
 	if _frame >= _active.duration_frames:
 		_finish()
+		state.roll_disease(rng)
 
 
 func _start() -> void:
