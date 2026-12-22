@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GAS - Grupamento Anti-Supers"
-run/main_scene="res://levels/test_room.tscn"
+run/main_scene="res://levels/lobby/lobby.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [debug]

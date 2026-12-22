@@ -46,6 +46,10 @@ func _ready() -> void:
 	_update()
 
 
+func set_title(title: String) -> void:
+	_title = title
+
+
 func can_trigger() -> bool:
 	return item == null or (item.is_useful(_agent) and _agent.wallet.money >= item.price)
 

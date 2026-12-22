@@ -100,3 +100,13 @@ Valores aprovados pelo dono ("Começar a loja"). O GDD pede loja e dinheiro, mas
 - Ao cair: metade do dinheiro passa para o próximo recruta e as melhorias se perdem.
 
 Números em `data/shop.tres`, `data/item_*.tres`, `data/enemy_*_stats.tres` e `data/weapon_*.tres`.
+
+## 21/12/2026: clube de jazz em cubos e missão com começo e fim
+
+Pedido do dono ("Fazer em cubos"); a ideia completa está em `ideias.md`.
+
+- O jogo abre no clube, na equipe F. No clube ninguém luta.
+- A missão tem 5 ondas (`mission_waves` em `data/waves.tres`). Vencer a última ou cair leva de volta ao clube.
+- `systems/session.gd` leva número, dinheiro, gás e melhorias de um mapa para outro. Entre missões a vida e as balas
+  enchem e os usos do gás voltam; a vida máxima perdida continua até o recruta ser trocado.
+- O grau ainda não sobe: é o próximo item do núcleo.

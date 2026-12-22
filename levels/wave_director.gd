@@ -1,7 +1,7 @@
 class_name WaveDirector
 extends Node3D
 ## Manda ondas cada vez mais difíceis. Cada filho Marker3D é um ponto de entrada.
-## Quando o jogador cai, a sala limpa e volta para a primeira onda.
+## A missão acaba na última onda ou quando o jogador cai, e os dois casos levam ao clube.
 
 signal wave_started(number: int)
 
@@ -14,6 +14,8 @@ signal wave_started(number: int)
 @export var brute: PackedScene
 
 var wave: int = 0
+## A missão acabou; falta só sair.
+var leaving: bool = false
 
 var _pause_left: int = 0
 var _alive: Array[EnemyCube] = []
@@ -23,6 +25,7 @@ var _alive: Array[EnemyCube] = []
 
 
 func _ready() -> void:
+	Session.restore(_player)
 	_pause_left = data.pause_frames
 	(_player.get_node("Damageable") as Damageable).died.connect(_restart)
 
@@ -33,6 +36,9 @@ func alive_count() -> int:
 
 func _physics_process(_delta: float) -> void:
 	if not _alive.is_empty() or (_shop and _shop.is_open()):
+		return
+	if leaving:
+		_leave()
 		return
 	_pause_left -= 1
 	if _pause_left <= 0 and not _player.is_down():
@@ -87,11 +93,13 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 		return
 	(_player.get_node("Damageable") as Damageable).heal(data.heal_on_clear)
 	get_tree().call_group(Coin.GROUP, "rush")
+	leaving = wave >= data.mission_waves
 	if _shop:
-		_shop.open(_player, wave + 1)
+		_shop.open(_player, "VOLTAR AO CLUBE" if leaving else "ONDA %d" % (wave + 1))
 
 
 func _restart() -> void:
+	leaving = true
 	for enemy: EnemyCube in _alive:
 		enemy.queue_free()
 	_alive.clear()
@@ -100,3 +108,12 @@ func _restart() -> void:
 		_shop.close()
 	wave = 0
 	_pause_left = data.pause_frames
+
+
+## Sai assim que o jogador estiver de pé (quem caiu já volta como recruta novo).
+func _leave() -> void:
+	if _player.is_down():
+		return
+	leaving = false
+	wave = 0
+	Session.travel(get_parent(), _player, Session.LOBBY)

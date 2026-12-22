@@ -13,6 +13,9 @@ GDD, sai daqui.
 - Todos os clientes são agentes do GAS, de uniforme e numeração. Uns sentados no balcão tomando cerveja, outros
   conversando, outros fumando.
 
+**Feito em cubos em 21/12/2026** (`levels/lobby/`): palco com piano, baixo, bateria e sax, balcão com barman, mesas,
+clientes que bebem, conversam e fumam, quadro de missões e vestiário. A música é provisória.
+
 **Propostas da IA, ainda não aprovadas:**
 
 - Cada função é um lugar do clube: missões num quadro ou mesa, loja entre runs no balcão, troca de número no vestiário.

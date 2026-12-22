@@ -24,7 +24,7 @@ func _shop(money: int) -> Shop:
 	shop.data = _data
 	shop.position = Vector3(20, 0, 0)
 	add_child_autofree(shop)
-	shop.open(_agent, 2)
+	shop.open(_agent, "ONDA 2")
 	return shop
 
 
@@ -145,7 +145,7 @@ func test_base_da_onda_nao_dispara_se_a_loja_abre_embaixo_do_jogador() -> void:
 	assert_null(pad.item)
 	shop.close()
 	_agent.global_position = pad.global_position
-	shop.open(_agent, 2)
+	shop.open(_agent, "ONDA 2")
 	pad = shop.stands().back()
 	await wait_physics_frames(_data.buy_frames + 10)
 	assert_true(shop.is_open())

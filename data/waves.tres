@@ -9,3 +9,4 @@ chargers = PackedInt32Array(0, 1, 2, 2, 3, 4, 4, 5)
 brutes = PackedInt32Array(0, 0, 0, 1, 1, 1, 2, 3)
 pause_frames = 90
 heal_on_clear = 35.0
+mission_waves = 5

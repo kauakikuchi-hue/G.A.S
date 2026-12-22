@@ -5,6 +5,8 @@ extends Resource
 @export var grunts: PackedInt32Array = [3]
 @export var chargers: PackedInt32Array = [0]
 @export var brutes: PackedInt32Array = [0]
+## Ondas até a missão terminar.
+@export var mission_waves: int = 5
 ## Quadros de respiro entre uma onda e outra.
 @export var pause_frames: int = 90
 ## Vida que o jogador recupera ao vencer uma onda.

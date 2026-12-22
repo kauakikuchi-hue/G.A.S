@@ -99,11 +99,16 @@ func number() -> int:
 	return tag.to_int()
 
 
-## Só para o protótipo: vira outro número, com a arma dele.
+## Vira outro número da mesma equipe, com a arma dele.
 func become_number(value: int) -> void:
-	tag = "%d%s" % [value, tag.right(1)]
+	become("%d%s" % [value, tag.right(1)])
+
+
+## Troca a placa inteira, ex.: "2F".
+func become(new_tag: String) -> void:
+	tag = new_tag
 	_marker.setup(is_player, tag)
-	shot.equip_for_number(value)
+	shot.equip_for_number(number())
 
 
 ## Recruta novo no mesmo número: corpo e poder sorteados, vida e balas cheias.

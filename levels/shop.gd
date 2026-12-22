@@ -1,6 +1,6 @@
 class_name Shop
 extends Node3D
-## Loja da run: três ofertas no chão e uma base que chama a próxima onda.
+## Loja da run: ofertas no chão e uma base para seguir em frente.
 
 ## Direita e baixo da tela, na câmera isométrica.
 const SCREEN_RIGHT: Vector3 = Vector3(0.7071, 0, -0.7071)
@@ -31,7 +31,7 @@ func stands() -> Array[ShopStand]:
 	return _stands
 
 
-func open(agent: AgentCube, next_wave: int) -> void:
+func open(agent: AgentCube, exit_title: String) -> void:
 	close()
 	_agent = agent
 	var offers: Array[ShopItem] = data.pick(agent, rng)
@@ -39,7 +39,7 @@ func open(agent: AgentCube, next_wave: int) -> void:
 		var offset: float = (i - (offers.size() - 1) * 0.5) * SPACING
 		var stand: ShopStand = _add(offers[i].display_name, SCREEN_RIGHT * offset, offers[i])
 		stand.triggered.connect(_on_bought.bind(stand))
-	_add("ONDA %d" % next_wave, SCREEN_DOWN * PAD_DISTANCE, null).triggered.connect(close)
+	_add(exit_title, SCREEN_DOWN * PAD_DISTANCE, null).triggered.connect(close)
 
 
 func close() -> void:
