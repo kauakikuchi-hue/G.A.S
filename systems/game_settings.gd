@@ -1,6 +1,6 @@
 class_name GameSettings
 extends RefCounted
-## Escolhas do jogador, guardadas em disco: gore, volumes e tela cheia.
+## Escolhas do jogador, guardadas em disco: gore, volumes, tela, conforto e gráficos.
 
 const PATH: String = "user://settings.cfg"
 const SECTION: String = "jogo"
@@ -9,8 +9,18 @@ const DEFAULTS: Dictionary[String, Variant] = {
 	"kill_cam": true,
 	"music": 0.8,
 	"effects": 1.0,
+	"interface": 1.0,
 	"fullscreen": false,
+	"shake": 1.0,
+	"rumble": true,
+	"graphics": 2,
 }
+
+## Nomes dos níveis de "graphics", do mais leve ao mais bonito.
+const GRAPHICS: Array[String] = ["baixo", "médio", "alto"]
+const MSAA: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X]
+## Fração da resolução em que o 3D é desenhado; a interface continua inteira.
+const RENDER_SCALE: Array[float] = [0.75, 1.0, 1.0]
 
 static var _values: Dictionary[String, Variant] = {}
 
@@ -31,11 +41,13 @@ static func change(key: String, new_value: Variant) -> void:
 	file.save(PATH)
 
 
-## Põe os volumes e a tela como o jogador deixou.
+## Põe os volumes, os gráficos e a tela como o jogador deixou.
 static func apply() -> void:
 	_set_volume(&"Music", value("music"))
 	_set_volume(&"Ambience", value("effects"))
 	_set_volume(&"Effects", value("effects"))
+	_set_volume(&"Interface", value("interface"))
+	_set_graphics(value("graphics"))
 	if DisplayServer.get_name() == "headless" or OS.has_feature("mobile"):
 		return
 	var now: DisplayServer.WindowMode = DisplayServer.window_get_mode()
@@ -48,6 +60,13 @@ static func apply() -> void:
 				else DisplayServer.WINDOW_MODE_WINDOWED
 			)
 		)
+
+
+static func _set_graphics(level: int) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var safe: int = clampi(level, 0, GRAPHICS.size() - 1)
+	tree.root.msaa_3d = MSAA[safe]
+	tree.root.scaling_3d_scale = RENDER_SCALE[safe]
 
 
 static func _set_volume(bus: StringName, level: float) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FinisherData" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/finisher_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tiro"
+display_name = "Tiro"
+effect = "Finaliza com um tiro à queima-roupa"
+shoots = true
+sound = &"heavy"
+spark = 1.3
+stand_off = 0.35
+approach_frames = 16

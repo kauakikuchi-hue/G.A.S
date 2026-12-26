@@ -8,4 +8,5 @@ id = &"jam"
 number = 3
 display_name = "Interferência"
 effect = "E: sobrecarga que paralisa um grupo de inimigos"
+gain = "Paralisa por {s} s"
 values = Array[float]([60.0, 90.0, 120.0])

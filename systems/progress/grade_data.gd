@@ -22,6 +22,8 @@ extends Resource
 @export var enemy_power: float = 1.0
 ## Quanto do dano a equipe sofre neste grau.
 @export var damage_taken: float = 1.0
+## Quantos mutantes golpeiam a equipe ao mesmo tempo.
+@export var strikers: int = 3
 
 
 ## Se a missão cumpriu o que o grau pede.

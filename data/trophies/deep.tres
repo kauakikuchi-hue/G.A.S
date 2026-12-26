@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deep"
+title = "FUNDO DO POÇO"
+fact = &"floors"
+goal = 30
+deed = "andares"
+place = 7
+body = "res://enemies/models/controlador.glb"
+pose = &"cast"
+pose_at = 0.4
+height = 1.05
+metal = Color(0.66, 0.46, 0.3, 1)

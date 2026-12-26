@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/luz.gdshader" id="shader"]
+
+[resource]
+resource_name = "luz_fundo"
+shader = ExtResource("shader")
+shader_parameter/tint = Color(1, 0.7354, 0.4614, 1)
+shader_parameter/power = 1.2
+shader_parameter/cut = 0.0
+shader_parameter/shelf_low = 0.92
+shader_parameter/shelf_step = 0.41

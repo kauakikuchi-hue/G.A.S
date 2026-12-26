@@ -3,10 +3,22 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/capanga_medio.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.3043
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 0.7609
+
 [resource]
 script = ExtResource("1")
-max_health = 1300.0
-move_speed = 4.0
+max_health = 910.0
+move_speed = 3.5
 acceleration = 22.0
 sight = 40.0
 attack_distance = 2.8
@@ -16,10 +28,16 @@ stagger_frames = 0
 knockback_taken = 0.05
 body_size = Vector3(2.0, 2.8, 1.8)
 body_color = Color(0.4, 0.38, 0.27, 1)
+down_frames = 480
+lie_back = 1.72
+lie_height = 1.1
+rise_health = 0.15
 money = 90
 turn_deg = 120.0
 guard_deg = 110.0
 model = ExtResource("m_body")
 model_scale = 4.6
-model_step = 0.4237
-model_tint = Color(0.8, 0.74, 0.68, 1)
+model_tint = Color(0.82, 0.795, 0.81, 1)
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run")])
+wait = 3
+wanders = true

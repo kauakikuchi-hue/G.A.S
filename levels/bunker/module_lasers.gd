@@ -1,5 +1,5 @@
 class_name ModuleLasers
-extends Node3D
+extends TeamModule
 ## Corredor de lasers: feixes que acendem em ritmo em volta das caixas. Só com o 2 na sala o
 ## ritmo aparece antes; quem o jogador controla e cruza um feixe aceso dispara o alarme. A IA
 ## anda na fila do 1 e não esbarra. O 2 desliga tudo de fora.
@@ -10,25 +10,23 @@ const PERIOD: int = 150
 const LIT_FRAMES: int = 80
 ## Quanto antes o 2 mostra que o feixe vai acender.
 const WARN_FRAMES: int = 40
-const HOLD: float = 360.0
 const REST_FRAMES: int = 420
 const VISITORS: int = 3
 const WIDTH: float = 0.35
 const LIT: Color = Color(1.0, 0.1, 0.08, 0.9)
 const SOON: Color = Color(1.0, 0.35, 0.3, 0.28)
 const HINT: Color = Color(1.0, 0.2, 0.15, 0.05)
+const KIND: WorkKind = preload("res://data/work/lasers.tres")
+const POST: PackedScene = preload("res://levels/bunker/pieces/poste_laser.glb")
 
-var _director: BunkerDirector
-var _cell: Vector2i
 var _clock: int = 0
 var _rest: int = 0
 var _beams: Array[MeshInstance3D] = []
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 
 
-func setup(director: BunkerDirector, cell: Vector2i) -> void:
-	_director = director
-	_cell = cell
+func crate_spots() -> Array[Vector3]:
+	return [global_position + Vector3.LEFT * 0.8, global_position + Vector3.RIGHT * 0.8]
 
 
 func _ready() -> void:
@@ -44,13 +42,8 @@ func _ready() -> void:
 		add_child(beam)
 		_beams.append(beam)
 		_add_post(Vector3(HALF, 0.0, HALF).rotated(Vector3.UP, beam.rotation.y))
-	var station: Station = Station.new().setup(_director.squad, 2, HOLD)
-	station.call_distance = Station.ROOM_DISTANCE
-	add_child(station)
-	station.global_position = _director.map.grid.free_spot(
-		global_position, global_position + Shop.SCREEN_DOWN * 4.6
-	)
-	station.done.connect(_switch_off)
+	var inside: Array[Vector2i] = PathGrid.tiles_around(global_position, HALF * 1.5)
+	_add_station(KIND, Shop.SCREEN_DOWN * 4.6, inside).done.connect(_switch_off)
 	Sfx.dress(_sfx, &"alarm", -10.0)
 	add_child(_sfx)
 
@@ -58,7 +51,7 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	_clock += 1
 	_rest = maxi(_rest - 1, 0)
-	var read: bool = _is_read()
+	var read: bool = _is_here(2)
 	for i: int in BEAMS:
 		var tint: Color = HINT
 		if is_lit(i):
@@ -66,10 +59,10 @@ func _physics_process(_delta: float) -> void:
 		elif read and _frames_to_light(i) <= WARN_FRAMES:
 			tint = SOON
 		(_beams[i].material_override as StandardMaterial3D).albedo_color = tint
-	if _rest == 0 and _director.squad.party.people().any(is_crossed):
+	if _rest == 0 and director.squad.party.people().any(is_crossed):
 		_rest = REST_FRAMES
 		_sfx.play()
-		_director.call_reinforcements(VISITORS)
+		director.call_reinforcements(VISITORS)
 
 
 ## Um lado de cada vez, em volta das caixas. Depois do alarme, descansam apagados.
@@ -96,25 +89,13 @@ func _frames_to_light(beam: int) -> int:
 	return maxi(_rest, PERIOD - _phase(beam))
 
 
-func _is_read() -> bool:
-	for agent: AgentCube in _director.squad.standing():
-		if agent.number() == 2 and FloorMap.cell_of(agent.global_position) == _cell:
-			return true
-	return false
-
-
 func _switch_off() -> void:
-	GasFx.ring(_director, global_position, HALF, ShopStand.TECH)
+	GasFx.ring(director, global_position, HALF, GasFx.TECH)
 	queue_free()
 
 
+## Os postes ficam na sala depois que os feixes apagam.
 func _add_post(at: Vector3) -> void:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(0.2, 0.9, 0.2)
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.2, 0.21, 0.24)
-	mesh.material = mat
-	var post: MeshInstance3D = MeshInstance3D.new()
-	post.mesh = mesh
-	post.position = at + Vector3.UP * 0.45
-	add_child(post)
+	var post: Node3D = POST.instantiate()
+	director.map.room_node(cell).add_child(post)
+	post.global_position = global_position + at

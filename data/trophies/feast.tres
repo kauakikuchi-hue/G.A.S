@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"feast"
+title = "INDIGESTÃO"
+fact = &"finished_devourer"
+goal = 10
+deed = "Devoradores finalizados"
+place = 6
+body = "res://enemies/models/devorador.glb"
+pose = &"roar"
+pose_at = 0.5
+height = 1.1
+metal = Color(0.66, 0.46, 0.3, 1)

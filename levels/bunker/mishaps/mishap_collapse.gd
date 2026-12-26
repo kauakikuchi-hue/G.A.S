@@ -3,7 +3,14 @@ extends Mishap
 ## Desabamento: entulho fecha uma porta do caminho. Os atalhos racham e abrem dos dois lados,
 ## ou o 4 tira o entulho no braço.
 
-const DIG_FRAMES: float = 540.0
+const KIND: WorkKind = preload("res://data/work/entulho.tres")
+const CHUNKS: Array[PackedScene] = [
+	preload("res://levels/bunker/pieces/entulho_1.glb"),
+	preload("res://levels/bunker/pieces/entulho_2.glb"),
+	preload("res://levels/bunker/pieces/entulho_3.glb"),
+]
+const COUNT: int = 12
+const PER_LAYER: int = 5
 
 var _door: FloorDoor
 var _rubble: Node3D = Node3D.new()
@@ -21,19 +28,15 @@ func _start() -> void:
 	director.map.add_child(_rubble)
 	_rubble.global_position = _door.global_position
 	_rubble.rotation.y = _door.rotation.y
-	for i: int in 9:
-		var box: BoxMesh = BoxMesh.new()
-		box.size = Vector3(0.9, 0.6, 0.8) * (0.7 + 0.12 * (i % 4))
-		var stone: MeshInstance3D = MeshInstance3D.new()
-		stone.mesh = box
-		stone.material_override = director.map.wall_material()
-		stone.position = Vector3((i % 5) * 0.62 - 1.25, 0.25 + (i / 5) * 0.5, 0.5 * (i % 3) - 0.5)
-		stone.rotation = Vector3(i * 0.7, i * 1.3, i * 0.4)
-		_rubble.add_child(stone)
-	var station: Station = Station.new().setup(director.squad, 4, DIG_FRAMES)
-	director.map.room_node(_door.link.from).add_child(station)
+	_pile_up()
 	var inward: Vector3 = FloorMap.center_of(_door.link.from) - _door.global_position
-	station.global_position = _door.global_position + inward.normalized() * 2.4
+	inward = inward.normalized()
+	var where: WorkPlace = WorkPlace.new()
+	where.tiles = Rect2i(PathGrid.tile_of(_door.global_position + inward), Vector2i.ONE)
+	where.stand = PathGrid.tile_of(_door.global_position + inward * 2.4)
+	station = Station.new().setup(director.squad, KIND)
+	station.spot.objects = [_rubble] as Array[Node3D]
+	station.stand(director.map.room_node(_door.link.from), where)
 	station.done.connect(finish)
 	if director.squad.player.camera:
 		director.squad.player.camera.add_trauma(0.7, Vector3.ZERO)
@@ -43,6 +46,30 @@ func _stop() -> void:
 	if _door:
 		director.map.unlock(_door)
 	_rubble.queue_free()
+
+
+## O monte some de cima para baixo conforme o 4 tira os pedaços.
+func _physics_process(_delta: float) -> void:
+	if not _running or station == null:
+		return
+	var left: int = ceili((1.0 - station.progress()) * COUNT)
+	for i: int in _rubble.get_child_count():
+		(_rubble.get_child(i) as Node3D).visible = i < left
+
+
+## Três camadas, cada uma mais estreita, com os pedaços virados para todo lado.
+func _pile_up() -> void:
+	for i: int in COUNT:
+		var layer: int = i / PER_LAYER
+		var chunk: Node3D = CHUNKS[i % CHUNKS.size()].instantiate()
+		var wide: float = 2.7 - layer * 0.8
+		chunk.position = Vector3(
+			((i % PER_LAYER) / (PER_LAYER - 1.0) - 0.5) * wide,
+			layer * 0.42,
+			0.42 * ((i * 2) % 3 - 1) * (1.0 - layer * 0.3)
+		)
+		chunk.rotation = Vector3(0.25 * sin(i * 1.7), i * 1.3, 0.25 * cos(i * 2.3))
+		_rubble.add_child(chunk)
 
 
 ## Porta do caminho principal que ninguém abriu ainda.

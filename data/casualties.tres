@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CasualtyData" format=3]
+
+[ext_resource type="Script" path="res://systems/progress/casualty_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attack_poison.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+pension_base = 30
+pension_per_mission = 15
+pension_max = 120
+pension_team_share = 0.5
+rise_frames = 84
+rise_health = 0.4
+board_lines = 5
+words = Dictionary[int, String]({
+0: "Comido.",
+1: "Esmagado.",
+2: "Furado.",
+3: "Engolido.",
+4: "Choque.",
+5: "Explosão.",
+6: "Meteoro."
+})
+word_shot = "Tiro."
+poison = ExtResource("2")
+word_poison = "Gás."
+word_friend = "Amigo."
+word_self = "Descuido."
+word_executed = "Finalizado."
+word_unknown = "Sumiu."
+first_wait = 40
+next_wait = 12

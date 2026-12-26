@@ -1,0 +1,567 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/base/base_room.gd" id="r1"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/parede_treino.tres" id="r2"]
+[ext_resource type="PackedScene" path="res://levels/base/props/door_frame.glb" id="r3"]
+[ext_resource type="Script" path="res://levels/base/base_door.gd" id="r4"]
+[ext_resource type="PackedScene" path="res://levels/base/props/door_leaf.glb" id="r5"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/borracha.tres" id="r6"]
+[ext_resource type="Script" path="res://levels/base/shooting_range.gd" id="r7"]
+[ext_resource type="PackedScene" path="res://levels/base/props/range_counter.glb" id="r8"]
+[ext_resource type="Script" path="res://levels/base/range_target.gd" id="r9"]
+[ext_resource type="Script" path="res://systems/combat/damageable.gd" id="r10"]
+[ext_resource type="PackedScene" path="res://levels/base/props/target_base.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://levels/base/props/target.glb" id="r12"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/ferro.tres" id="r13"]
+[ext_resource type="PackedScene" path="res://levels/base/props/sandbags.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://levels/base/props/ear_muffs.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://levels/lobby/props/goods/ammo.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://agents/weapons/pistol.glb" id="r17"]
+[ext_resource type="PackedScene" path="res://levels/base/props/scoreboard.glb" id="r18"]
+[ext_resource type="FontFile" path="res://ui/style/gas_heavy.ttf" id="r19"]
+[ext_resource type="PackedScene" path="res://levels/base/props/bag_stand.glb" id="r20"]
+[ext_resource type="PackedScene" path="res://levels/base/props/bag.glb" id="r21"]
+[ext_resource type="PackedScene" path="res://levels/base/props/bench_press.glb" id="r22"]
+[ext_resource type="PackedScene" path="res://levels/base/props/dumbbells.glb" id="r23"]
+[ext_resource type="PackedScene" path="res://levels/base/props/bench.glb" id="r24"]
+[ext_resource type="Script" path="res://systems/interact/interact_spot.gd" id="r25"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pipe.glb" id="r26"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pipe_clamp.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pipe_valve.glb" id="r28"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pillar.glb" id="r29"]
+[ext_resource type="PackedScene" path="res://levels/base/props/tube_lamp.glb" id="r30"]
+[ext_resource type="PackedScene" path="res://levels/base/props/duct.glb" id="r31"]
+[ext_resource type="Shader" path="res://levels/surface/bunker/piso.gdshader" id="r32"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_floor_worn_001_cor.jpg" id="r33"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_floor_worn_001_relevo.jpg" id="r34"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_cor.jpg" id="r35"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_relevo.jpg" id="r36"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="r37"]
+[ext_resource type="Texture2D" path="res://levels/base/rooms/training_floor.png" id="r38"]
+
+[sub_resource type="BoxMesh" id="cube"]
+
+[sub_resource type="BoxShape3D" id="s_10_3_3_0_4"]
+size = Vector3(10.3, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_7_7"]
+size = Vector3(0.4, 3, 7.7)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_3_1"]
+size = Vector3(0.4, 3, 3.1)
+
+[sub_resource type="BoxShape3D" id="s_9_9_3_0_4"]
+size = Vector3(9.9, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_13"]
+size = Vector3(0.4, 3, 13)
+
+[sub_resource type="BoxShape3D" id="ground"]
+size = Vector3(10.3, 1, 13.8)
+
+[sub_resource type="BoxShape3D" id="card"]
+size = Vector3(0.62, 1.3, 0.14)
+
+[sub_resource type="BoxShape3D" id="s_9_5_0_42_0_4"]
+size = Vector3(9.5, 0.42, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_1_6_3_0_4"]
+size = Vector3(1.6, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_0_5_3_0_9"]
+size = Vector3(0.5, 3, 0.9)
+
+[sub_resource type="BoxShape3D" id="s_0_5_3_0_5"]
+size = Vector3(0.5, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="s_1_3_3_1_5"]
+size = Vector3(1.3, 3, 1.5)
+
+[sub_resource type="BoxShape3D" id="s_1_35_3_0_5"]
+size = Vector3(1.35, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="s_1_85_3_0_36"]
+size = Vector3(1.85, 3, 0.36)
+
+[sub_resource type="PlaneMesh" id="floor0"]
+size = Vector2(9.5, 13)
+
+[sub_resource type="ShaderMaterial" id="paint0"]
+shader = ExtResource("r32")
+shader_parameter/skin = ExtResource("r33")
+shader_parameter/relief = ExtResource("r34")
+shader_parameter/plate_skin = ExtResource("r35")
+shader_parameter/plate_relief = ExtResource("r36")
+shader_parameter/stain = ExtResource("r37")
+shader_parameter/marks = ExtResource("r38")
+shader_parameter/size = Vector2(9.5, 13)
+shader_parameter/tint = Color(0.35, 0.343, 0.345, 1)
+shader_parameter/mean = 0.0933
+shader_parameter/tile = 3
+shader_parameter/slab = 3
+shader_parameter/grain = 0.8
+
+[node name="Training" type="Node3D"]
+script = ExtResource("r1")
+size = Vector2(9.5, 13)
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="WallN" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(10.3, 0, 0, 0, 2.4, 0, 0, 0, 0.4, 4.75, 1.2, -0.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 1.5, -0.2)
+shape = SubResource("s_10_3_3_0_4")
+
+[node name="WallW" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 2.4, 0, 0, 0, 7.7, -0.2, 1.2, 3.85)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block2" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.5, 3.85)
+shape = SubResource("s_0_4_3_7_7")
+
+[node name="WallW2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 2.4, 0, 0, 0, 3.1, -0.2, 1.2, 11.85)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block3" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.5, 11.85)
+shape = SubResource("s_0_4_3_3_1")
+
+[node name="WallS" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(9.9, 0, 0, 0, 0.42, 0, 0, 0, 0.4, 4.95, 0.21, 13.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block4" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 1.5, 13.2)
+shape = SubResource("s_9_9_3_0_4")
+
+[node name="WallE" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 0.42, 0, 0, 0, 13, 9.7, 0.21, 6.5)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block5" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 1.5, 6.5)
+shape = SubResource("s_0_4_3_13")
+
+[node name="Ground" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, -0.5, 6.5)
+shape = SubResource("ground")
+
+[node name="DoorFrame" parent="Look" instance=ExtResource("r3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.2, 0, 9)
+
+[node name="Door" type="Node3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.2, 0, 9)
+script = ExtResource("r4")
+
+[node name="Left" parent="Look/Door" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 0)
+
+[node name="Right" parent="Look/Door" instance=ExtResource("r5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0, 0)
+
+[node name="Backstop" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(9.5, 0, 0, 0, 1.9, 0, 0, 0, 0.12, 4.75, 0.95, 0.06)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r6")
+cast_shadow = 0
+
+[node name="Range" type="Node3D" parent="." node_paths=PackedStringArray("targets", "hits_text", "time_text", "best_text")]
+script = ExtResource("r7")
+zone = Rect2(0, 6.4, 9.5, 1.6)
+targets = [NodePath("Target1"), NodePath("Target2"), NodePath("Target3"), NodePath("Target4")]
+hits_text = NodePath("../Look/Hits")
+time_text = NodePath("../Look/Time")
+best_text = NodePath("../Look/Best")
+
+[node name="Counter1" parent="Look" instance=ExtResource("r8")]
+transform = Transform3D(1.12, 0, 0, 0, 0.72, 0, 0, 0, 1, 1.35, 0, 6.2)
+
+[node name="Target1" type="StaticBody3D" parent="Range"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 1.1)
+script = ExtResource("r9")
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Range/Target1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("card")
+
+[node name="Damageable" type="Node" parent="Range/Target1"]
+max_health = 1000000.0
+script = ExtResource("r10")
+
+[node name="Foot" parent="Range/Target1" instance=ExtResource("r11")]
+
+[node name="Board" parent="Range/Target1" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Counter2" parent="Look" instance=ExtResource("r8")]
+transform = Transform3D(1.12, 0, 0, 0, 0.72, 0, 0, 0, 1, 3.6, 0, 6.2)
+
+[node name="Target2" type="StaticBody3D" parent="Range"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, 2)
+script = ExtResource("r9")
+collision_layer = 2
+collision_mask = 0
+swing = 0.62
+period = 320
+
+[node name="Shape" type="CollisionShape3D" parent="Range/Target2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("card")
+
+[node name="Damageable" type="Node" parent="Range/Target2"]
+max_health = 1000000.0
+script = ExtResource("r10")
+
+[node name="Foot" parent="Range/Target2" instance=ExtResource("r11")]
+
+[node name="Board" parent="Range/Target2" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Track" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(2, 0, 0, 0, 0.03, 0, 0, 0, 0.12, 3.6, 0.015, 2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r13")
+cast_shadow = 0
+
+[node name="Counter3" parent="Look" instance=ExtResource("r8")]
+transform = Transform3D(1.12, 0, 0, 0, 0.72, 0, 0, 0, 1, 5.85, 0, 6.2)
+
+[node name="Target3" type="StaticBody3D" parent="Range"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0, 1.45)
+script = ExtResource("r9")
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Range/Target3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("card")
+
+[node name="Damageable" type="Node" parent="Range/Target3"]
+max_health = 1000000.0
+script = ExtResource("r10")
+
+[node name="Foot" parent="Range/Target3" instance=ExtResource("r11")]
+
+[node name="Board" parent="Range/Target3" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Counter4" parent="Look" instance=ExtResource("r8")]
+transform = Transform3D(1.12, 0, 0, 0, 0.72, 0, 0, 0, 1, 8.1, 0, 6.2)
+
+[node name="Target4" type="StaticBody3D" parent="Range"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0, 2.4)
+script = ExtResource("r9")
+collision_layer = 2
+collision_mask = 0
+swing = 0.62
+period = 440
+
+[node name="Shape" type="CollisionShape3D" parent="Range/Target4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("card")
+
+[node name="Damageable" type="Node" parent="Range/Target4"]
+max_health = 1000000.0
+script = ExtResource("r10")
+
+[node name="Foot" parent="Range/Target4" instance=ExtResource("r11")]
+
+[node name="Board" parent="Range/Target4" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Track2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(2, 0, 0, 0, 0.03, 0, 0, 0, 0.12, 8.1, 0.015, 2.4)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r13")
+cast_shadow = 0
+
+[node name="Block6" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.21, 6.15)
+shape = SubResource("s_9_5_0_42_0_4")
+
+[node name="Sandbags" parent="Look" instance=ExtResource("r14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0, 0.55)
+
+[node name="Block7" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.5, 0.55)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Sandbags2" parent="Look" instance=ExtResource("r14")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0.55)
+
+[node name="Block8" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, 0.55)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="EarMuffs" parent="Look" instance=ExtResource("r15")]
+transform = Transform3D(1.3156, 0, 0.4788, 0, 1.4, 0, -0.4788, 0, 1.3156, 4.2, 0.6, 6.2)
+
+[node name="Ammo" parent="Look" instance=ExtResource("r16")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 6.5, 0.6, 6.15)
+
+[node name="Pistol" parent="Look" instance=ExtResource("r17")]
+transform = Transform3D(0, -0.4788, 1.3156, 1.4, 0, 0, 0, 1.3156, 0.4788, 8.6, 0.64, 6.2)
+
+[node name="Scoreboard" parent="Look" instance=ExtResource("r18")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.06, 1.45, 3.1)
+
+[node name="Word1" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.73, 4.18)
+pixel_size = 0.0018
+modulate = Color(0.8, 0.78, 0.72, 1)
+outline_size = 0
+text = "ACERTOS"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 0
+
+[node name="Hits" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.73, 1.98)
+pixel_size = 0.0027
+modulate = Color(1, 0.84, 0.6, 1)
+outline_size = 0
+text = "0"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 2
+
+[node name="Word2" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.45, 4.18)
+pixel_size = 0.0018
+modulate = Color(0.8, 0.78, 0.72, 1)
+outline_size = 0
+text = "TEMPO"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 0
+
+[node name="Time" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.45, 1.98)
+pixel_size = 0.0027
+modulate = Color(1, 0.84, 0.6, 1)
+outline_size = 0
+text = "0"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 2
+
+[node name="Word3" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.17, 4.18)
+pixel_size = 0.0018
+modulate = Color(0.8, 0.78, 0.72, 1)
+outline_size = 0
+text = "RECORDE"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 0
+
+[node name="Best" type="Label3D" parent="Look"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 1.17, 1.98)
+pixel_size = 0.0027
+modulate = Color(1, 0.84, 0.6, 1)
+outline_size = 0
+text = "0"
+font = ExtResource("r19")
+font_size = 128
+horizontal_alignment = 2
+
+[node name="Mat" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(4.6, 0, 0, 0, 0.02, 0, 0, 0, 3, 6.3, 0.01, 11)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r6")
+cast_shadow = 0
+
+[node name="BagStand" parent="Look" instance=ExtResource("r20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 0, 10.6)
+
+[node name="Block9" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 1.5, 10.6)
+shape = SubResource("s_0_5_3_0_9")
+
+[node name="Bag" parent="Look" instance=ExtResource("r21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 2, 10.5)
+
+[node name="Block10" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 1.5, 10.5)
+shape = SubResource("s_0_5_3_0_5")
+
+[node name="BenchPress" parent="Look" instance=ExtResource("r22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, 11.3)
+
+[node name="Block11" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 1.5, 11.3)
+shape = SubResource("s_1_3_3_1_5")
+
+[node name="Dumbbells" parent="Look" instance=ExtResource("r23")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.36, 0, 11.6)
+
+[node name="Block12" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.36, 1.5, 11.6)
+shape = SubResource("s_1_35_3_0_5")
+
+[node name="Bench" parent="Look" instance=ExtResource("r24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 12.4)
+
+[node name="Block13" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.5, 12.4)
+shape = SubResource("s_1_85_3_0_36")
+
+[node name="Training" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects") groups=["base_training"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 0, 11.6)
+script = ExtResource("r25")
+title = "TREINO"
+objects = [NodePath("../../Look/Bag")]
+prompt_height = 2.3
+
+[node name="Pipe" parent="Look" instance=ExtResource("r26")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -2.3, 0, 0, 0.16, 2.12, 6.05)
+
+[node name="PipeClamp" parent="Look" instance=ExtResource("r27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 2.12, 6.05)
+
+[node name="Pipe2" parent="Look" instance=ExtResource("r26")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -2.2, 0, 0, 0.16, 2.12, 11.9)
+
+[node name="PipeClamp2" parent="Look" instance=ExtResource("r27")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 2.12, 11.9)
+
+[node name="PipeValve" parent="Look" instance=ExtResource("r28")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 2.12, 11.9)
+
+[node name="Pillar" parent="Look" instance=ExtResource("r29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.02, 0, 0.6)
+
+[node name="Pillar2" parent="Look" instance=ExtResource("r29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.02, 0, 5.4)
+
+[node name="Pillar3" parent="Look" instance=ExtResource("r29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.02, 0, 7)
+
+[node name="Pillar4" parent="Look" instance=ExtResource("r29")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.02, 0, 10.9)
+
+[node name="TubeLamp" parent="Look" instance=ExtResource("r30")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.12, 1.85, 11.6)
+
+[node name="Duct" parent="Look" instance=ExtResource("r31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.18, 0.2)
+
+[node name="Duct2" parent="Look" instance=ExtResource("r31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.18, 0.2)
+
+[node name="LampPeople" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.6, 2.2)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.6991
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.6, 2.2)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.9
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople2" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.6, 2.2)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.6991
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp2" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.6, 2.2)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.9
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople3" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.7, 6.9)
+light_color = Color(1, 0.9448, 0.8982, 1)
+light_energy = 1.0649
+light_specular = 0.4
+omni_range = 5.4
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp3" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.7, 6.9)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 1.5
+light_specular = 0.4
+omni_range = 5.4
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople4" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.8, 10.6)
+light_color = Color(1, 0.9448, 0.8982, 1)
+light_energy = 1.4909
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp4" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.8, 10.6)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.1
+light_specular = 0.4
+omni_range = 5
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople5" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.2, 10.6)
+light_color = Color(1, 0.9448, 0.8982, 1)
+light_energy = 0.9939
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp5" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.2, 10.6)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 1.4
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="Floor" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, 6.5)
+mesh = SubResource("floor0")
+surface_material_override/0 = SubResource("paint0")
+cast_shadow = 0

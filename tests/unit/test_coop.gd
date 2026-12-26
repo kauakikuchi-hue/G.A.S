@@ -36,12 +36,25 @@ func after_each() -> void:
 
 
 func _start(device: int) -> void:
+	_tap(device, JOY_BUTTON_START)
+
+
+func _tap(device: int, button: JoyButton) -> void:
 	var event: InputEventJoypadButton = InputEventJoypadButton.new()
 	event.device = device
-	event.button_index = JOY_BUTTON_START
-	event.pressed = true
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
+	event.button_index = button
+	for down: bool in [true, false]:
+		event = event.duplicate() as InputEventJoypadButton
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+
+
+## Entra e carimba o primeiro número livre na vaga de canto.
+func _join(device: int) -> void:
+	_start(device)
+	_tap(device, JOY_BUTTON_A)
+	await wait_physics_frames(SelectCorner.STAMP_FRAMES + 3)
 
 
 func _push(amount: float) -> void:
@@ -54,7 +67,7 @@ func _push(amount: float) -> void:
 
 
 func test_start_entra_e_sai() -> void:
-	_start(PAD)
+	await _join(PAD)
 	assert_eq(Party.guests.size(), 1)
 	var guest: AgentCube = _squad.party.agent_of(Party.guests[0])
 	assert_eq(guest.number(), 2, "o próximo número livre")
@@ -66,7 +79,7 @@ func test_start_entra_e_sai() -> void:
 
 
 func test_o_controle_do_convidado_so_mexe_no_agente_dele() -> void:
-	_start(PAD)
+	await _join(PAD)
 	var guest: AgentCube = _squad.party.agent_of(Party.guests[0])
 	var before: Vector3 = guest.global_position
 	var mine: Vector3 = _player.global_position
@@ -78,7 +91,7 @@ func test_o_controle_do_convidado_so_mexe_no_agente_dele() -> void:
 
 
 func test_dois_jogadores_nunca_no_mesmo_agente() -> void:
-	_start(PAD)
+	await _join(PAD)
 	assert_false(_squad.control.take_number(2), "já é do convidado")
 	assert_true(_squad.control.take_number(3))
 	assert_false(_squad.party.take(Party.guests[0], _squad.player))
@@ -87,7 +100,7 @@ func test_dois_jogadores_nunca_no_mesmo_agente() -> void:
 
 
 func test_convidado_que_cai_assume_outro() -> void:
-	_start(PAD)
+	await _join(PAD)
 	var guest: AgentCube = _squad.party.agent_of(Party.guests[0])
 	var hit: AttackData = AttackData.new()
 	hit.damage = 999.0
@@ -100,7 +113,7 @@ func test_convidado_que_cai_assume_outro() -> void:
 
 
 func test_convidado_nao_foge_da_tela() -> void:
-	_start(PAD)
+	await _join(PAD)
 	var guest: AgentCube = _squad.party.agent_of(Party.guests[0])
 	_push(1.0)
 	await wait_physics_frames(240)
@@ -113,7 +126,7 @@ func test_convidado_nao_foge_da_tela() -> void:
 
 func test_cabem_cinco_e_o_lugar_continua_no_outro_mapa() -> void:
 	for device: int in range(PAD, PAD + 6):
-		_start(device)
+		await _join(device)
 	assert_eq(Party.guests.size(), 4)
 	assert_eq(_squad.party.people().size(), 5)
 	var other: Squad = Squad.new()

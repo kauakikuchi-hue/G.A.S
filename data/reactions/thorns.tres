@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReactionThorns" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_thorns.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_shell.tres" id="2"]
+[ext_resource type="Resource" path="res://data/reactions/attack_thorns.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("3")
+reach = 3.5
+id = &"thorns"
+title = "Espinhos"
+effect = "Quem bate de perto leva o dano que a casca segurou."
+power = ExtResource("2")

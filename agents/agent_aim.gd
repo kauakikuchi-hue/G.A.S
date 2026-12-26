@@ -21,6 +21,8 @@ func _input(event: InputEvent) -> void:
 		uses_pointer = true
 	elif event is InputEventScreenTouch or event is InputEventJoypadButton:
 		uses_pointer = false
+	if event is InputEventJoypadButton or event is InputEventKey or event is InputEventMouseButton:
+		KeyBinds.on_pad = event is InputEventJoypadButton
 
 
 ## Direção da mira no chão. Sem alvo, a frente do agente.

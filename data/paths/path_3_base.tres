@@ -8,4 +8,5 @@ id = &"base"
 number = 3
 display_name = "Base"
 effect = "E: suprimento de vida e balas para quem está perto"
+gain = "+{n} de vida e balas cheias"
 values = Array[float]([15.0, 25.0, 35.0])

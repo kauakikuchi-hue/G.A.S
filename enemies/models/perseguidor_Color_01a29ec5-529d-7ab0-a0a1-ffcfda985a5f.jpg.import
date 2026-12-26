@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctvt6x8j4jr33"
-path="res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.ctex"
+path.bptc="res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.bptc.ctex"
+path.astc="res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "9cf0892f81b4b5b925018219b7e88985"
+"md5": "06cd4e3b54e4bb307fc1148c19140e91"
 }
 
 [deps]
 
 source_file="res://enemies/models/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg"
-dest_files=["res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.ctex"]
+dest_files=["res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.bptc.ctex", "res://.godot/imported/perseguidor_Color_01a29ec5-529d-7ab0-a0a1-ffcfda985a5f.jpg-34ab0a2a04839bed156e6f5906d9062c.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

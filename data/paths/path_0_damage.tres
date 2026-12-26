@@ -8,4 +8,5 @@ id = &"damage"
 number = 0
 display_name = "Força"
 effect = "Todo dano que você causa sobe"
+gain = "+{pct} de dano"
 values = Array[float]([0.08, 0.16, 0.24])

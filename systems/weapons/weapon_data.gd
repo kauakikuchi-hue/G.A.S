@@ -3,6 +3,8 @@ extends Resource
 ## Uma arma: tiro, pente e recarga. Valores reais em data/weapon_*.tres.
 
 @export var display_name: String = "Pistola"
+## Silhueta branca do cartão da HUD.
+@export var figure: Texture2D
 ## Números de agente que usam esta arma (decidido no GDD).
 @export var agent_numbers: PackedInt32Array = [1, 3, 5]
 ## Preparação = laser mínimo; recuperação = espera entre tiros.
@@ -22,6 +24,8 @@ extends Resource
 @export var reload_move_multiplier: float = 0.8
 ## Distância em que um aliado de IA gosta de lutar.
 @export var ai_distance: float = 5.0
+## Metros a mais entre o agente e o corpo no tiro final, pelo comprimento da arma.
+@export var finish_room: float = 0.0
 ## Tom do disparo (arma maior = mais grave).
 @export var sound: StringName = &"pistol"
 

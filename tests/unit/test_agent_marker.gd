@@ -27,9 +27,8 @@ func test_cores_do_marcador_fogem_do_codigo_de_efeitos() -> void:
 	var s: MarkerSettings = load("res://data/agent_markers.tres")
 	var reserved: Array[float] = [0.0, 0.78, 0.55, 0.15]  # vermelho, roxo, azul-gelo, amarelo
 	for c: Color in [s.player_color, s.ally_color]:
-		if c.s < 0.2:
-			continue  # quase branco não compete com nenhuma cor de efeito
 		for hue: float in reserved:
 			var dist: float = absf(c.h - hue)
 			dist = minf(dist, 1.0 - dist)
-			assert_gt(dist, 0.06, "cor %s perto de matiz reservado %s" % [c, hue])
+			# Cinza e quase branco não competem com nenhuma cor de efeito.
+			assert_true(c.s < 0.2 or dist > 0.06, "cor %s perto do matiz %s" % [c, hue])

@@ -40,6 +40,8 @@ func is_kneeling() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if SlowTime.skips():
+		return
 	_punish_wait = maxi(_punish_wait - 1, 0)
 	if _boss and is_alive():
 		posture.tick()
@@ -65,6 +67,15 @@ func pin(frames: int) -> void:
 	super.stun(frames)
 
 
+func _needs_slot() -> bool:
+	return not _boss
+
+
+func _let_go() -> void:
+	_kneel_left = 0
+	super()
+
+
 func _chase() -> Vector3:
 	if _boss and _punish_wait == 0 and _punish_careless():
 		return Vector3.ZERO
@@ -73,6 +84,7 @@ func _chase() -> Vector3:
 
 func _become_boss() -> void:
 	_boss = true
+	hold.allowed = false
 	_damageable.max_attackers = 3
 	_make_posture_bar()
 	for blow: AttackData in boss.combo:
@@ -93,7 +105,7 @@ func _set_moves(own: Array[AttackData]) -> void:
 	_attacks = [_sequence[0]]
 	_attacks.append_array(own)
 	_attacks.append_array(_traits)
-	start_with_attack(1)
+	_use_attack(1)
 
 
 func _learn(move: AttackData, from: float) -> void:
@@ -132,25 +144,10 @@ func _start_attack(dir: Vector3) -> void:
 		_throw_spit()
 
 
-## Bola que cai no centro da marca junto com o dano.
+## Gosma que cai no centro da marca junto com o dano.
 func _throw_spit() -> void:
-	var ball: SphereMesh = SphereMesh.new()
-	ball.radius = 0.3
-	ball.height = 0.6
-	ball.material = GasFx.material(SPARK_COLOR)
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = ball
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	get_parent().add_child(node)
 	var from: Vector3 = global_position + Vector3.UP * stats.body_size.y
-	var to: Vector3 = _center
-	var fly: Callable = func(t: float) -> void:
-		node.global_position = from.lerp(to, t) + Vector3.UP * 3.0 * sin(PI * t)
-	fly.call(0.0)
-	var seconds: float = float(attack.startup_frames) / Engine.physics_ticks_per_second
-	var tween: Tween = node.create_tween()
-	tween.tween_method(fly, 0.0, 1.0, seconds)
-	tween.tween_callback(node.queue_free)
+	EnemySpit.throw(get_parent(), from, _center, attack.startup_frames, SPARK_COLOR)
 
 
 ## Bote em quem recarrega, cura ou levanta alguém na frente dele.

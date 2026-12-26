@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionSlip" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_slip.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_trail.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+down_frames = 90
+pace = 3.0
+id = &"slip"
+title = "Escorregão"
+effect = "Mutante que corre pisando no rastro cai."
+power = ExtResource("2")

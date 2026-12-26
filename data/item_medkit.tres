@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Kit médico"
+effect = "Cura {n} de vida"
 kind = 1
 price = 30
 amount = 40.0
+prop = &"medkit"

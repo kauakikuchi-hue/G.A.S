@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionDecoy" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_decoy.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_mist.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+aggro = 8.0
+radius = 9.0
+id = &"decoy"
+title = "Sósia"
+effect = "Fica uma nuvem com a sua cara. Eles batem nela."
+power = ExtResource("2")

@@ -11,6 +11,7 @@ const DANGER_WEIGHT: float = 40.0
 const WIDE: float = 0.6
 ## Passos, no máximo, até o primeiro quadrado com folga.
 const NEAR_WALK: int = 5
+const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 ## O mapa em uso; nulo em sala aberta, onde basta contornar.
 static var current: PathGrid
@@ -36,6 +37,35 @@ static func center_of(tile: Vector2i) -> Vector3:
 	return Vector3(tile.x + 0.5, 0.0, tile.y + 0.5)
 
 
+## Os quadrados a até `reach` metros do ponto.
+static func tiles_around(at: Vector3, reach: float) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	var wide: int = ceili(reach)
+	for y: int in range(-wide, wide + 1):
+		for x: int in range(-wide, wide + 1):
+			var tile: Vector2i = tile_of(at) + Vector2i(x, y)
+			if center_of(tile).distance_to(Vector3(at.x, 0.0, at.z)) <= reach:
+				found.append(tile)
+	return found
+
+
+## Os quadrados da área, do mais perto ao mais longe do ponto.
+static func by_distance(area: Rect2i, wanted: Vector3) -> Array[Vector2i]:
+	var all: Array[Vector2i] = []
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			all.append(Vector2i(x, y))
+	var from: Callable = func(tile: Vector2i) -> float:
+		return center_of(tile).distance_squared_to(Vector3(wanted.x, 0.0, wanted.z))
+	all.sort_custom(
+		func(a: Vector2i, b: Vector2i) -> bool:
+			var gap: float = from.call(a) - from.call(b)
+			# Empate decidido pela posição: a escolha tem que ser a mesma em toda máquina.
+			return gap < 0.0 if absf(gap) > 0.001 else a < b
+	)
+	return all
+
+
 func set_solid(tile: Vector2i, solid: bool) -> void:
 	_grid.set_point_solid(tile, solid)
 	for y: int in range(-1, 2):
@@ -47,15 +77,16 @@ func set_solid(tile: Vector2i, solid: bool) -> void:
 
 ## Chamado com o mapa pronto: marca as beiradas das paredes.
 func weigh_edges() -> void:
-	var size: Vector2i = _grid.region.size
-	for y: int in size.y:
-		for x: int in size.x:
-			var tile: Vector2i = Vector2i(x, y)
-			if _grid.is_point_solid(tile):
-				continue
-			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				if is_blocked(tile + step):
-					_grid.set_point_weight_scale(tile, EDGE_WEIGHT)
+	_weigh(_grid.region)
+
+
+## Um objeto posto com o mapa pronto.
+func add_block(tiles: Rect2i) -> void:
+	_fill(tiles, true)
+
+
+func remove_block(tiles: Rect2i) -> void:
+	_fill(tiles, false)
 
 
 func is_blocked(tile: Vector2i) -> bool:
@@ -69,6 +100,33 @@ func has_room(tile: Vector2i) -> bool:
 			if is_blocked(tile + Vector2i(x, y)):
 				return false
 	return true
+
+
+## Em quantos pedaços o chão da área fica com os quadrados de `shut` fechados. `wide` conta só onde
+## um corpo largo cabe.
+func parts(area: Rect2i, shut: Array[Vector2i] = [], wide: bool = false) -> int:
+	var free: Dictionary[Vector2i, bool] = {}
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			var tile: Vector2i = Vector2i(x, y)
+			if has_room(tile) if wide else not is_blocked(tile):
+				free[tile] = true
+	var margin: int = int(wide)
+	for tile: Vector2i in shut:
+		for y: int in range(-margin, margin + 1):
+			for x: int in range(-margin, margin + 1):
+				free.erase(tile + Vector2i(x, y))
+	var count: int = 0
+	while not free.is_empty():
+		count += 1
+		var edge: Array[Vector2i] = [free.keys()[0]]
+		free.erase(edge[0])
+		while not edge.is_empty():
+			var at: Vector2i = edge.pop_back()
+			for side: Vector2i in SIDES:
+				if free.erase(at + side):
+					edge.append(at + side)
+	return count
 
 
 ## Caminho de um corpo largo. Vazio se ele não cabe em passagem nenhuma até lá.
@@ -102,6 +160,26 @@ func way(
 	return points
 
 
+## O primeiro passo de quem sai a pé do círculo de perigo, pelo chão livre e pelo caminho mais
+## curto. Infinito se dali não se sai.
+func way_out(from: Vector3, danger: Vector3, danger_radius: float) -> Vector3:
+	var start: Vector2i = _nearest_free(from, _grid)
+	var came: Dictionary[Vector2i, Vector2i] = {start: start}
+	var edge: Array[Vector2i] = [start]
+	var middle: Vector3 = Vector3(danger.x, 0.0, danger.z)
+	while not edge.is_empty():
+		var at: Vector2i = edge.pop_front()
+		if center_of(at).distance_to(middle) > danger_radius:
+			while came[at] != start:
+				at = came[at]
+			return center_of(at)
+		for side: Vector2i in SIDES:
+			if not came.has(at + side) and not is_blocked(at + side):
+				came[at + side] = at
+				edge.append(at + side)
+	return Vector3.INF
+
+
 ## O ponto livre mais longe na reta de `anchor` até `wanted`, para ninguém querer ficar
 ## dentro da parede nem na sala do lado.
 func free_spot(anchor: Vector3, wanted: Vector3) -> Vector3:
@@ -114,6 +192,25 @@ func free_spot(anchor: Vector3, wanted: Vector3) -> Vector3:
 			return last
 		last = spot
 	return wanted
+
+
+func _fill(tiles: Rect2i, solid: bool) -> void:
+	for y: int in range(tiles.position.y, tiles.end.y):
+		for x: int in range(tiles.position.x, tiles.end.x):
+			set_solid(Vector2i(x, y), solid)
+	_weigh(tiles.grow(1).intersection(_grid.region))
+
+
+func _weigh(area: Rect2i) -> void:
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			var tile: Vector2i = Vector2i(x, y)
+			if _grid.is_point_solid(tile):
+				continue
+			var edge: bool = false
+			for step: Vector2i in SIDES:
+				edge = edge or is_blocked(tile + step)
+			_grid.set_point_weight_scale(tile, EDGE_WEIGHT if edge else 1.0)
 
 
 ## Encarece os quadrados do perigo e devolve o peso que eles tinham.

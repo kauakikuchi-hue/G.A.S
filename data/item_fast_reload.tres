@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Recarga rápida"
+effect = "A recarga passa a levar {pct} do tempo"
 kind = 2
 price = 60
 amount = 0.75
+prop = &"fast_reload"

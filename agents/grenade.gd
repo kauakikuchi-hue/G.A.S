@@ -10,28 +10,35 @@ var _from: Vector3
 var _to: Vector3
 var _attack: AttackData
 var _frame: int = 0
+var _tint: Color = HitSpark.COLOR_PLAYER
+var _reach: float = RADIUS
+var _thrower: AgentCube
 
 
 static func throw(agent: AgentCube, spot: Vector3, damage: float) -> void:
-	var grenade: Grenade = Grenade.new()
-	grenade._from = agent.global_position + Vector3.UP * 0.8
-	grenade._to = spot
-	grenade._attack = HIT.duplicate() as AttackData
-	grenade._attack.damage = damage * agent.skills.power()
-	agent.get_parent().add_child(grenade)
-	grenade.global_position = grenade._from
+	Grenade.new()._launch(agent, spot, HIT, damage)
+
+
+func _launch(agent: AgentCube, spot: Vector3, hit: AttackData, damage: float) -> void:
+	_from = agent.global_position + Vector3.UP * 0.8
+	_to = spot
+	_thrower = agent
+	_attack = hit.duplicate() as AttackData
+	_attack.damage = damage * agent.skills.power()
+	agent.get_parent().add_child(self)
+	global_position = _from
 
 
 func _ready() -> void:
 	var ball: SphereMesh = SphereMesh.new()
 	ball.radius = 0.18
 	ball.height = 0.36
-	_part(ball, Vector3.ZERO, Color(HitSpark.COLOR_PLAYER, 1.0), false)
+	_part(ball, Vector3.ZERO, Color(_tint, 1.0), false)
 	var disc: CylinderMesh = CylinderMesh.new()
-	disc.top_radius = RADIUS
-	disc.bottom_radius = RADIUS
+	disc.top_radius = _reach
+	disc.bottom_radius = _reach
 	disc.height = 0.02
-	_part(disc, _to + Vector3.UP * 0.04, Color(HitSpark.COLOR_PLAYER, 0.25), true)
+	_part(disc, _to + Vector3.UP * 0.04, Color(_tint, 0.25), true)
 
 
 func _physics_process(_delta: float) -> void:
@@ -45,6 +52,7 @@ func _physics_process(_delta: float) -> void:
 func _explode() -> void:
 	Sfx.once(get_parent(), &"blast", -3.0)
 	GasFx.ring(get_parent(), _to, RADIUS, Color(HitSpark.COLOR_PLAYER, 0.9))
+	GasPatch.light(get_tree(), _to, RADIUS)
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var target: Damageable = node as Damageable
 		if target == null or not target.can_be_hit():
@@ -54,7 +62,8 @@ func _explode() -> void:
 		if to.length() > RADIUS + target.extra_radius:
 			continue
 		var dir: Vector3 = to.normalized() if to.length() > 0.05 else Vector3.FORWARD
-		target.take_hit(_attack, dir, target.body().global_position + Vector3.UP * 0.4)
+		var point: Vector3 = target.body().global_position + Vector3.UP * 0.4
+		target.take_hit(_attack, dir, point, 1.0, _thrower)
 	queue_free()
 
 

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ContractJob" format=3]
+
+[ext_resource type="Script" path="res://systems/progress/contract_job.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunt"
+title = "CAÇADA"
+line = "Só derrubar o vilão."
+money = 30
+training = 0
+gas_uses = 0

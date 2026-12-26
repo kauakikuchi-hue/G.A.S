@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/solido_firme.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/rough_linen_cor.jpg" id="skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/rough_linen_relevo.jpg" id="relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="stain"]
+
+[resource]
+resource_name = "feltro"
+shader = ExtResource("shader")
+shader_parameter/skin = ExtResource("skin")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/stain = ExtResource("stain")
+shader_parameter/tint = Color(0.2828, 0.1756, 0.3734, 1)
+shader_parameter/mean = 0.3977
+shader_parameter/tile = 0.5
+shader_parameter/grain = 0.6
+shader_parameter/depth = 0.7
+shader_parameter/rough = 1.0
+shader_parameter/shine = 0.05
+shader_parameter/dirt = 0.1
+shader_parameter/foot = 0.0
+shader_parameter/mirror = 0.0

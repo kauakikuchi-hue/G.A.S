@@ -8,4 +8,5 @@ id = &"heal"
 number = 5
 display_name = "Cura"
 effect = "A cura é maior e pega quem está em volta; no nível 3, cura doença"
+gain = "+{n} em cada cura"
 values = Array[float]([10.0, 20.0, 30.0])

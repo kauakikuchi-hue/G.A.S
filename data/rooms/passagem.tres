@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_concreto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/topo_4x4.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/tambor_1.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/caixa_1.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/cilindros.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_eletrico.glb" id="7"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ralo.glb" id="8"]
+
+[resource]
+script = ExtResource("1")
+title = "PASSAGEM"
+tone = Color(0.6, 0.92, 0.82, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"+4x4": [ExtResource("3")],
+"c1": [ExtResource("4"), ExtResource("5")]
+})
+gear = Array[PackedScene]([ExtResource("6"), ExtResource("7")])
+middle = ExtResource("8")

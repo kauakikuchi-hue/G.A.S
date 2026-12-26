@@ -8,4 +8,5 @@ id = &"morale"
 number = 1
 display_name = "Moral"
 effect = "Dar ordem ou acertar golpe pesado aumenta o dano da equipe"
+gain = "+{pct} de dano para a equipe"
 values = Array[float]([0.15, 0.25, 0.35])

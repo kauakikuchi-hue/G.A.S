@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/work/work_part.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/valvula.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/volante.glb" id="4"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(0, 0.55, 0.4)
+turn = Vector3(0, 0, -900)
+
+[resource]
+script = ExtResource("1")
+title = "FECHAR O REGISTRO"
+frames = 150.0
+model = ExtResource("3")
+parts = Array[ExtResource("2")]([SubResource("p0")])
+lamps_at = Vector3(0.02, 1.22, -0.08)
+lamps_wide = 0.62
+lamps_tilt = 15.0

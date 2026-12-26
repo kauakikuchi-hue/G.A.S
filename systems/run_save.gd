@@ -43,6 +43,12 @@ static func write(
 		file.store_string(JSON.stringify(data, "\t"))
 
 
+## Apaga a run guardada.
+static func erase() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
 static func _member_data(member: Dictionary) -> Dictionary:
 	var gas: GasState = member["gas"]
 	return {
@@ -52,6 +58,7 @@ static func _member_data(member: Dictionary) -> Dictionary:
 		"disease": gas.disease.resource_path if gas.disease else "",
 		"max_fraction": gas.max_fraction,
 		"revealed": gas.revealed,
+		"reactions": gas.reactions.map(func(r: GasReaction) -> String: return String(r.id)),
 		"skills": (member["skills"] as SkillSet).to_data(),
 	}
 
@@ -112,7 +119,14 @@ static func gas_from(data: Dictionary, settings: GasSettings) -> GasState:
 	state.disease = _resource(data, "disease") as Disease
 	state.max_fraction = clampf(float(data.get("max_fraction", 1.0)), settings.health_cost, 1.0)
 	state.revealed = bool(data.get("revealed", false))
+	_read_reactions(state, data.get("reactions"))
 	return state
+
+
+## Run antiga não tem o campo: fica sem reação.
+static func _read_reactions(state: GasState, saved: Variant) -> void:
+	for id: Variant in saved if saved is Array else []:
+		state.add_reaction(GasReaction.by_id(StringName(str(id))))
 
 
 static func _is_tag(tag: String) -> bool:

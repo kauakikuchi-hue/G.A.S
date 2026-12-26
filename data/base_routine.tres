@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BaseRoutineData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/base/routine/base_routine_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+is_on = true
+quiet_seconds_on_arrival = 8.0
+max_at_once = 3
+max_people_out = 4
+empty_seat_seconds = Vector2(15, 45)
+clean_after_seconds = 6.0
+walk_speed = 0.95
+drunk_speed = 0.62

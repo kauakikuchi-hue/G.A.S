@@ -304,6 +304,17 @@ const HALLS: Array[PackedStringArray] = [
 ]
 
 
+static func of_kind(kind: FloorRoom.Kind) -> Array[PackedStringArray]:
+	match kind:
+		FloorRoom.Kind.START:
+			return START
+		FloorRoom.Kind.EXIT:
+			return EXIT
+		FloorRoom.Kind.HALL:
+			return HALLS
+	return ROOMS
+
+
 ## Gira (0 a 3 quartos de volta) e espelha, para a mesma sala não parecer a mesma.
 static func turned(layout: PackedStringArray, turns: int, mirrored: bool) -> PackedStringArray:
 	var out: PackedStringArray = layout.duplicate()

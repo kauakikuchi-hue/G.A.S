@@ -22,12 +22,12 @@ func end(_agent: AgentCube) -> void:
 
 
 ## Quem pode apanhar em volta do agente, sem parede no meio, do mais perto ao mais longe.
-## Fogo amigo: aliados entram, a não ser que o poder peça só inimigos.
+## Fogo amigo: aliados entram, a não ser que o poder peça só inimigos. Com `at`, em volta dele.
 static func targets_around(
-	agent: AgentCube, radius: float, only_enemies: bool
+	agent: AgentCube, radius: float, only_enemies: bool, at: Vector3 = Vector3.INF
 ) -> Array[Damageable]:
 	var found: Array[Damageable] = []
-	var from: Vector3 = agent.global_position
+	var from: Vector3 = at if at.is_finite() else agent.global_position
 	for node: Node in agent.get_tree().get_nodes_in_group(Damageable.GROUP):
 		var target: Damageable = node as Damageable
 		if target == null or not target.can_be_hit() or target.body() == agent:
@@ -53,10 +53,17 @@ static func targets_around(
 	return found
 
 
+## Golpe do poder: fere e avisa as reações do corpo.
 static func strike(agent: AgentCube, target: Damageable, attack: AttackData) -> void:
-	var dir: Vector3 = target.body().global_position - agent.global_position
+	deal(agent, target, attack, agent.global_position)
+	agent.gas.struck(target)
+
+
+## Só o golpe, vindo de `from`. É o que as próprias reações usam.
+static func deal(agent: AgentCube, target: Damageable, attack: AttackData, from: Vector3) -> void:
+	var dir: Vector3 = target.body().global_position - from
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.001 else agent.facing()
 	var point: Vector3 = target.body().global_position + Vector3.UP * 0.45
-	target.take_hit(attack, dir, point)
+	target.take_hit(attack, dir, point, IdleWatch.DATA.share_of(agent.driven), agent)
 	HitSpark.spawn(agent.get_parent(), point, GasFx.COLOR, 1.0, dir)

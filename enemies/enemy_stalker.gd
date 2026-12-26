@@ -15,6 +15,8 @@ const ALONE: float = 4.5
 ## Cansou de esperar alguém se separar.
 const PATIENCE: int = 540
 const FADE_STEP: float = 0.06
+## Quadros fugindo depois do bote.
+const FLEE_FRAMES: int = 80
 
 var _shown_left: int = 0
 var _waited: int = 0
@@ -58,7 +60,7 @@ func _hide() -> void:
 			_shown_left = maxi(_shown_left, 30)
 		elif body.number() == SCOUT and far < SCOUT_RANGE:
 			seen = GLIMPSED
-	if _shown_left > 0 or is_attacking() or is_staggered():
+	if _shown_left > 0 or is_attacking() or is_staggered() or execution.victim():
 		seen = 0.0
 	_damageable.hidden = seen == FADED
 	fade = move_toward(fade, seen, FADE_STEP)
@@ -90,12 +92,16 @@ func _chase() -> Vector3:
 		_waited = 0
 		_start_attack(dir)
 		return Vector3.ZERO
+	# Deu o bote: some correndo, e só depois volta a rondar.
+	if _rest > stats.rest_frames - FLEE_FRAMES and dist < stats.keep_distance:
+		_face(-dir)
+		return _steer.steer(self, -dir, 2.0, stats.body_size.x * 0.5) * stats.move_speed
 	_face(dir)
 	if hunts or dist > stats.keep_distance + 2.0 or blocked:
 		return _steer.steer(self, dir, dist, stats.body_size.x * 0.5) * stats.move_speed
 	if is_on_wall():
-		_circle_side = -_circle_side
-	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
+		tactics.side = -tactics.side
+	var side: Vector3 = dir.cross(Vector3.UP) * tactics.side
 	var pull: float = clampf(dist - stats.keep_distance, -1.0, 1.0)
 	return (side + dir * pull).normalized() * stats.move_speed * 0.7
 
@@ -111,6 +117,7 @@ func _on_damaged(hit: AttackData, direction: Vector3, point: Vector3) -> void:
 	super(hit, direction, point)
 
 
-func _on_died() -> void:
+func _let_go() -> void:
 	fade = 0.0
+	_damageable.hidden = false
 	super()

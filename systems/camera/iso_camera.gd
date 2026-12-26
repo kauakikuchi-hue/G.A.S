@@ -9,12 +9,17 @@ const FOCUS_SHARPNESS: float = 9.0
 ## Distância entre jogadores que ainda cabe sem abrir, e o máximo que a câmera abre.
 const GROUP_FIT: float = 7.0
 const GROUP_MAX: float = 1.5
+## Metros além do chão do alto da tela: poço e buraco também aparecem.
+const BELOW_FLOOR: float = 10.0
 
 @export var settings: IsoCameraSettings
 @export var target_path: NodePath
 
 ## Quanto o campo de visão abre (1 = normal); a câmera desliza até lá.
 var vision: float = 1.0
+
+## Abertura a mais numa cena, por cima do campo de visão; 1 = nenhuma.
+var pull_back: float = 1.0
 
 ## O foco já aconteceu nesta sala.
 var focus_used: bool = false
@@ -27,6 +32,9 @@ var viewed: AgentCube
 
 var _target: Node3D
 var _focus: Node3D
+## No foco: quanto do campo normal aparece, e quanto o corpo sai do meio, em alturas de tela.
+var _focus_zoom: float = FOCUS_ZOOM
+var _focus_side: float = 0.0
 var _offset: Vector3 = Vector3.ZERO
 var _trauma: float = 0.0
 var _kick: Vector2 = Vector2.ZERO
@@ -64,22 +72,33 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as Node3D
 	var focus: Vector3 = _target.global_position if _target else Vector3.ZERO
 	look_at_from_position(focus + _offset, focus, Vector3.UP)
+	_fit_reach()
 
 
 func _physics_process(delta: float) -> void:
+	_fit_reach()
 	if is_focused():
 		var near: float = 1.0 - exp(-FOCUS_SHARPNESS * delta)
-		global_position = global_position.lerp(_focus.global_position + _offset, near)
-		size = lerpf(size, settings.ortho_size * FOCUS_ZOOM, near)
+		var tall: float = settings.ortho_size * _focus_zoom
+		var aside: Vector3 = global_basis.x * tall * _focus_side
+		global_position = global_position.lerp(_focus.global_position + _offset + aside, near)
+		size = lerpf(size, tall, near)
 		return
 	if _target != null:
-		var wanted: Vector3 = _center() + _offset
+		# Aberta, ela também se afasta, para nada alto passar por trás dela.
+		var wanted: Vector3 = _center() + _offset * pull_back
 		var weight: float = 1.0 - exp(-settings.follow_sharpness * delta)
 		global_position = global_position.lerp(wanted, weight)
-	size = lerpf(
-		size, settings.ortho_size * vision * _spread(), 1.0 - exp(-VISION_SHARPNESS * delta)
-	)
+	var wide: float = settings.ortho_size * vision * _spread() * pull_back
+	size = lerpf(size, wide, 1.0 - exp(-VISION_SHARPNESS * delta))
 	_update_shake(delta)
+
+
+## Enxerga só até o chão do alto da tela. Sem perspectiva, o Godot reparte a sombra do sol por todo
+## este alcance: com o padrão de 4000 m ela vira um pontilhado em volta dos pés.
+func _fit_reach() -> void:
+	var pitch: float = deg_to_rad(settings.pitch_deg)
+	far = (global_position.y + size * 0.5 * cos(pitch)) / sin(pitch) + BELOW_FLOOR
 
 
 ## Passa a seguir outro corpo, deslizando até ele.
@@ -111,8 +130,15 @@ func _spread() -> float:
 
 ## Mostra um corpo de perto, mesmo com o jogo parado, até `end_focus`.
 func focus_on(body: Node3D) -> void:
-	_focus = body
+	show_aside(body, FOCUS_ZOOM, 0.0)
 	focus_used = true
+
+
+## O mesmo, com outra aproximação e o corpo fora do meio, ao lado de uma tela aberta.
+func show_aside(body: Node3D, zoom: float, side: float) -> void:
+	_focus = body
+	_focus_zoom = zoom
+	_focus_side = side
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
@@ -143,8 +169,9 @@ func _update_shake(delta: float) -> void:
 	_kick = _kick.lerp(Vector2.ZERO, 1.0 - exp(-25.0 * delta))
 	var amount: float = shake_amount(_trauma) * settings.shake_max_offset
 	var f: float = _time * settings.shake_frequency
-	h_offset = _noise.get_noise_2d(f, 0.0) * amount + _kick.x
-	v_offset = _noise.get_noise_2d(0.0, f) * amount + _kick.y
+	var share: float = GameSettings.value("shake")
+	h_offset = (_noise.get_noise_2d(f, 0.0) * amount + _kick.x) * share
+	v_offset = (_noise.get_noise_2d(0.0, f) * amount + _kick.y) * share
 
 
 ## Giro da câmera em graus, usado para transformar a entrada em direção no mundo.

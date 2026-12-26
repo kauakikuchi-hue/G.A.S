@@ -16,6 +16,8 @@ var dosed: bool = false
 var revealed: bool = false
 ## Doença que ficou no corpo; null = saudável.
 var disease: Disease
+## Reações que o corpo ganhou. Só mudam o poder a que servem; somem com o recruta.
+var reactions: Array[GasReaction] = []
 
 
 func _init(gas_settings: GasSettings) -> void:
@@ -29,6 +31,7 @@ func new_run(rng: RandomNumberGenerator) -> void:
 	max_fraction = 1.0
 	revealed = false
 	disease = null
+	reactions = []
 	start_mission()
 
 
@@ -61,9 +64,24 @@ func add_use() -> void:
 	uses_left = mini(uses_left + 1, settings.uses_per_mission)
 
 
+## Prêmio da missão: entra mesmo com a conta cheia, para não ir para o lixo.
+func gain_use() -> void:
+	uses_left += 1
+
+
 ## Devolve parte da vida máxima perdida.
 func restore(fraction: float) -> void:
 	max_fraction = minf(max_fraction + fraction, 1.0)
+
+
+func has_reaction(id: StringName) -> bool:
+	return reactions.any(func(one: GasReaction) -> bool: return one.id == id)
+
+
+## Uma de cada, e nunca a de outro poder.
+func add_reaction(reaction: GasReaction) -> void:
+	if reaction and reaction.suits(power) and not has_reaction(reaction.id):
+		reactions.append(reaction)
 
 
 ## Efeito que sobra depois do poder: às vezes o corpo adoece.

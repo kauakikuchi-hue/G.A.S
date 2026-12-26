@@ -8,4 +8,5 @@ id = &"grenade"
 number = 4
 display_name = "Dano"
 effect = "E: granada em área, que também fere aliados"
+gain = "{n} de dano"
 values = Array[float]([45.0, 65.0, 85.0])

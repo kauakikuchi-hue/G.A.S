@@ -4,7 +4,7 @@ extends MeshInstance3D
 
 const SHADER: Shader = preload("res://ui/health_bar.gdshader")
 
-@export var color: Color = Color(0.95, 0.95, 0.92)
+@export var color: Color = Color(0.9, 0.885, 0.92)
 
 var _mat: ShaderMaterial = ShaderMaterial.new()
 

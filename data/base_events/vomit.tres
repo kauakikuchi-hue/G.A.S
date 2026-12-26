@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BaseEventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/base/routine/base_event_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vomit"
+what_happens = "Bebe demais, cambaleia e vomita no chão"
+is_on = true
+draw_every_seconds = 45.0
+chance_percent = 22.0
+rest_seconds = 120.0
+leaves_after_percent = 25.0

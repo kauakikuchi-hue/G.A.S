@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_concreto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/topo_11x4.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/exaustor.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grelha.glb" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "DUTOS"
+tone = Color(0.72, 0.8, 1, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"+11x4": [ExtResource("3")]
+})
+walls = 1
+gear = Array[PackedScene]([ExtResource("4"), ExtResource("5")])

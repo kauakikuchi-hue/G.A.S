@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Antídoto"
+effect = "Cura a doença e devolve {pct} da vida máxima"
 kind = 4
 price = 100
 amount = 0.15
+prop = &"antidote"

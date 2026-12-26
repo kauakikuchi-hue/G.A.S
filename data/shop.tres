@@ -7,9 +7,14 @@
 [ext_resource type="Resource" path="res://data/item_fast_reload.tres" id="5"]
 [ext_resource type="Resource" path="res://data/item_gas_capsule.tres" id="6"]
 [ext_resource type="Resource" path="res://data/item_antidote.tres" id="7"]
+[ext_resource type="Resource" path="res://data/item_vest.tres" id="8"]
+[ext_resource type="Resource" path="res://data/item_boots.tres" id="9"]
+[ext_resource type="Resource" path="res://data/item_piercing.tres" id="10"]
+[ext_resource type="Resource" path="res://data/item_filter.tres" id="11"]
 
 [resource]
 script = ExtResource("1")
-items = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+items = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
 offers = 3
-buy_frames = 24
+restock_price = 10
+restock_step = 10

@@ -28,8 +28,8 @@ def material(name, color, metallic, roughness):
     return mat
 
 
-STEEL = material("aco", (0.085, 0.09, 0.10), 0.2, 0.62)
-POLYMER = material("polimero", (0.026, 0.027, 0.030), 0.0, 0.7)
+STEEL = material("aco", (0.034, 0.036, 0.041), 0.2, 0.36)
+POLYMER = material("polimero", (0.012, 0.0125, 0.014), 0.0, 0.62)
 HOLE = material("furo", (0.004, 0.004, 0.004), 0.0, 1.0)
 GLASS = material("lente", (0.010, 0.013, 0.018), 0.0, 0.08)
 parts = []

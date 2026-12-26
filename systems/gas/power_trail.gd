@@ -19,5 +19,6 @@ func tick(agent: AgentCube, _frame: int) -> void:
 	_last = here
 	var patch: GasPatch = GasPatch.new()
 	patch.setup(agent, attack, patch_frames, bite_frames)
+	agent.gas.laid(patch)
 	agent.get_parent().add_child(patch)
 	patch.global_position = here

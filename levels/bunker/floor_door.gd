@@ -9,23 +9,44 @@ const REACH: float = 2.4
 const WIDTH: float = 3.0
 const HEIGHT: float = 1.9
 const OPEN_SECONDS: float = 0.28
-const LOCKED: Color = Color(0.85, 0.2, 0.15)
-const FREE: Color = Color(0.55, 0.85, 1.0)
+## O que sobra da folha acima do chão quando ela abre.
+const SILL: float = 0.03
+## Quanto o batente desce para sumir inteiro.
+const FRAME: float = 2.4
+const LOCKED: Color = Color(0.85, 0.1, 0.17)
+const FREE: Color = Color(0.86, 0.84, 0.92)
 const BLOCKED: Color = Color(0.45, 0.45, 0.48)
+## O alto da verga do batente e a profundidade da placa, na verga e na folha.
+const BEAM: float = 2.13
+const SIGN_DEPTH: Vector2 = Vector2(0.86, 0.22)
 
 var link: FloorLink
 ## Fechada pela luta: não abre para ninguém.
 var sealed: bool = false
+## Luz de aviso: livre, trancada ou atalho visto do lado errado.
+var light: StandardMaterial3D = GasFx.material(FREE)
+## O que a sala do outro lado paga; a placa mostra.
+var prize: FloorRoom.Prize = FloorRoom.Prize.NONE:
+	set(value):
+		prize = value
+		refresh()
+var plate: DoorSign = DoorSign.new()
 
 var _open: bool = false
 var _was_open: bool = false
-var _light: StandardMaterial3D = GasFx.material(FREE)
+## 1 = no fundo da sala de quem joga, inteira; 0 = na frente dela, cortada como a parede.
+var _raised: float = 1.0
+## Quanto a folha já desceu para abrir, de 0 a 1.
+var _sunk: float = 0.0
 var _panel: Node3D = Node3D.new()
+var _frame: Node3D = Node3D.new()
+var _lamp: Light3D
+var _power: bool = true
 var _shape: CollisionShape3D = CollisionShape3D.new()
 var _sfx: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 
 
-func setup(new_link: FloorLink, wall: Material) -> void:
+func setup(new_link: FloorLink) -> void:
 	link = new_link
 	collision_layer = 1
 	collision_mask = 0
@@ -34,19 +55,41 @@ func setup(new_link: FloorLink, wall: Material) -> void:
 	_shape.shape = box
 	_shape.position.y = HEIGHT * 0.5
 	add_child(_shape)
-	for side: float in [-1.0, 1.0]:
-		var mesh: BoxMesh = BoxMesh.new()
-		mesh.size = Vector3(WIDTH * 0.5 - 0.03, HEIGHT, 0.36)
-		mesh.material = wall
-		_part(mesh, Vector3(side * WIDTH * 0.25, HEIGHT * 0.5, 0.0))
-	var strip: BoxMesh = BoxMesh.new()
-	strip.size = Vector3(WIDTH * 0.8, 0.1, 0.42)
-	strip.material = _light
-	_part(strip, Vector3(0.0, HEIGHT * 0.72, 0.0))
 	add_child(_panel)
+	add_child(_frame)
+	add_child(plate)
 	Sfx.dress(_sfx, &"door", -6.0)
 	add_child(_sfx)
 	refresh()
+
+
+## Peça que desce quando a porta abre.
+func add_leaf(mesh: Mesh, at: Vector3) -> void:
+	_panel.add_child(_part(mesh, at))
+
+
+## Batente: só aparece com a parede do fundo inteira.
+func add_frame(part: Node3D) -> void:
+	_frame.add_child(part)
+
+
+## Lâmpada do batente, da cor do aviso.
+func add_lamp(light_node: Light3D, at: Vector3) -> void:
+	_lamp = light_node
+	_lamp.position = at
+	add_child(_lamp)
+	refresh()
+
+
+func set_raised(amount: float) -> void:
+	if amount != _raised:
+		_raised = amount
+		_settle()
+
+
+func set_power(on: bool) -> void:
+	_power = on
+	_settle()
 
 
 func is_open() -> bool:
@@ -67,11 +110,19 @@ func unlock() -> void:
 
 func refresh() -> void:
 	var color: Color = FREE
+	var shown: DoorSign.Kind = prize as int as DoorSign.Kind
 	if sealed or link.kind == FloorLink.Kind.LOCKED:
 		color = LOCKED
+		shown = DoorSign.Kind.LOCK
+	elif prize != FloorRoom.Prize.NONE:
+		color = DoorSign.color_of(shown)
 	elif link.kind == FloorLink.Kind.SHORTCUT:
 		color = BLOCKED
-	_light.albedo_color = Color(color, 0.95)
+	plate.show_kind(shown)
+	_place_sign()
+	light.albedo_color = Color(color, 0.95)
+	if _lamp:
+		_lamp.light_color = color
 
 
 func open() -> void:
@@ -103,15 +154,36 @@ func _move(down: bool) -> void:
 	_open = down
 	_shape.set_deferred("disabled", down)
 	_sfx.play()
-	var tween: Tween = create_tween()
-	var to: float = -HEIGHT + 0.03 if down else 0.0
-	tween.tween_property(_panel, "position:y", to, OPEN_SECONDS)
-	tween.tween_callback(func() -> void: _panel.visible = not down)
-	_panel.visible = true
+	create_tween().tween_method(_sink, _sunk, 1.0 if down else 0.0, OPEN_SECONDS)
 
 
-func _part(mesh: Mesh, at: Vector3) -> void:
+func _sink(amount: float) -> void:
+	_sunk = amount
+	_settle()
+
+
+## A folha fica na mais baixa das duas alturas: a da porta aberta e a da parede cortada. Ela
+## encolhe em vez de descer, porque na beirada do mapa não há piso para esconder o resto.
+func _settle() -> void:
+	var tall: float = minf(lerpf(WallShape.LOW, HEIGHT, _raised), lerpf(HEIGHT, SILL, _sunk))
+	_panel.scale.y = tall / HEIGHT
+	_panel.visible = _sunk < 1.0
+	_frame.position.y = -FRAME * (1.0 - _raised)
+	_frame.visible = _raised > 0.0
+	if _lamp:
+		_lamp.visible = _power and _raised > 0.0
+	_place_sign()
+
+
+func _place_sign() -> void:
+	var framed: bool = _raised > 0.0 and _frame.get_child_count() > 0
+	var beam: float = BEAM - FRAME * (1.0 - _raised) if framed else 0.0
+	var leaf: float = HEIGHT * _panel.scale.y if _panel.visible else 0.0
+	plate.settle(maxf(beam, 0.0), leaf, SIGN_DEPTH.x if beam > leaf else SIGN_DEPTH.y)
+
+
+func _part(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	_panel.add_child(node)
+	return node

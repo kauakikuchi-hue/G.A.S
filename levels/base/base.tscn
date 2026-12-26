@@ -1,0 +1,711 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/base/home_base.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/bar.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/hall.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/dorm.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/washroom.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/training.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://levels/base/rooms/exit.tscn" id="r7"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/aco.tres" id="r8"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/aco_parede.tres" id="r9"]
+[ext_resource type="PackedScene" path="res://levels/base/props/rock.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pipe.glb" id="r11"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/concreto.tres" id="r12"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pipe_valve.glb" id="r13"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/ferro.tres" id="r14"]
+[ext_resource type="PackedScene" path="res://levels/base/props/cage_lamp.glb" id="r15"]
+
+[sub_resource type="BoxMesh" id="cube"]
+
+[sub_resource type="BoxShape3D" id="g_259_350"]
+size = Vector3(2.6, 1, 3.5)
+
+[sub_resource type="BoxShape3D" id="w_350"]
+size = Vector3(0.4, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="g_260_300"]
+size = Vector3(2.6, 1, 3)
+
+[sub_resource type="BoxShape3D" id="w_300"]
+size = Vector3(0.4, 3, 3)
+
+[sub_resource type="BoxShape3D" id="g_260_320"]
+size = Vector3(2.6, 1, 3.2)
+
+[sub_resource type="BoxShape3D" id="w_320"]
+size = Vector3(0.4, 3, 3.2)
+
+[sub_resource type="BoxShape3D" id="g_339_260"]
+size = Vector3(3.4, 1, 2.6)
+
+[sub_resource type="BoxShape3D" id="w_339"]
+size = Vector3(3.4, 3, 0.4)
+
+[node name="HomeBase" type="Node3D"]
+script = ExtResource("r1")
+
+[node name="Bar" parent="." instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -7)
+
+[node name="Hall" parent="." instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -20.5)
+
+[node name="Dorm" parent="." instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, -7.5)
+
+[node name="Washroom" parent="." instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 4.7)
+
+[node name="Training" parent="." instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -24.5)
+
+[node name="Exit" parent="." instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -32)
+
+[node name="AgentLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.766, 0.3957, -0.5065, 0, 0.788, 0.6157, 0.6428, 0.4716, -0.6037, 0, 0, 0)
+light_color = Color(0.86, 0.9, 1, 1)
+light_energy = 3
+light_specular = 0.6
+light_cull_mask = 1
+shadow_enabled = false
+
+[node name="BarPassage" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -8.75)
+
+[node name="Floor" type="MeshInstance3D" parent="BarPassage"]
+transform = Transform3D(2.6, 0, 0, 0, 0.04, 0, 0, 0, 3.5, 0, -0.02, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r8")
+cast_shadow = 0
+
+[node name="Ground" type="CollisionShape3D" parent="BarPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("g_259_350")
+
+[node name="Side" type="CollisionShape3D" parent="BarPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+shape = SubResource("w_350")
+
+[node name="Curb" type="MeshInstance3D" parent="BarPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.5, -1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Side2" type="CollisionShape3D" parent="BarPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+shape = SubResource("w_350")
+
+[node name="Curb2" type="MeshInstance3D" parent="BarPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.5, 1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="ExitPassage" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -22.25)
+
+[node name="Floor" type="MeshInstance3D" parent="ExitPassage"]
+transform = Transform3D(2.6, 0, 0, 0, 0.04, 0, 0, 0, 3.5, 0, -0.02, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r8")
+cast_shadow = 0
+
+[node name="Ground" type="CollisionShape3D" parent="ExitPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("g_259_350")
+
+[node name="Side" type="CollisionShape3D" parent="ExitPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+shape = SubResource("w_350")
+
+[node name="Curb" type="MeshInstance3D" parent="ExitPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.5, -1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Side2" type="CollisionShape3D" parent="ExitPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+shape = SubResource("w_350")
+
+[node name="Curb2" type="MeshInstance3D" parent="ExitPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.5, 1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="DormPassage" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, -9)
+
+[node name="Floor" type="MeshInstance3D" parent="DormPassage"]
+transform = Transform3D(2.6, 0, 0, 0, 0.04, 0, 0, 0, 3, 0, -0.02, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r8")
+cast_shadow = 0
+
+[node name="Ground" type="CollisionShape3D" parent="DormPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("g_260_300")
+
+[node name="Side" type="CollisionShape3D" parent="DormPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+shape = SubResource("w_300")
+
+[node name="Curb" type="MeshInstance3D" parent="DormPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3, -1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Side2" type="CollisionShape3D" parent="DormPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+shape = SubResource("w_300")
+
+[node name="Curb2" type="MeshInstance3D" parent="DormPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3, 1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="WashPassage" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.2, 0, 3.1)
+
+[node name="Floor" type="MeshInstance3D" parent="WashPassage"]
+transform = Transform3D(2.6, 0, 0, 0, 0.04, 0, 0, 0, 3.2, 0, -0.02, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r8")
+cast_shadow = 0
+
+[node name="Ground" type="CollisionShape3D" parent="WashPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("g_260_320")
+
+[node name="Side" type="CollisionShape3D" parent="WashPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, 0)
+shape = SubResource("w_320")
+
+[node name="Curb" type="MeshInstance3D" parent="WashPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.2, -1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Side2" type="CollisionShape3D" parent="WashPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
+shape = SubResource("w_320")
+
+[node name="Curb2" type="MeshInstance3D" parent="WashPassage"]
+transform = Transform3D(0.12, 0, 0, 0, 0.42, 0, 0, 0, 3.2, 1.24, 0.21, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="TrainPassage" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -15.5)
+
+[node name="Floor" type="MeshInstance3D" parent="TrainPassage"]
+transform = Transform3D(3.4, 0, 0, 0, 0.04, 0, 0, 0, 2.6, 0, -0.02, 0)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r8")
+cast_shadow = 0
+
+[node name="Ground" type="CollisionShape3D" parent="TrainPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("g_339_260")
+
+[node name="Side" type="CollisionShape3D" parent="TrainPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -1.5)
+shape = SubResource("w_339")
+
+[node name="Curb" type="MeshInstance3D" parent="TrainPassage"]
+transform = Transform3D(3.4, 0, 0, 0, 0.42, 0, 0, 0, 0.12, 0, 0.21, -1.24)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Side2" type="CollisionShape3D" parent="TrainPassage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.5)
+shape = SubResource("w_339")
+
+[node name="Curb2" type="MeshInstance3D" parent="TrainPassage"]
+transform = Transform3D(3.4, 0, 0, 0, 0.42, 0, 0, 0, 0.12, 0, 0.21, 1.24)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r9")
+cast_shadow = 0
+
+[node name="Rock" parent="." instance=ExtResource("r10")]
+
+[node name="Service" type="Node3D" parent="."]
+
+[node name="Pipe" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(24.3, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -1.45, 0.74, 8.6)
+
+[node name="Block" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -12.0813, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block2" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -9.0437, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block3" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -6.0063, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block4" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -2.9688, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block5" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, 0.0687, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block6" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, 3.1062, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block7" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, 6.1437, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block8" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, 9.1812, 0.54, 8.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Pipe2" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 2.5, 0, 2.5, 0, -19.7, 0, 0, 10.7, 0.74, -1.25)
+
+[node name="Block9" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, 6.9583)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block10" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, 3.675)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block11" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, 0.3917)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block12" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, -2.8917)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block13" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, -6.175)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block14" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, 10.7, 0.54, -9.4583)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block15" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.64, 0, 0, 0, 0.62, 0, 0, 0, 0.64, 10.7, 0.77, 8.6)
+surface_material_override/0 = ExtResource("r8")
+
+[node name="Pipe3" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(25.05, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -1.075, 0.64, 9.35)
+
+[node name="Block16" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, -12.0344, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block17" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, -8.9031, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block18" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, -5.7719, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block19" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, -2.6406, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block20" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, 0.4906, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block21" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, 3.6219, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block22" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, 6.7531, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block23" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.22, 0, 0, 0, 0.34, 9.8844, 0.51, 9.35)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Pipe4" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 1.25, 0, 1.25, 0, -20.45, 0, 0, 11.45, 0.64, -0.875)
+
+[node name="Block24" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, 7.6458)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block25" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, 4.2375)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block26" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, 0.8292)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block27" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, -2.5792)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block28" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, -5.9875)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block29" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.34, 0, 0.22, 0, -0.34, 0, 0, 11.45, 0.51, -9.3958)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block30" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.32, 0, 0, 0, 0.36, 0, 0, 0, 0.32, 11.45, 0.64, 9.35)
+surface_material_override/0 = ExtResource("r8")
+
+[node name="Pipe5" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 1.75, 0, 1.75, 0, -18.7, 0, 0, -11, 0.68, -0.75)
+
+[node name="Block31" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, -8.5417)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block32" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, -5.425)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block33" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, -2.3083)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block34" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, 0.8083)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block35" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, 3.925)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block36" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, -11, 0.522, 7.0417)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Pipe6" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(9.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -15.65, 0.74, -27)
+
+[node name="Block37" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -12.4833, 0.54, -27)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block38" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -15.65, 0.54, -27)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block39" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.28, 0, 0, 0, 0.68, -18.8167, 0.54, -27)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Pipe7" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 2.5, 0, 2.5, 0, -17.4, 0, 0, -20.4, 0.74, -18.3)
+
+[node name="Block40" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -25.26)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block41" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -21.78)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block42" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -18.3)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block43" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -14.82)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block44" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -11.34)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block45" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.64, 0, 0, 0, 0.62, 0, 0, 0, 0.64, -20.4, 0.77, -27)
+surface_material_override/0 = ExtResource("r8")
+
+[node name="Pipe8" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 2.5, 0, 2.5, 0, -1.7, 0, 0, -20.4, 0.74, -8.75)
+
+[node name="Block46" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.68, 0, 0.28, 0, -0.34, 0, 0, -20.4, 0.54, -8.75)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block47" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.64, 0, 0, 0, 0.62, 0, 0, 0, 0.64, -20.4, 0.77, -9.6)
+surface_material_override/0 = ExtResource("r8")
+
+[node name="Pipe9" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(7.7, 0, 0, 0, 1.75, 0, 0, 0, 1.75, 4.75, 0.68, -28.6)
+
+[node name="Block48" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.244, 0, 0, 0, 0.476, 2.825, 0.522, -28.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block49" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.34, 0, 0, 0, 0.244, 0, 0, 0, 0.476, 6.675, 0.522, -28.6)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Pipe10" parent="Service" instance=ExtResource("r11")]
+transform = Transform3D(0, 0, 1.75, 0, 1.75, 0, -3.7, 0, 0, 8.6, 0.68, -26.75)
+
+[node name="Block50" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0, 0, 0.476, 0, 0.244, 0, -0.34, 0, 0, 8.6, 0.522, -26.75)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block51" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.448, 0, 0, 0, 0.464, 0, 0, 0, 0.448, 8.6, 0.692, -28.6)
+surface_material_override/0 = ExtResource("r8")
+
+[node name="Valve" parent="Service" instance=ExtResource("r13")]
+transform = Transform3D(2.7, 0, 0, 0, 0, 2.7, 0, -2.7, 0, -3.2, 0.74, 8.6)
+
+[node name="Valve2" parent="Service" instance=ExtResource("r13")]
+transform = Transform3D(0, -2.7, 0, 0, 0, 2.7, -2.7, 0, 0, 10.7, 0.74, -1.4)
+
+[node name="Valve3" parent="Service" instance=ExtResource("r13")]
+transform = Transform3D(0, -2.7, 0, 0, 0, 2.7, -2.7, 0, 0, -20.4, 0.74, -15)
+
+[node name="Block52" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, -6.4, 0.45, 10.3)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block53" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, -6.4, 0.81, 10.3)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, -6.4, 1.14, 10.3)
+
+[node name="BeaconLight" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 1.75, 10.3)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block54" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, 4.2, 0.45, 10.3)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block55" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 4.2, 0.81, 10.3)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon2" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, 4.2, 1.14, 10.3)
+
+[node name="BeaconLight2" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.75, 10.3)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block56" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, 12.4, 0.45, 4)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block57" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 12.4, 0.81, 4)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon3" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, 12.4, 1.14, 4)
+
+[node name="BeaconLight3" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 1.75, 4)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block58" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, 12.4, 0.45, -5.5)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block59" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 12.4, 0.81, -5.5)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon4" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, 12.4, 1.14, -5.5)
+
+[node name="BeaconLight4" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 1.75, -5.5)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block60" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, -11.9, 0.45, 3.2)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block61" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, -11.9, 0.81, 3.2)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon5" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, -11.9, 1.14, 3.2)
+
+[node name="BeaconLight5" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 1.75, 3.2)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block62" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, -16.5, 0.45, -23)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block63" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, -16.5, 0.81, -23)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon6" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, -16.5, 1.14, -23)
+
+[node name="BeaconLight6" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 1.75, -23)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block64" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, 3.2, 0.45, -26.4)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block65" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, 3.2, 0.81, -26.4)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon7" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, 3.2, 1.14, -26.4)
+
+[node name="BeaconLight7" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.75, -26.4)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4
+
+[node name="Block66" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.42, 0, 0, 0, 0.1, 0, 0, 0, 0.42, -21.8, 0.45, -11)
+surface_material_override/0 = ExtResource("r12")
+
+[node name="Block67" type="MeshInstance3D" parent="Service"]
+mesh = SubResource("cube")
+transform = Transform3D(0.09, 0, 0, 0, 0.62, 0, 0, 0, 0.09, -21.8, 0.81, -11)
+surface_material_override/0 = ExtResource("r14")
+
+[node name="Beacon8" parent="Service" instance=ExtResource("r15")]
+transform = Transform3D(1.25, 0, 0, 0, 0, 1.25, 0, -1.25, 0, -21.8, 1.14, -11)
+
+[node name="BeaconLight8" type="OmniLight3D" parent="Service"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 1.75, -11)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 2.4
+light_specular = 0.3
+omni_range = 4.2
+omni_attenuation = 1.2
+light_cull_mask = 4

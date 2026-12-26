@@ -1,5 +1,5 @@
 extends GutTest
-## Pontos de habilidade: ganhar, gastar no vestiário e guardar.
+## Pontos de habilidade: ganhar, gastar no barman e guardar por número.
 
 const LOBBY: PackedScene = preload("res://levels/lobby/lobby.tscn")
 const ROOM: PackedScene = preload("res://levels/test_room.tscn")
@@ -65,20 +65,20 @@ func test_treino_tem_pontos_proprios_e_muda_o_agente() -> void:
 	assert_almost_eq(agent.skills.power(), 1.08, 0.001)
 
 
-func test_vestiario_ensina_e_guarda_por_numero() -> void:
+func test_o_barman_ensina_e_o_vestiario_guarda_por_numero() -> void:
 	var lobby: Lobby = LOBBY.instantiate()
 	add_child_autofree(lobby)
 	var player: AgentCube = lobby.get_node("Player")
-	var first: ShopStand = lobby.get_node("PathSpot1").get_child(0)
-	assert_true(first.can_trigger())
-	first.triggered.emit()
+	var first: ShopPart = HubScreens.skills(lobby, player)
+	assert_true(first.list()[0].can_buy)
+	assert_true(first.choose.call(0))
 	assert_eq(player.skills.learned.level(&"formation"), 1)
-	assert_false(first.can_trigger(), "acabou o ponto")
-	var lockers: ShopStand = lobby.get_node("LockerSpot").get_child(0)
-	lockers.triggered.emit()
-	assert_true(first.can_trigger(), "o 2 tem o ponto dele")
-	for i: int in 4:
-		lockers.triggered.emit()
+	assert_false(first.list()[1].can_buy, "acabou o ponto")
+	assert_true(LockerShelf.become(player, 1))
+	var second: ShopPart = HubScreens.skills(lobby, player)
+	assert_eq(second.title, "HABILIDADES DO 2")
+	assert_true(second.list()[0].can_buy, "o 2 tem o ponto dele")
+	assert_true(LockerShelf.become(player, 0))
 	assert_eq(player.skills.learned.level(&"formation"), 1, "o 1 não esqueceu")
 
 
@@ -97,6 +97,7 @@ func test_vitoria_da_um_ponto_e_reconhecimento_mostra_a_onda() -> void:
 	for node: Node in room.get_children():
 		if node is EnemyCube:
 			(node.get_node("Damageable") as Damageable).take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+			(node as EnemyCube).life.finish()
 	assert_eq(director._ghosts.size(), director.data.total_at(2))
 	for scene: PackedScene in [
 		director.grunt,

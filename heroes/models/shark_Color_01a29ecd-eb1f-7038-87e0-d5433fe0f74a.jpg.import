@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uhis58i10r6n"
-path="res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.ctex"
+path.bptc="res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.bptc.ctex"
+path.astc="res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "5ea7cb9bb9950cb0a9c8775567b5d093"
+"md5": "9ea38327a56ca57dfad553c8ff18b085"
 }
 
 [deps]
 
 source_file="res://heroes/models/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg"
-dest_files=["res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.ctex"]
+dest_files=["res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.bptc.ctex", "res://.godot/imported/shark_Color_01a29ecd-eb1f-7038-87e0-d5433fe0f74a.jpg-aeb11187b895e3121b9e1fd05382af0d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

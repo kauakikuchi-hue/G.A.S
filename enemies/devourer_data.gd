@@ -29,3 +29,5 @@ extends BossData
 @export var boss_health: float = 1200.0
 @export var boss_speed: float = 3.8
 @export var boss_money: int = 60
+@export var boss_down_frames: int = 480
+@export var boss_rise_health: float = 0.15

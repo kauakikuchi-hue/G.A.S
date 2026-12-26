@@ -2,7 +2,7 @@ class_name MishapAlarm
 extends Mishap
 ## Alarme: a sirene chama reforços até alguém desligar o painel. O 3 desliga na hora.
 
-const HOLD: float = 260.0
+const KIND: WorkKind = preload("res://data/work/alarme.tres")
 const FIRST_CALL: int = 420
 const CALL_EVERY: int = 1500
 const SIREN_EVERY: int = 80
@@ -19,9 +19,8 @@ func _ready() -> void:
 	add_child(_sfx)
 
 
-func _start() -> void:
-	_add_machine("computer-system.glb", FloorMap.STATION, Vector3(2.0, 2.4, 2.0))
-	_add_station(3, HOLD)
+func furnish() -> void:
+	_add_station(KIND)
 
 
 func _stop() -> void:

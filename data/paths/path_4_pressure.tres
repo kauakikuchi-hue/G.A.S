@@ -8,4 +8,5 @@ id = &"pressure"
 number = 4
 display_name = "Pressão"
 effect = "Os tiros deixam o inimigo lento"
+gain = "Inimigo {pct} mais lento"
 values = Array[float]([0.2, 0.3, 0.4])

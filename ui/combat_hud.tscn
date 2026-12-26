@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://ui/combat_hud.gd" id="1_hud"]
 [ext_resource type="Shader" path="res://ui/hurt_overlay.gdshader" id="2_hurt"]
 [ext_resource type="Script" path="res://ui/touch_button.gd" id="3_button"]
-[ext_resource type="Script" path="res://ui/gas_panel.gd" id="4_gas"]
-[ext_resource type="Script" path="res://ui/squad_panel.gd" id="5_squad"]
-[ext_resource type="Script" path="res://ui/life_panel.gd" id="6_life"]
+[ext_resource type="Script" path="res://ui/hud/own_card.gd" id="4_own"]
+[ext_resource type="Script" path="res://ui/hud/ally_card.gd" id="5_ally"]
+[ext_resource type="Script" path="res://ui/hud/order_tag.gd" id="6_order"]
 
 [sub_resource type="ShaderMaterial" id="mat_hurt"]
 shader = ExtResource("2_hurt")
@@ -20,97 +20,74 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Wave" type="Label" parent="."]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 16.0
-offset_bottom = 60.0
+[node name="Notice" type="Label" parent="."]
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.95, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
+theme_override_colors/font_color = Color(0.9, 0.885, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.043, 0.038, 0.05, 1)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Weapon" type="Label" parent="."]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -92.0
-offset_bottom = -66.0
+[node name="Place" type="Label" parent="."]
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.95, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
-theme_override_constants/outline_size = 8
+theme_override_colors/font_color = Color(0.9, 0.885, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.043, 0.038, 0.05, 1)
+theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Ammo" type="Label" parent="."]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -68.0
-offset_bottom = -20.0
+[node name="Money" type="Label" parent="."]
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.95, 0.92, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 32
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.9, 0.885, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.043, 0.038, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="ReloadTouch" type="Control" parent="."]
+[node name="Order" type="Control" parent="."]
 layout_mode = 3
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -60.0
-offset_top = -120.0
-offset_right = 60.0
-offset_bottom = 0.0
+anchors_preset = 0
+script = ExtResource("6_order")
+
+[node name="Own" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("4_own")
+
+[node name="ReloadTouch" type="Control" parent="Own"]
+anchors_preset = 0
+offset_left = 96.0
+offset_top = 14.0
+offset_right = 196.0
+offset_bottom = 114.0
 script = ExtResource("3_button")
 action = &"reload"
 icon = "nenhum"
 
-[node name="Life" type="Control" parent="."]
+[node name="Ally1" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 24.0
-offset_top = 18.0
-offset_right = 324.0
-offset_bottom = 66.0
-mouse_filter = 2
-script = ExtResource("6_life")
-squad_path = NodePath("../../Squad")
+script = ExtResource("5_ally")
 
-[node name="Gas" type="Control" parent="."]
+[node name="Ally2" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 24.0
-offset_top = 76.0
-offset_right = 324.0
-offset_bottom = 140.0
-mouse_filter = 2
-script = ExtResource("4_gas")
-player_path = NodePath("../../Player")
+script = ExtResource("5_ally")
+slot = 1
 
-[node name="Money" type="Label" parent="."]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -224.0
-offset_top = 16.0
-offset_right = -24.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.08, 0.1, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 28
-horizontal_alignment = 2
+[node name="Ally3" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("5_ally")
+slot = 2
+
+[node name="Ally4" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("5_ally")
+slot = 3
 
 [node name="AbilityTouch" type="Control" parent="."]
 layout_mode = 3
@@ -126,15 +103,3 @@ offset_bottom = -140.0
 script = ExtResource("3_button")
 action = &"ability"
 icon = "cruz"
-
-[node name="Squad" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 24.0
-offset_top = 146.0
-offset_right = 324.0
-offset_bottom = 200.0
-mouse_filter = 2
-script = ExtResource("5_squad")
-squad_path = NodePath("../../Squad")
-touch_path = NodePath("../AbilityTouch")

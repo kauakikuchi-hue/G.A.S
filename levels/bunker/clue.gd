@@ -7,17 +7,20 @@ enum Kind { MARKS, RADIO, BODIES }
 
 const FEATURES: Array[StringName] = [&"marks", &"radio", &"bodies"]
 const BODY: PackedScene = preload("res://agents/agent_1/agent_1.glb")
-const RADIO: PackedScene = preload("res://agents/agent_3/radio.glb")
-const PAINT: Color = Color(0.86, 0.84, 0.78)
+const RADIO: PackedScene = preload("res://levels/bunker/pieces/radio_campo.glb")
+const PAINT: Color = Color(0.86, 0.845, 0.89)
 const BEEP_FRAMES: int = 26
 const SILENCE_FRAMES: int = 110
+## A ponta da antena do rádio, e até onde vai a onda de cada apito.
+const ANTENNA: Vector3 = Vector3(-0.27, 1.5, -0.1)
+const WAVE: float = 1.3
 
 var kind: Kind = Kind.MARKS
 var digit: int = 1
 
 var _frame: int = 0
-var _lamp: StandardMaterial3D = GasFx.material(ShopStand.TECH)
-var _sfx: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+var _lamp: StandardMaterial3D = GasFx.material(GasFx.TECH)
+var _sfx: AudioStreamPlayer3D
 
 
 static func make(new_kind: Kind, new_digit: int) -> Clue:
@@ -36,11 +39,11 @@ static func icon(of: Kind) -> Node3D:
 				node.add_child(_stroke(Vector3((i - 1) * 0.16, 0.0, 0.0), 0.42, 0.07))
 		Kind.RADIO:
 			var radio: Node3D = RADIO.instantiate()
-			radio.scale = Vector3.ONE * 1.1
-			radio.position = Vector3(0.0, -0.65, -0.1)
+			radio.scale = Vector3.ONE * 0.6
+			radio.position = Vector3(0.0, -0.3, 0.0)
 			node.add_child(radio)
 		Kind.BODIES:
-			var body: Node3D = _body(Vector3.ZERO, 0.0)
+			var body: Node3D = fallen(Vector3.ZERO, 0.0)
 			body.scale = Vector3.ONE * 0.62
 			node.add_child(body)
 	return node
@@ -55,7 +58,7 @@ func _ready() -> void:
 		Kind.BODIES:
 			for i: int in digit:
 				var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, i * TAU / digit + 0.4) * 1.5
-				add_child(_body(out, i * 2.3))
+				add_child(fallen(out, i * 2.3))
 
 
 func _physics_process(_delta: float) -> void:
@@ -64,9 +67,10 @@ func _physics_process(_delta: float) -> void:
 	_frame = (_frame + 1) % (digit * BEEP_FRAMES + SILENCE_FRAMES)
 	var talking: bool = _frame < digit * BEEP_FRAMES
 	var on: bool = talking and _frame % BEEP_FRAMES < BEEP_FRAMES / 2
-	_lamp.albedo_color = Color(ShopStand.TECH if on else Color(0.12, 0.16, 0.18), 1.0)
+	_lamp.albedo_color = Color(GasFx.TECH if on else Color(0.12, 0.16, 0.18), 1.0)
 	if talking and _frame % BEEP_FRAMES == 0:
 		_sfx.play()
+		GasFx.ring(self, global_position, WAVE, GasFx.TECH)
 
 
 ## Riscos feitos à mão: cada um com altura e inclinação um pouco diferentes.
@@ -81,18 +85,20 @@ func _scratch_wall() -> void:
 
 func _place_radio() -> void:
 	var radio: Node3D = RADIO.instantiate()
-	radio.scale = Vector3.ONE * 2.2
-	radio.position = Vector3(0.0, -0.72, -0.37)
 	add_child(radio)
 	var ball: SphereMesh = SphereMesh.new()
-	ball.radius = 0.16
-	ball.height = 0.32
+	ball.radius = 0.08
+	ball.height = 0.16
+	ball.radial_segments = 12
+	ball.rings = 6
 	ball.material = _lamp
 	var lamp: MeshInstance3D = MeshInstance3D.new()
 	lamp.mesh = ball
-	lamp.position.y = 0.72
-	add_child(lamp)
-	Sfx.dress(_sfx, &"click", 4.0)
+	lamp.position = ANTENNA
+	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	radio.add_child(lamp)
+	_sfx = AudioStreamPlayer3D.new()
+	Sfx.dress(_sfx, &"click")
 	_sfx.pitch_scale = 0.6
 	_sfx.unit_size = 6.0
 	add_child(_sfx)
@@ -114,7 +120,7 @@ static func _stroke(at: Vector3, tall: float, wide: float) -> MeshInstance3D:
 
 
 ## Agente de outra equipe, caído.
-static func _body(at: Vector3, yaw: float) -> Node3D:
+static func fallen(at: Vector3, yaw: float) -> Node3D:
 	var body: Node3D = BODY.instantiate()
 	body.position = at
 	body.rotation.y = yaw

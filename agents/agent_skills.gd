@@ -15,11 +15,13 @@ const SLOW_FRAMES: int = 60
 ## Os mutantes caem em cima de quem está preso.
 const HELD_AGGRO: float = 2.5
 const FRONT_AGGRO: float = 1.4
-const RALLY_COLOR: Color = Color(1.0, 0.86, 0.35, 0.8)
+const RALLY_COLOR: Color = Color(1.0, 0.9, 0.52, 0.8)
 
 var learned: SkillSet = SkillSet.new()
 ## Equipamento vestido; vazio = nenhum.
 var gear: StringName = &""
+## Reforços comprados na missão: somam aos caminhos e acabam com ela, ou com o agente.
+var boosts: Dictionary[StringName, float] = {}
 ## Bônus de dano da formação.
 var formation_power: float = 1.0
 
@@ -37,7 +39,12 @@ func _ready() -> void:
 
 
 func value(id: StringName) -> float:
-	return learned.value(id)
+	return learned.value(id) + boosts.get(id, 0.0)
+
+
+func add_boost(id: StringName, amount: float) -> void:
+	boosts[id] = amount
+	apply_body()
 
 
 func is_hidden() -> bool:
@@ -69,7 +76,7 @@ func power() -> float:
 		total += _rally
 	if _hidden:
 		total += value(&"stealth")
-	return total * formation_power
+	return total * formation_power * IdleWatch.DATA.share_of(_agent.driven)
 
 
 ## O 1 anima este agente por um tempo.

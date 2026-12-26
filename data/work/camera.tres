@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/poste_camera.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "DESLIGAR A CÂMERA"
+number = 3
+frames = 120.0
+model = ExtResource("3")
+lamps_at = Vector3(0, 1.14, 0.2)
+lamps_wide = 0.56
+lamps_tilt = 20.0

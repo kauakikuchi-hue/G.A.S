@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/luz.gdshader" id="shader"]
+
+[resource]
+resource_name = "luz_roxa"
+shader = ExtResource("shader")
+shader_parameter/tint = Color(0.7354, 0.4845, 1, 1)
+shader_parameter/power = 1.2
+shader_parameter/cut = 0.0

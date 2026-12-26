@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/estatua.gdshader" id="shader"]
+
+[resource]
+resource_name = "bronze"
+shader = ExtResource("shader")
+shader_parameter/metal = Color(0.6343, 0.4731, 0.3227, 1)
+shader_parameter/won = 1.0

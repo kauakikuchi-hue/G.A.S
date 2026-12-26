@@ -1,0 +1,99 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cl3bgbwjm838"
+path="res://.godot/imported/bancada_analise.glb-a4bc440edfbf85e3055ab3f1a715ba58.scn"
+
+[deps]
+
+source_file="res://levels/bunker/pieces/bancada_analise.glb"
+dest_files=["res://.godot/imported/bancada_analise.glb-a4bc440edfbf85e3055ab3f1a715ba58.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=60.0
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"aco_claro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/aco_claro.tres",
+"use_external/path": "res://levels/surface/bunker/aco_claro.tres"
+},
+"aco_fundo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/aco_fundo.tres",
+"use_external/path": "res://levels/bunker/surface/aco_fundo.tres"
+},
+"aco_sala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/aco_sala.tres",
+"use_external/path": "res://levels/bunker/surface/aco_sala.tres"
+},
+"ferro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/ferro.tres",
+"use_external/path": "res://levels/surface/bunker/ferro.tres"
+},
+"frasco_ambar": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/frasco_ambar.tres",
+"use_external/path": "res://levels/bunker/surface/frasco_ambar.tres"
+},
+"frasco_verde": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/frasco_verde.tres",
+"use_external/path": "res://levels/bunker/surface/frasco_verde.tres"
+},
+"louca": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/louca.tres",
+"use_external/path": "res://levels/surface/bunker/louca.tres"
+},
+"papel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/papel.tres",
+"use_external/path": "res://levels/surface/bunker/papel.tres"
+},
+"tampo_sala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/tampo_sala.tres",
+"use_external/path": "res://levels/bunker/surface/tampo_sala.tres"
+},
+"tela_sala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/tela_sala.tres",
+"use_external/path": "res://levels/bunker/surface/tela_sala.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

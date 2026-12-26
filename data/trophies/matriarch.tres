@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"matriarch"
+title = "DIA DAS MÃES"
+fact = &"beat_villain_matriarch"
+goal = 1
+deed = "vilã do metrô"
+place = 11
+body = "res://enemies/models/matriarca.glb"
+pose = &"cast"
+pose_at = 0.4
+height = 1.5
+metal = Color(0.55, 0.55, 0.6, 1)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/enemy_henchman_small.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://levels/surface/azulejo.jpg" id="skin"]
 
 [resource]
 script = ExtResource("1")
@@ -13,18 +14,20 @@ mishaps = 2
 modules = Array[StringName]([&"watch", &"wounded", &"vault"])
 gate = "porta"
 heal_on_clear = 25.0
-floor_a = Color(0.4, 0.43, 0.47, 1)
-floor_b = Color(0.36, 0.39, 0.43, 1)
-seam = Color(0.14, 0.17, 0.2, 1)
-wall = Color(0.36, 0.39, 0.44, 1)
-wall_top = Color(0.5, 0.54, 0.6, 1)
-band = Color(0.5, 0.3, 0.12, 1)
+floor_a = Color(0.401, 0.394, 0.413, 1)
+floor_b = Color(0.363, 0.356, 0.374, 1)
+seam = Color(0.134, 0.132, 0.138, 1)
+wall = Color(0.313, 0.307, 0.322, 1)
+wall_top = Color(0.401, 0.394, 0.412, 1)
+band = Color(0.09, 0.08, 0.1, 1)
 wet = true
 grime = 0.6
 flesh = 0.15
-flesh_color = Color(0.3, 0.22, 0.28, 1)
-ambient = Color(0.56, 0.62, 0.72, 1)
+flesh_color = Color(0.54, 0.5, 0.54, 1)
+skin = ExtResource("skin")
+skin_size = 3.2
+ambient = Color(0.618, 0.612, 0.627, 1)
 ambient_energy = 0.8
-sun = Color(0.88, 0.94, 1, 1)
+sun = Color(0.938, 0.927, 0.954, 1)
 sun_energy = 0.95
 ambience = "tunnel"

@@ -7,36 +7,31 @@ const SCREEN_REACH: float = 9.0
 const HEIGHT: Vector3 = Vector3(0.0, 0.5, 0.0)
 ## Paredes e agentes. Outros mutantes não param o tiro.
 const SHOT_MASK: int = 5
-const THIN: float = 0.09
-const LOCKED: float = 0.22
-const FIRED: float = 0.3
 ## Folga em volta da linha travada em que um agente ainda apanha.
 const DANGER_WIDTH: float = 1.2
 ## Espera quando perde o alvo sem atirar.
 const LOST_FRAMES: int = 25
-const FADE_FRAMES: int = 8
 ## Alcançado a esta distância, ele para de fugir.
 const CORNERED: float = 2.4
 
 var _rest: int = 0
 var _fired: bool = false
 var _second: bool = false
-var _beam: MeshInstance3D = MeshInstance3D.new()
-var _beam_mat: StandardMaterial3D = StandardMaterial3D.new()
+var _laser: EnemyLaser
+var _beam: MeshInstance3D:
+	get:
+		return _laser.beam
 
 
 func _ready() -> void:
 	super()
-	_beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3.ONE
-	box.material = _beam_mat
-	_beam.mesh = box
-	_beam.top_level = true
-	_beam.visible = false
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_beam)
+	_laser = EnemyLaser.new()
+	add_child(_laser)
+
+
+## O desenho do tiro.
+func laser() -> EnemyLaser:
+	return _laser
 
 
 ## Se a linha já parou de seguir o alvo.
@@ -61,8 +56,7 @@ func way_out(pos: Vector3) -> Vector3:
 
 func _chase() -> Vector3:
 	_rest = maxi(_rest - 1, 0)
-	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
-	var target: Damageable = nearest_agent(global_position, nodes, stats.sight)
+	var target: Damageable = _foe()
 	if target == null:
 		return Vector3.ZERO
 	var to: Vector3 = target.body().global_position - global_position
@@ -115,9 +109,9 @@ func _is_free(target: Damageable) -> bool:
 ## Recua se o alvo chegou perto, mas não foge de quem o alcançou; senão, anda
 ## de lado para não atirar do mesmo lugar.
 func _reposition(dir: Vector3, dist: float) -> Vector3:
-	if is_on_wall() and get_wall_normal().dot(dir.cross(Vector3.UP) * _circle_side) < -0.3:
-		_circle_side = -_circle_side
-	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
+	if is_on_wall() and get_wall_normal().dot(dir.cross(Vector3.UP) * tactics.side) < -0.3:
+		tactics.side = -tactics.side
+	var side: Vector3 = dir.cross(Vector3.UP) * tactics.side
 	if dist < CORNERED:
 		return Vector3.ZERO
 	if dist < stats.keep_distance:
@@ -145,8 +139,7 @@ func _step_attack() -> void:
 			_center = global_position
 			_update_tell(float(_frame) / attack.startup_frames)
 			set_pose(Vector3(1.0, 1.0, 1.0 - 0.15 * _frame / attack.startup_frames))
-			var blink: bool = is_locked() and _frame % 4 < 2
-			_place_beam(LOCKED if is_locked() else THIN, 1.0 if blink else 0.6, _cast())
+			_show_aim()
 		AttackTimeline.Phase.ACTIVE:
 			if not _fired:
 				_fire()
@@ -154,8 +147,7 @@ func _step_attack() -> void:
 			if _shoots_again():
 				return
 			var since: int = _frame - attack.startup_frames - attack.active_frames
-			_beam_mat.albedo_color.a = 1.0 - float(since) / FADE_FRAMES
-			_beam.visible = since < FADE_FRAMES
+			_laser.fade(since)
 			_body.scale = _body.scale.lerp(Vector3.ONE, 0.12)
 		AttackTimeline.Phase.IDLE:
 			_end_attack()
@@ -196,20 +188,20 @@ func _fire() -> void:
 	Sfx.dress(_sfx_slam, &"laser", -9.0)
 	_sfx_slam.play()
 	var hit: Dictionary = _cast()
-	_place_beam(FIRED, 1.0, hit)
+	_laser.fire(_eyes_at(), _end_of(hit))
 	if hit.is_empty():
 		return
 	var point: Vector3 = hit["position"]
 	HitSpark.spawn(get_parent(), point, SPARK_COLOR, 1.2, -_dir)
 	var target: Damageable = AgentAim.damageable_of(hit)
 	if target and target.can_be_hit():
-		target.take_hit(attack, _dir, point)
+		target.take_hit(attack, _dir, point, 1.0, self)
 
 
 func _end_attack() -> void:
 	if is_attacking():
 		_rest = stats.rest_frames if _fired else LOST_FRAMES
-	_beam.visible = false
+	_laser.stop()
 	super()
 
 
@@ -221,15 +213,19 @@ func _cast() -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-func _place_beam(width: float, alpha: float, hit: Dictionary) -> void:
-	var from: Vector3 = global_position + HEIGHT
-	var to: Vector3 = from + _dir * attack.reach
-	if not hit.is_empty():
-		to = hit["position"]
-	var length: float = maxf(from.distance_to(to), 0.01)
-	_beam.visible = true
-	_beam_mat.albedo_color = Color(SPARK_COLOR, alpha)
-	_beam.global_position = (from + to) * 0.5
-	_beam.global_basis = (
-		Basis.looking_at(_dir, Vector3.UP) * Basis.from_scale(Vector3(width, width, length))
-	)
+func _show_aim() -> void:
+	var share: float = float(_frame) / attack.startup_frames
+	var lock_at: int = attack.startup_frames - attack.lock_frames
+	var lock: float = float(_frame - lock_at) / maxf(attack.lock_frames, 1.0)
+	_laser.aim(_eyes_at(), _end_of(_cast()), share, lock if is_locked() else -1.0)
+
+
+## O feixe sai dos olhos do corpo; quem acerta é a linha reta do centro dele.
+func _eyes_at() -> Vector3:
+	return _model.muzzle() if _model else global_position + HEIGHT
+
+
+func _end_of(hit: Dictionary) -> Vector3:
+	if hit.is_empty():
+		return global_position + HEIGHT + _dir * attack.reach
+	return hit["position"]

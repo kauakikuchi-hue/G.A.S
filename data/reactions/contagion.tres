@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ReactionContagion" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_contagion.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+radius = 5.0
+share = 0.5
+id = &"contagion"
+title = "Contágio"
+effect = "Você inala e o colega mais perto ganha metade, de graça."

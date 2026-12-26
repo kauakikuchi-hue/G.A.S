@@ -63,6 +63,13 @@ func rescue() -> void:
 	queue_free()
 
 
+## Morreu com todo mundo, no impacto do Meteoro.
+func die() -> void:
+	_free = true
+	set_physics_process(false)
+	_anim.play("die")
+
+
 func _physics_process(delta: float) -> void:
 	if _carried:
 		return

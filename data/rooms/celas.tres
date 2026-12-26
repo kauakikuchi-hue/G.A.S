@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_concreto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grade_4.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grade_1.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grade_3.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/banco.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ralo.glb" id="7"]
+
+[resource]
+script = ExtResource("1")
+title = "CELAS"
+tone = Color(0.54, 0.68, 1, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"#4x1": [ExtResource("3")],
+"#1x1": [ExtResource("4")],
+"#3x1": [ExtResource("5")]
+})
+walls = 2
+gear = Array[PackedScene]([ExtResource("6")])
+middle = ExtResource("7")

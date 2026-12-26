@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/work/work_part.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/painel_senha.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/botao_giro.glb" id="4"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(-1.22, 0.82, 0.05)
+rest = Vector3(16, 0, 0)
+turn = Vector3(0, -360, 0)
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(0, 0.82, 0.05)
+rest = Vector3(16, 0, 0)
+turn = Vector3(0, -360, 0)
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(1.22, 0.82, 0.05)
+rest = Vector3(16, 0, 0)
+turn = Vector3(0, -360, 0)
+
+[resource]
+script = ExtResource("1")
+title = "GIRAR"
+frames = 0.0
+model = ExtResource("3")
+parts = Array[ExtResource("2")]([SubResource("p0"), SubResource("p1"), SubResource("p2")])
+size = Vector2i(4, 1)
+sections = 3
+section_gap = 1.22
+lamps_at = Vector3(0, 1.03, -0.17)
+lamps_wide = 0.9
+lamps_tilt = 0.0

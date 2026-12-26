@@ -1,0 +1,7 @@
+Use the built-in image_gen tool exactly once, then stop. Do not write code, do not browse, do not edit files. After generating, reply only with the saved file path.
+
+Style: screen-printed ink shapes for a stylised action game, drawn by hand with a loaded brush and a dry brush. Flat shapes in only two tones, pure white and one mid grey, on a completely flat pure black background. Hard cut edges, slightly irregular, like a silkscreen print. No glow, no blur, no gradients, no outlines, no text, no letters, no frame, no characters, no objects. Each shape is separate, centred in its own cell, never touches another shape or the cell border.
+
+Wide 3:2 image, a grid of 3 columns and 2 rows, one shape per cell, each filling about 75% of its cell:
+Top row, three different splinters: a long thin triangular shard; a bent angular chip with a grey facet; a teardrop ink drop with a tail pointing down.
+Bottom row: a small cluster of three tiny torn chips; a low puff of dust made of 5 flat rounded lobes, grey with white tops; a thinner drifting wisp of dust, mostly grey, broken into three pieces.

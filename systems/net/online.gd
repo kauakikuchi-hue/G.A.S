@@ -9,7 +9,7 @@ signal changed
 enum State { OFF, HOST, JOINING, WAITING, GUEST }
 enum Kind { HELLO, START, INPUT, BUNDLE, CHECK, FULL }
 
-const VERSION: String = "gas-1"
+const VERSION: String = "gas-12"
 const PORT: int = 24680
 const MAX_GUESTS: int = 4
 const CHECK_EVERY: int = 30
@@ -71,6 +71,15 @@ static func hub(tree: SceneTree) -> Online:
 static func tap(action: StringName) -> void:
 	if on():
 		live._taps |= 1 << Pilot.ACTIONS.find(action)
+
+
+## A escolha pronta da tela de compras. A última vale, mesmo que a anterior ainda não tenha saído.
+static func pick(code: int) -> void:
+	if not on():
+		return
+	live._taps &= ~ShopScreen.pick_mask()
+	for action: StringName in ShopCode.actions(code):
+		tap(action)
 
 
 ## Troca de mapa no online: todas as máquinas montam a cena no começo do próximo quadro.
@@ -274,6 +283,7 @@ func _order_start(floor_index: int) -> void:
 		"delay": clampi(ceili(slowest / TICK_MS) + 2, 3, 14),
 		"floor": floor_index,
 		"run": Session.export_run(),
+		"wishes": Party.wishes,
 	}
 	for id: int in _slot_of:
 		order["slot"] = _slot_of[id]
@@ -302,6 +312,7 @@ func _begin() -> void:
 	for place: int in _step.slots:
 		if place > 0:
 			Party.join_remote(place)
+	Party.read_wishes(order.get("wishes"))
 	Pilot.main().feed(PilotFrame.new())
 	Session.is_visitor = slot > 0
 	_playing = true
@@ -398,9 +409,15 @@ func _remove_guest(gone: int) -> void:
 ## O comando desta máquina, para daqui a alguns quadros.
 func _sample() -> void:
 	var frame: PilotFrame = PilotFrame.new()
-	frame.bits = Pilot.read_local() | _taps
+	frame.bits = _taps
 	_taps = 0
-	if GameMenu.is_open:
+	if ShopScreen.is_open:
+		# As teclas só andam na tela desta máquina; o que viaja é a escolha pronta.
+		frame.bits &= ShopScreen.pick_mask()
+		_step.add_input(slot, tick + _step.delay, frame.pack())
+		return
+	frame.bits |= Pilot.read_local()
+	if GameMenu.is_open or InventoryScreen.is_open:
 		_step.add_input(slot, tick + _step.delay, PilotFrame.new().pack())
 		return
 	frame.move = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")

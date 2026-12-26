@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReactionEcho" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_echo.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_pulse.tres" id="2"]
+[ext_resource type="Resource" path="res://data/attack_gas_pulse.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("3")
+delay_frames = 30
+id = &"echo"
+title = "Eco"
+effect = "Cada onda bate de novo no mesmo lugar."
+power = ExtResource("2")

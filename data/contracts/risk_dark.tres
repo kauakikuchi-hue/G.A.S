@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ContractRisk" format=3]
+
+[ext_resource type="Script" path="res://systems/progress/contract_risk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dark"
+line = "Sem luz no andar 1."
+pay = 1.3
+steps = 0
+dark = true
+heal = 1.0

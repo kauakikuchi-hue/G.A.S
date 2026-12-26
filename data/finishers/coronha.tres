@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FinisherData" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/finisher_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"coronha"
+display_name = "Coronhada"
+effect = "Finaliza com a coronha da arma"
+price = 180
+shoots = false
+clip = &"finish_1"
+sound = &"heavy"
+spark = 2.0
+stand_off = 0.1
+approach_frames = 10

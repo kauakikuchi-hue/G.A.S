@@ -1,0 +1,9 @@
+Use the built-in image_gen tool exactly once, then stop. Do not write code, do not browse, do not edit files. After generating, reply only with the saved file path.
+
+Style: screen-printed ink shapes for a stylised action game, drawn by hand with a loaded brush and a dry brush. Flat shapes in only two tones, pure white and one mid grey, on a completely flat pure black background. Hard cut edges, slightly irregular, like a silkscreen print. No glow, no blur, no gradients, no outlines, no text, no letters, no frame, no characters, no objects. Each shape is separate, centred in its own cell, never touches another shape or the cell border.
+
+Square 1024x1024 image, a 2 by 2 grid, one shape per cell, each filling about 85% of its cell:
+Top left: a small impact burst, an uneven star of 7 pointed ink spikes of very different lengths around a solid white centre.
+Top right: a wide impact burst, 11 thin and thick torn spikes, grey spikes behind white spikes, a small black hole in the middle.
+Bottom left: a crushing impact, a chunky irregular splat seen from the front, broad blunt points, four big ink chips flying off, white with grey facets.
+Bottom right: a shockwave ring seen exactly from above, a perfect circle painted in one round brush movement, thick on one side and dry and broken on the other, empty black centre, the ring band is about 12% of the diameter.

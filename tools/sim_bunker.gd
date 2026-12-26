@@ -3,6 +3,8 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 60 --path . -s res://tools/sim_bunker.gd -- 1 F
 ## (semente, letra). Com uma pasta no fim e janela aberta, grava telas nela;
 ## um número depois dela começa nesse andar, e "chefe" depois vai direto ao chefe.
+## Opções de ambiente: GAS_FLOOR joga só esse andar, GAS_NUM troca o número do jogador e
+## GAS_IDLE=1 o deixa parado durante as lutas. GAS_SOLO=1 enfrenta o vilão sem chamar herói.
 
 const MAX_FRAMES: int = 60 * 60 * 50
 const STUCK: int = 60 * 45
@@ -17,6 +19,23 @@ var _squad: Squad
 var _log: String = ""
 var _shots: String = ""
 var _hurt: Dictionary[String, int] = {}
+var _idle: bool = false
+var _fight_frames: int = 0
+var _still: int = 0
+var _dmg_player: float = 0.0
+var _dmg_allies: float = 0.0
+var _dmg_other: float = 0.0
+var _hits_player: int = 0
+var _hits_allies: int = 0
+var _kills_player: int = 0
+var _kills_allies: int = 0
+var _known: Dictionary = {}
+var _attackers: int = 0
+var _awake: int = 0
+var _rises: int = 0
+var _finishes: int = 0
+var _executed: int = 0
+var _most: int = 0
 
 
 func _initialize() -> void:
@@ -29,19 +48,25 @@ func _go() -> void:
 	_shots = a[2] if a.size() > 2 else ""
 	_room = (load("res://levels/bunker/bunker.tscn") as PackedScene).instantiate()
 	var player: AgentCube = _room.get_node("Player")
-	player.tag = "1" + a[1]
+	_idle = OS.get_environment("GAS_IDLE") == "1"
+	player.tag = (OS.get_environment("GAS_NUM") if OS.get_environment("GAS_NUM") else "1") + a[1]
 	player.is_player = false
 	_d = _room.get_node("Director")
 	_d.rng.seed = int(a[0])
 	root.add_child(_room)
 	await physics_frame
 	_squad = _d.squad
+	var only: int = int(OS.get_environment("GAS_FLOOR"))
+	if only > 1:
+		_d.start_floor(only - 1)
 	if a.size() > 3:
 		_d.start_floor(int(a[3]) - 1)
 	if a.size() > 4:
 		_skip_to_exit()
 	for agent: AgentCube in _squad.members:
 		agent.damageable.damaged.connect(_on_hurt)
+		agent.finish.landed.connect(func(_e: EnemyCube) -> void: _finishes += 1)
+		agent.finished_off.connect(func() -> void: _executed += 1)
 		_teach(agent, POINTS[a[1]])
 	var frames: int = 0
 	var floor_at: int = 0
@@ -53,25 +78,35 @@ func _go() -> void:
 	var hero: String = ""
 	while frames < MAX_FRAMES:
 		await physics_frame
+		_answer_paper()
 		frames += 1
 		for agent: AgentCube in _squad.members:
 			var mind: AgentBrain = agent.get_node("Brain")
-			mind.plays_for_player = true
+			mind.plays_for_player = not (_idle and agent == _squad.player and _resting())
+			if not mind.plays_for_player and agent == _squad.player:
+				agent.move_intent = Vector3.ZERO
+				if agent.shot.is_aiming():
+					agent.shot.cancel()
 			mind.errand = (
 				_steady_errand(mind.errand, frames)
 				if agent == _squad.player and frames % 10 == 0
 				else mind.errand
 			)
+		_measure()
 		if _shots and frames % 420 == 0:
 			_photo(frames)
 		if _d.floor_index != last_floor:
 			_note(last_floor, frames - floor_at)
 			floor_at = frames
 			last_floor = _d.floor_index
-		if _d.fight and _d.fight.hero and hero.is_empty():
-			hero = " heroi=%s aos %ds" % [_d.fight.hero.data.display_name, (frames - floor_at) / 60]
+		_call_hero()
+		if is_instance_valid(_d.radio.hero) and hero.is_empty():
+			hero = " heroi=%s aos %ds" % [_d.radio.data.display_name, (frames - floor_at) / 60]
 		if _d.stage == BunkerDirector.Stage.LEAVING:
 			result = "VENCEU" if _d.won else "PERDEU"
+			break
+		if only > 0 and _d.stage == BunkerDirector.Stage.SHOP:
+			result = "PASSOU"
 			break
 		quiet += 1
 		if _squad.player.global_position.distance_to(spot) > 3.0 or _d.is_resting():
@@ -80,7 +115,7 @@ func _go() -> void:
 		if _d.alive_count() != alive:
 			alive = _d.alive_count()
 			quiet = 0
-		if quiet > STUCK or frames - floor_at > LONG_FLOOR:
+		if quiet > (STUCK * 5 if _idle else STUCK) or frames - floor_at > LONG_FLOOR:
 			result = (
 				"PRESO em %s sala %s indo a %s"
 				% [spot.snapped(Vector3.ONE * 0.1), FloorMap.cell_of(spot), _errand()]
@@ -89,10 +124,29 @@ func _go() -> void:
 			_describe()
 			break
 	_note(last_floor, frames - floor_at)
+	_report()
 	print(
 		"SIM ", a, " ", result, " ", frames / 3600, "min $", _squad.player.wallet.money, _log, hero
 	)
 	quit()
+
+
+## Quem fez o quê nas lutas, para comparar o jogador com os aliados.
+func _report() -> void:
+	var fought: float = maxf(_fight_frames, 1.0)
+	print("LUTA ", _fight_frames / 60, "s, golpes ao mesmo tempo: ", _most)
+	print(
+		"DANO jogador ",
+		int(_dmg_player),
+		" aliados ",
+		int(_dmg_allies),
+		" outros ",
+		int(_dmg_other)
+	)
+	print("ACERTOS jogador ", _hits_player, " aliados ", _hits_allies)
+	print("DERRUBOU jogador ", _kills_player, " aliados ", _kills_allies)
+	print("FINALIZOU ", _finishes, " LEVANTARAM ", _rises, " EXECUTADOS ", _executed)
+	print("MEDIA atacando ", _attackers / fought, " acordados ", _awake / fought)
 
 
 ## Um caminho até o fim, depois o outro.
@@ -107,6 +161,13 @@ func _teach(agent: AgentCube, points: int) -> void:
 			pass
 	agent.skills.apply_body()
 	agent.damageable.health = agent.damageable.max_health
+
+
+## O robô escolhe a primeira ficha de qualquer papel que abrir.
+func _answer_paper() -> void:
+	var screen: PaperScreen = _d.find_child("PaperScreen", true, false) as PaperScreen
+	if screen:
+		screen.press(0)
 
 
 ## Pula direto para a sala do chefe.
@@ -179,9 +240,9 @@ func _describe() -> void:
 			)
 	for node: Node in _d.map.find_children("*", "Node3D", true, false):
 		var station: Station = node as Station
-		if station and station.enabled and not station.is_finished():
-			var who: String = "%d em %s" % [station.number, station.global_position]
-			print("  base ", who, " ", station.progress(), " de ", station.get_parent().name)
+		if station and station.is_open():
+			var who: String = "%d em %s" % [station.number, station.spot.global_position]
+			print("  trabalho ", station.kind.title, " ", who, " ", station.progress())
 
 
 func _note(index: int, frames: int) -> void:
@@ -208,16 +269,17 @@ func _photo(frames: int) -> void:
 	root.get_texture().get_image().save_png("%s/bunker_%05d.png" % [_shots, frames])
 
 
-## O que falta fazer, na ordem de um jogador cuidadoso: caixas, bases, salas e a saída.
+## O que falta fazer, na ordem de um jogador cuidadoso: caixas, trabalhos, salas e a saída.
 func _errand() -> Vector3:
 	var map: FloorMap = _d.map
 	var here: Vector3 = _squad.player.global_position
 	if _d.stage == BunkerDirector.Stage.SHOP:
-		var stands: Array[ShopStand] = (_room.get_node("Shop") as Shop).stands()
-		for stand: ShopStand in stands:
-			if stand.item and stand.can_trigger():
-				return _step_on(stand)
-		return _step_on(stands[-1])
+		var shop: Shop = _room.get_node("Shop") as Shop
+		for i: int in shop.offers().size():
+			shop.buy(i)
+		return _use(shop.way_out())
+	if map.plan.rooms.has(_d._shut):
+		return _nearest_foe(here)
 	var best: Vector3 = Vector3.INF
 	var best_cost: float = INF
 	for node: Node in map.find_children("*", "Node3D", true, false):
@@ -226,13 +288,13 @@ func _errand() -> Vector3:
 		var station: Station = node as Station
 		if crate and not crate.is_open():
 			goal = crate.global_position
-		elif station and station.enabled and not station.is_finished():
-			if station.get_parent() is CodePanel and not _wrong_dial(station):
-				continue
-			goal = station.global_position
+		elif station and station.is_open():
+			goal = _use(station.spot)
+		elif node is CodePanel and (node as CodePanel).enabled:
+			goal = _use(_wrong_dial(node as CodePanel))
 		elif node is KeyCard:
 			goal = node.global_position
-		if not goal.is_finite() or not map.is_open(FloorMap.cell_of(goal)):
+		if not goal.is_finite() or not map.is_open(FloorMap.cell_of(goal)) or _in_gas(goal):
 			continue
 		var cost: float = _cost(here, goal)
 		if cost < best_cost:
@@ -256,6 +318,11 @@ func _errand() -> Vector3:
 	return best if best.is_finite() else FloorMap.center_of(map.plan.exit)
 
 
+## O que está dentro da nuvem fica para depois de fechar o registro.
+func _in_gas(goal: Vector3) -> bool:
+	return goal.distance_to(_squad.hazard) < _squad.hazard_radius + AgentBrain.HAZARD_EDGE
+
+
 ## Fica no mesmo destino até chegar ou ele deixar de valer.
 func _steady_errand(old: Vector3, frames: int) -> Vector3:
 	var next: Vector3 = _errand()
@@ -267,10 +334,32 @@ func _steady_errand(old: Vector3, frames: int) -> Vector3:
 	return old
 
 
-func _wrong_dial(station: Station) -> bool:
-	var panel: CodePanel = station.get_parent() as CodePanel
-	var index: int = panel._stations.find(station)
-	return panel.shown[index] != panel.code[index]
+## Sala lacrada só abre com todos no chão: vai atrás de quem sobrou.
+func _nearest_foe(here: Vector3) -> Vector3:
+	var best: Vector3 = here
+	var best_dist: float = INF
+	for enemy: EnemyCube in _d._home:
+		var dist: float = here.distance_to(enemy.global_position)
+		if _d._home[enemy] == _d._shut and dist < best_dist:
+			best = enemy.global_position
+			best_dist = dist
+	return best
+
+
+## Chama quando o vilão acorda.
+func _call_hero() -> void:
+	if OS.get_environment("GAS_SOLO") == "1" or _d.fight == null:
+		return
+	if _d.radio.state == HeroRadio.State.FREE and _d.has_big_threat():
+		var heroes: Array[HeroData] = HeroBook.load_heroes()
+		_d.radio.call_hero(heroes[_d.rng.seed % 2])
+
+
+func _wrong_dial(panel: CodePanel) -> InteractSpot:
+	for i: int in panel.dials.size():
+		if panel.shown[i] != panel.code[i]:
+			return panel.dials[i]
+	return null
 
 
 func _cost(from: Vector3, to: Vector3) -> float:
@@ -280,6 +369,58 @@ func _cost(from: Vector3, to: Vector3) -> float:
 	return way.size() if not way.is_empty() else 9000.0
 
 
-## A base só arma depois de alguém sair de cima dela.
-func _step_on(stand: ShopStand) -> Vector3:
-	return stand.global_position + (Vector3.ZERO if stand._armed else Vector3(-3.0, 0.0, 0.0))
+## Vai até o objeto e, chegando, aperta o botão dele se servir para o jogador.
+func _use(spot: InteractSpot) -> Vector3:
+	if spot == null:
+		return Vector3.INF
+	var away: Vector3 = spot.global_position - _squad.player.global_position
+	if Vector2(away.x, away.z).length() <= Interactor.SETTINGS.reach and spot.serves(_squad.player):
+		spot.used.emit(_squad.player)
+	return spot.global_position
+
+
+## Parado durante a luta; depois de 45 s sem fim, anda 5 s para não travar.
+func _resting() -> bool:
+	if not _d._is_fighting():
+		_still = 0
+		return false
+	return _still % 3000 < 2700
+
+
+func _measure() -> void:
+	if _d._is_fighting():
+		_fight_frames += 1
+		_still += 1
+	var now: int = 0
+	for enemy: EnemyCube in _d._home:
+		if not is_instance_valid(enemy):
+			continue
+		now += int(enemy.is_attacking() and not enemy is EnemyBoss)
+		_most = maxi(_most, now)
+		if not _known.has(enemy):
+			_known[enemy] = enemy.life.health
+			enemy.life.damaged.connect(_on_enemy_hurt.bind(enemy))
+			enemy.life.rose.connect(func() -> void: _rises += 1)
+		if _d._is_fighting() and not enemy.asleep:
+			_awake += 1
+			_attackers += int(enemy.is_attacking())
+	for enemy: Variant in _known.keys():
+		if is_instance_valid(enemy):
+			_known[enemy] = (enemy as EnemyCube).life.health
+
+
+func _on_enemy_hurt(_attack: AttackData, _dir: Vector3, _point: Vector3, enemy: EnemyCube) -> void:
+	var lost: float = float(_known[enemy]) - enemy.life.health
+	_known[enemy] = enemy.life.health
+	var who: AgentCube = enemy.life.last_attacker as AgentCube
+	var down: int = int(enemy.life.health <= 0.0)
+	if who == null:
+		_dmg_other += lost
+	elif who == _squad.player:
+		_dmg_player += lost
+		_hits_player += 1
+		_kills_player += down
+	else:
+		_dmg_allies += lost
+		_hits_allies += 1
+		_kills_allies += down

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_piso.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/balcao_3.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/banco.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_avisos.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grelha.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ralo.glb" id="7"]
+
+[resource]
+script = ExtResource("1")
+title = "REFEITÓRIO"
+tone = Color(1, 0.9, 0.7, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"#3x1": [ExtResource("3")]
+})
+walls = 1
+gear = Array[PackedScene]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+middle = ExtResource("7")

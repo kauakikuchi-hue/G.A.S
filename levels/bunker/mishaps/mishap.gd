@@ -8,6 +8,8 @@ signal solved
 var director: BunkerDirector
 ## Sala onde se resolve; nula quando é de outro jeito.
 var room: FloorRoom
+## O objeto em que se resolve; nulo quando é de outro jeito.
+var station: Station
 
 var _running: bool = false
 
@@ -23,6 +25,8 @@ func is_running() -> bool:
 
 func begin() -> void:
 	_running = true
+	if station:
+		station.enabled = true
 	_start()
 
 
@@ -30,8 +34,15 @@ func finish() -> void:
 	if not _running:
 		return
 	_running = false
+	if is_instance_valid(station):
+		station.enabled = false
 	_stop()
 	solved.emit()
+
+
+## Com o andar montado: deixa na sala o objeto que vai resolver o contratempo, ainda sem uso.
+func furnish() -> void:
+	pass
 
 
 func _start() -> void:
@@ -42,21 +53,9 @@ func _stop() -> void:
 	pass
 
 
-## Base de trabalho no ponto especial da sala.
-func _add_station(number: int, frames: float) -> Station:
-	var spot: Vector3 = director.map.spots(room.cell, "s")[0]
-	var station: Station = Station.new().setup(director.squad, number, frames)
-	director.map.room_node(room.cell).add_child(station)
-	station.global_position = spot
+## O objeto perto do ponto especial da sala, desligado até o contratempo começar.
+func _add_station(kind: WorkKind) -> void:
+	station = Station.new().setup(director.squad, kind)
+	station.enabled = false
+	station.put(director.map, director.map.spots(room.cell, "s")[0])
 	station.done.connect(finish)
-	return station
-
-
-func _add_machine(path: String, kit: String, size: Vector3) -> void:
-	var prop: Node3D = (load(kit + path) as PackedScene).instantiate()
-	var parent: Node3D = director.map.room_node(room.cell)
-	parent.add_child(prop)
-	prop.global_position = (director.map.spots(room.cell, "s")[0] - Shop.SCREEN_DOWN * 1.7)
-	prop.rotation.y = PI * 0.25
-	prop.scale = size
-	director.map.dress(prop, kit)

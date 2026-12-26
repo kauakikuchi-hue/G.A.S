@@ -28,5 +28,12 @@ static func load_all() -> Array[GearData]:
 	return found
 
 
+static func find(id_wanted: StringName) -> GearData:
+	for gear: GearData in load_all():
+		if gear.id == id_wanted:
+			return gear
+	return null
+
+
 static func exists(id_wanted: StringName) -> bool:
-	return load_all().any(func(g: GearData) -> bool: return g.id == id_wanted)
+	return find(id_wanted) != null

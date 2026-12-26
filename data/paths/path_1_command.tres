@@ -8,4 +8,5 @@ id = &"command"
 number = 1
 display_name = "Comando"
 effect = "Sob ordem, aliados atiram mais e erram menos"
+gain = "Espera e erro {pct} menores"
 values = Array[float]([0.25, 0.4, 0.55])

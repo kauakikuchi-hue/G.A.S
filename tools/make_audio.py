@@ -1,4 +1,4 @@
-"""Monta os sons e a música do jogo em audio/. Uso: python tools/make_audio.py [sfx|music|amb]
+"""Monta os sons e a música do jogo em audio/. Uso: python tools/make_audio.py [sfx|ui|meteor|music|amb]
 
 Efeitos: camadas dos pacotes do Kenney (CC0) em KENNEY/, com o que faltava sintetizado aqui.
 Música e ambientes: sintetizados aqui, sem nada de terceiros. Precisa de numpy, scipy e ffmpeg.
@@ -40,10 +40,10 @@ def pitch(x, factor):
     return resample_poly(x, 100, max(1, round(100 * factor)))
 
 
-def cut(x, seconds, fade=0.03):
+def cut(x, seconds, fade=0.03, curve=1):
     x = x[: int(seconds * RATE)].copy()
     n = min(len(x), int(fade * RATE))
-    x[-n:] *= np.linspace(1, 0, n)
+    x[-n:] *= np.linspace(1, 0, n) ** curve
     return x
 
 
@@ -77,10 +77,31 @@ def mix(*layers):
     return out
 
 
+def felt(x):
+    """Altura que o ouvido sente: peso A na janela de 50 ms mais forte, em dB."""
+    n = max(len(x), 4096)
+    f2 = np.maximum(np.fft.rfftfreq(n, 1 / RATE), 1) ** 2
+    curve = 1.2589 * 12194 ** 2 * f2 ** 2 / (
+        (f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2))
+    heard = np.fft.irfft(np.fft.rfft(x, n) * curve, n)
+    size = int(0.05 * RATE)
+    power = np.convolve(heard ** 2, np.ones(size) / size, "same").max()
+    return 10 * np.log10(power + 1e-12)
+
+
+def sharp_share(x):
+    """Quanto da energia fica acima de 2 kHz, onde o som começa a doer."""
+    power = np.abs(np.fft.rfft(x)) ** 2
+    return power[np.fft.rfftfreq(len(x), 1 / RATE) >= 2000].sum() / power.sum()
+
+
 def save(path, x, peak=0.89, quality=5):
+    write(path, x / (np.max(np.abs(x)) + 1e-9) * peak, quality)
+
+
+def write(path, x, quality=5):
     file = ROOT / "audio" / path
     file.parent.mkdir(parents=True, exist_ok=True)
-    x = x / (np.max(np.abs(x)) + 1e-9) * peak
     channels = 1 if x.ndim == 1 else 2
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac",
@@ -183,27 +204,85 @@ def sfx():
                             (cut(k("scifi", "forceField_001"), 0.8, 0.3), -6, 0)))
     save("sfx/reload.ogg", mix((k("impact", "impactMetal_light_001"), 0, 0),
                                (k("interface", "switch_003"), -3, 0.07)), 0.8)
-    save("sfx/click.ogg", mix((k("interface", "click_002"), 0, 0),
-                              (k("impact", "impactMetal_light_003"), -12, 0)), 0.8)
-    save("sfx/door.ogg", mix((k("scifi", "doorOpen_001"), 0, 0),
-                             (k("impact", "impactMetal_heavy_004"), -8, 0.24)), 0.8)
-    save("sfx/buy.ogg", mix((k("interface", "confirmation_002"), 0, 0),
-                            (pitch(k("impact", "impactGlass_light_002"), 1.3), -5, 0.02)), 0.8)
     save("sfx/heal.ogg", k("interface", "confirmation_001"), 0.8)
-    save("sfx/code_ok.ogg", k("interface", "confirmation_003"), 0.8)
-    save("sfx/code_bad.ogg", k("interface", "error_004"), 0.8)
-    save("sfx/order.ogg", mix((k("interface", "toggle_002"), 0, 0),
-                              (band(noise(0.12), 900, 3400) * 0.6, -14, 0.03)), 0.8)
     save("sfx/laser.ogg", cut(k("scifi", "laserLarge_002"), 0.6, 0.2), 0.8)
-    save("sfx/ui_move.ogg", k("interface", "tick_002"), 0.5)
-    save("sfx/ui_ok.ogg", k("interface", "select_002"), 0.6)
-    save("sfx/ui_back.ogg", k("interface", "back_002"), 0.6)
     save("sfx/tear.ogg", cut(mix((k("scifi", "slime_001"), 0, 0),
                                  (k("impact", "impactSoft_heavy_004"), -3, 0)), 0.8, 0.3), 0.85)
     brass = [(0.0, (60,), 0.16), (0.17, (65,), 0.16), (0.34, (69,), 0.16),
              (0.52, (65, 69, 72, 77), 1.0)]
     save("sfx/fanfare.ogg", mix(*[(horn(n, size, 8), 0, at) for at, notes, size in brass
                                   for n in notes]), 0.85)
+
+
+def ui():
+    """Menus, ordens, senha e porta: batidas gravadas em madeira, lata e metal, sem apito.
+
+    Cada linha: som, altura sentida no jogo e o maior volume pedido no código. Mover é o mais
+    baixo e comprar o mais alto; nenhum passa do tiro da pistola do jogador (perto de -28).
+    """
+    def hit(name, low=None, high=None):
+        x = source("impact", name)
+        return band(x, low, high) if low or high else x
+
+    rows = {
+        "ui_move": (cut(hit("impactWood_light_000", 90, 2600), 0.09, curve=2), -40, -12),
+        "ui_ok": (cut(mix((hit("impactWood_medium_002"), 0, 0),
+                          (hit("impactGeneric_light_002", None, 2400), -7, 0.004)),
+                      0.18, curve=2), -34, -8),
+        "ui_back": (cut(mix((pitch(hit("impactWood_medium_001"), 0.85), 0, 0),
+                            (hit("footstep_carpet_000", None, 1500), -5, 0)),
+                        0.18, curve=2), -36, -8),
+        "click": (cut(mix((hit("impactTin_medium_002"), 0, 0),
+                          (hit("impactMetal_medium_002", None, 2600), -8, 0.012)),
+                      0.14, curve=2), -30, 0),
+        "order": (cut(mix((hit("impactGeneric_light_001", 150, 2200), 0, 0),
+                          (hit("footstep_carpet_001", None, 1800), -6, 0.05)),
+                      0.2, curve=2), -37, -6),
+        "buy": (cut(mix((hit("impactPlank_medium_004"), 0, 0),
+                        (hit("impactMetal_medium_004", 200, 3000), -9, 0.05),
+                        (hit("impactMetal_medium_001", 200, 3000), -11, 0.10)),
+                    0.32, 0.1, 2), -31, -5),
+        "code_ok": (cut(mix((hit("impactTin_medium_004"), 0, 0),
+                            (hit("impactMetal_heavy_003"), -3, 0.09),
+                            (hit("impactBell_heavy_000", None, 1800), -12, 0.09)),
+                        0.6, 0.35, 2), -31, -5),
+        "code_bad": (cut(mix((hit("impactTin_medium_000"), 0, 0),
+                             (pitch(hit("impactTin_medium_000"), 0.8), -1, 0.11)),
+                         0.3, 0.08, 2), -33, -10),
+        "door": (cut(mix((hit("impactMetal_heavy_004"), 0, 0),
+                         (hit("impactPlate_heavy_001", None, 1800), -5, 0.10),
+                         (pitch(hit("impactMetal_heavy_001"), 0.7), -3, 0.26)),
+                     0.75, 0.3, 2), -29, -6),
+    }
+    for name, (x, level, call) in rows.items():
+        x = unit(x) * 10 ** ((level - call - felt(unit(x))) / 20)
+        peak, sharp = np.abs(x).max(), sharp_share(x)
+        if level > -29 or sharp > 0.1 or peak > 0.95:
+            sys.exit(f"{name} dói ou estoura: {level} dB, {sharp:.0%} agudo, pico {peak:.2f}")
+        write(f"sfx/{name}.ogg", x)
+
+
+def meteor():
+    """A chegada do Meteoro: o chamado, os olhos abrindo, a queda e o impacto."""
+    call = bips([1175, 1175, 1568], 0.075, 0.035, "sine")
+    save("sfx/hero_call.ogg", mix((call, 0, 0), (call, -11, 0.14), (call, -19, 0.28)), 0.75)
+    x = t(1.1)
+    glow = sum(np.sin(2 * np.pi * f * x + i) for i, f in enumerate([440, 554, 659, 988])) * (
+        np.minimum(x * 14, 1) * np.exp(-x * 3.2))
+    save("sfx/hero_wake.ogg", mix((glow, 0, 0), (swoosh(0.35, 7000), -8, 0)), 0.75)
+    x = t(3.0)
+    wind = band(noise(3.0), 120, 900) * (0.15 + (x / 3.0) ** 2)
+    rumble = np.sin(2 * np.pi * np.cumsum(34 + 26 * (x / 3.0) ** 2) / RATE) * (x / 3.0)
+    fire = band(noise(3.0), 1500, 5200) * band(noise(3.0), None, 14) * 40 * (x / 3.0) ** 2
+    save("sfx/meteor_fall.ogg", cut(mix((wind, 0, 0), (rumble, -2, 0), (fire, -12, 0)), 3.0, 0.04), 0.9)
+    x = t(3.4)
+    boom = np.sin(2 * np.pi * (30 * x + 55 * (1 - np.exp(-x * 9)) / 9)) * np.exp(-x * 1.5)
+    dust = band(noise(3.4), 60, 700) * np.exp(-x * 1.7)
+    snap = band(noise(0.25), 900) * np.exp(-t(0.25) * 30)
+    save("sfx/meteor_hit.ogg", cut(mix(
+        (np.tanh(2.5 * boom), 0, 0), (dust, -4, 0.02), (snap, -5, 0),
+        (source("scifi", "explosionCrunch_003"), -6, 0), (source("scifi", "lowFrequency_explosion_001"), -3, 0.05)),
+        3.4, 1.2), 0.95)
 
 
 # ---------- ambientes ----------
@@ -452,6 +531,6 @@ def music():
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["sfx", "amb", "music"]
+    wanted = sys.argv[1:] or ["sfx", "ui", "meteor", "amb", "music"]
     for name in wanted:
-        {"sfx": sfx, "amb": amb, "music": music}[name]()
+        {"sfx": sfx, "ui": ui, "meteor": meteor, "amb": amb, "music": music}[name]()

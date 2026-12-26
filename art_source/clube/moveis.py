@@ -29,20 +29,22 @@ def material(name, color, rough=0.55, metal=0.0, glow=0.0):
     return mat
 
 
-WOOD = material("madeira", (0.16, 0.062, 0.026), 0.42)
-DARK = material("madeira_escura", (0.052, 0.020, 0.011), 0.38)
-HONEY = material("madeira_clara", (0.33, 0.135, 0.045), 0.35)
-BRASS = material("latao", (0.72, 0.44, 0.13), 0.30, 0.65)
-LEATHER = material("couro", (0.20, 0.022, 0.028), 0.5)
+WOOD = material("madeira", (0.026, 0.024, 0.029), 0.38)
+DARK = material("madeira_escura", (0.012, 0.011, 0.013), 0.42)
+HONEY = material("madeira_clara", (0.050, 0.046, 0.054), 0.34)
+BRASS = material("latao", (0.46, 0.44, 0.49), 0.30, 0.70)
+LEATHER = material("couro", (0.30, 0.014, 0.030), 0.45)
 BLACK = material("preto", (0.014, 0.013, 0.015), 0.35)
-IVORY = material("marfim", (0.80, 0.75, 0.64), 0.4)
-SKIN = material("pele", (0.72, 0.68, 0.60), 0.6)
-RED = material("bateria", (0.30, 0.022, 0.035), 0.28)
-VELVET = material("veludo", (0.24, 0.016, 0.034), 0.95)
-GLOW = material("lampada", (1.0, 0.62, 0.26), 0.5, 0.0, 3.0)
-AMBER = material("bebida", (0.62, 0.24, 0.04), 0.1)
-PAPER = material("papel", (0.86, 0.80, 0.64), 0.9)
-GREY = material("armario", (0.17, 0.20, 0.215), 0.5, 0.2)
+IVORY = material("marfim", (0.70, 0.68, 0.72), 0.4)
+SKIN = material("pele", (0.66, 0.64, 0.68), 0.6)
+RED = material("bateria", (0.30, 0.014, 0.030), 0.28)
+VELVET = material("veludo", (0.26, 0.012, 0.028), 0.95)
+GLOW = material("lampada", (1.0, 0.80, 0.84), 0.5, 0.0, 2.4)
+AMBER = material("bebida", (0.42, 0.012, 0.050), 0.1)
+PAPER = material("papel", (0.72, 0.70, 0.74), 0.9)
+GREY = material("armario", (0.115, 0.108, 0.125), 0.45, 0.3)
+CHERRY = material("contrabaixo", (0.20, 0.014, 0.026), 0.30)
+CHERRY_DARK = material("contrabaixo_tampo", (0.115, 0.009, 0.018), 0.26)
 parts = []
 
 
@@ -208,8 +210,8 @@ export("piano")
 half = [(0.0, 0.0), (0.14, 0.01), (0.235, 0.07), (0.265, 0.18), (0.235, 0.29), (0.165, 0.36), (0.150, 0.42),
         (0.175, 0.50), (0.195, 0.57), (0.165, 0.65), (0.09, 0.70), (0.035, 0.735)]
 outline = half + [(-x, z) for x, z in reversed(half) if x > 0]
-plate(outline, 0.17, (0, 0, 0.10), HONEY, 0.028)
-plate([(x * 0.93, z * 0.95 + 0.017) for x, z in outline], 0.182, (0, 0, 0.10), WOOD, 0.01)
+plate(outline, 0.17, (0, 0, 0.10), CHERRY, 0.028)
+plate([(x * 0.93, z * 0.95 + 0.017) for x, z in outline], 0.182, (0, 0, 0.10), CHERRY_DARK, 0.01)
 for face in (-1, 1):
     pass
 box((0.055, 0.035, 0.80), (0, 0.092, 0.93), BLACK, 0.008)
@@ -260,7 +262,7 @@ lathe([(0.042, 0.058), (0.044, 0.060), (0.045, 0.098), (0.043, 0.099)], (0, 0, -
 export("glass")
 rod([(0, -0.05, 0), (0, 0.22, 0), (0, 0.25, 0)], [0.007, 0.006, 0.009], HONEY, 6)
 export("stick")
-rod([(0, -0.03, 0), (0, 0.075, 0)], 0.011, WOOD, 8)
+rod([(0, -0.03, 0), (0, 0.075, 0)], 0.011, CHERRY_DARK, 8)
 rod([(0, 0.075, 0), (0, 0.090, 0)], 0.0105, GLOW, 8)
 export("cigar")
 
@@ -317,3 +319,30 @@ box((0.09, 0.03, 0.20), (0, 0.0, 0.0), BRASS, 0.01)
 rod([(0, -0.01, -0.03), (0, -0.10, -0.05), (0, -0.13, 0.0)], 0.010, BRASS, 6)
 lathe([(0.045, 0.0), (0.085, 0.14), (0.083, 0.141)], (0, -0.13, 0.0), GLOW, 14)
 export("sconce")
+
+
+# Estante do barman: 3,4 m de largura, encostada nas costas dele; a frente olha para -y.
+box((3.4, 0.46, 0.10), (0, 0.0, 0.05), BLACK, 0.01)
+box((3.4, 0.42, 0.74), (0, 0.02, 0.46), DARK, 0.012)
+for i in range(5):
+    x = -1.32 + 0.66 * i
+    box((0.58, 0.03, 0.58), (x, -0.20, 0.46), WOOD, 0.012)
+    box((0.42, 0.03, 0.42), (x, -0.215, 0.46), HONEY, 0.014)
+    lathe([(0.010, 0), (0.020, 0.012), (0.012, 0.028)], (x + 0.20, -0.225, 0.66), BRASS, 10, ("X", 90))
+box((3.5, 0.50, 0.05), (0, 0.0, 0.855), HONEY, 0.012)
+box((3.4, 0.04, 1.52), (0, 0.21, 1.64), DARK, 0.0)
+for i in range(3):
+    box((1.02, 0.02, 1.34), (-1.09 + 1.09 * i, 0.185, 1.62), WOOD, 0.01)
+for x in (-1.66, -0.545, 0.545, 1.66):
+    box((0.09, 0.30, 1.50), (x, 0.06, 1.63), WOOD, 0.012)
+    box((0.05, 0.02, 1.36), (x, -0.095, 1.62), HONEY, 0.006)
+    box((0.12, 0.34, 0.07), (x, 0.06, 0.915), DARK, 0.012)
+for z in (1.30, 1.80):
+    box((3.24, 0.28, 0.045), (0, 0.07, z), HONEY, 0.008)
+    box((3.24, 0.012, 0.022), (0, -0.075, z + 0.045), BRASS, 0.0)
+box((3.56, 0.44, 0.07), (0, 0.02, 2.41), WOOD, 0.012)
+box((3.66, 0.52, 0.06), (0, 0.0, 2.475), HONEY, 0.016)
+box((3.50, 0.012, 0.03), (0, -0.206, 2.41), BRASS, 0.0)
+for x in (-1.105, 0.0, 1.105):
+    lathe([(0.030, 0.0), (0.062, -0.05), (0.060, -0.052)][::-1], (x, -0.10, 2.375), GLOW, 12)
+export("back_bar")

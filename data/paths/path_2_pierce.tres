@@ -8,4 +8,5 @@ id = &"pierce"
 number = 2
 display_name = "Longo alcance"
 effect = "O tiro atravessa inimigos"
+gain = "Atravessa {n}"
 values = Array[float]([1.0, 2.0, 3.0])

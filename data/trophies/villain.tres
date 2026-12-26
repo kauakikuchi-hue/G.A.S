@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"villain"
+title = "DEMITIDO"
+fact = &"beat_villain"
+goal = 1
+deed = "vilão do bunker"
+place = 9
+body = "res://enemies/models/vilao.glb"
+pose = &"idle"
+pose_at = 0.0
+height = 1.5
+metal = Color(0.55, 0.55, 0.6, 1)

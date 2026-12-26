@@ -380,6 +380,52 @@ def attack_heavy(body):
     )
 
 
+def finish_1(body):
+    """42 quadros, impacto no 26: a bota prende o corpo caído e a coronha desce com as duas mãos."""
+    lift = pose(
+        quadril=(0.012, -0.020, -0.020),
+        tronco=(-6, -8, 3),
+        cabeca=(0, 16, 0),
+        mao_d=((0.160, 0.150, 0.560), (-0.2, 1, 0.5), (-1, -0.2, 0), 1.0),
+        mao_e=((-0.120, 0.190, 0.560), (0.3, 1, 0.5), (1, -0.3, 0), 1.0),
+        pe_e=(-0.060, 0.150, 0.140, 4, -12),
+    )
+    pin = pose(
+        quadril=(0.0, 0.030, -0.045),
+        tronco=(0, 14, 0),
+        cabeca=(0, 24, 0),
+        mao_d=((0.110, 0.170, 0.600), (-0.2, 1, 0.6), (-1, -0.2, 0), 1.0),
+        mao_e=((-0.080, 0.190, 0.600), (0.3, 1, 0.6), (1, -0.3, 0), 1.0),
+        pe_e=(-0.060, 0.185, 0.085, 4),
+    )
+    wind = {
+        **pin,
+        "quadril": (0.0, -0.010, -0.010),
+        "tronco": (-4, -22, 0),
+        "cabeca": (0, 14, 0),
+        "mao_d": ((0.070, 0.070, 0.830), (-0.1, -0.2, 1), (-0.8, 0.6, 0), 1.0),
+        "mao_e": ((-0.040, 0.075, 0.800), (0.1, -0.2, 1), (0.8, 0.6, 0), 1.0),
+        "pe_d": (0.085, -0.060, 0.030, -20, 26),
+    }
+    hit = {
+        **pin,
+        "quadril": (0.0, 0.055, -0.115),
+        "bacia": (0, 14, 0),
+        "tronco": (2, 46, 0),
+        "cabeca": (0, 40, 0),
+        "mao_d": ((0.045, 0.300, 0.380), (-0.1, 1, -0.5), (-1, 0, -0.2), 1.0),
+        "mao_e": ((-0.035, 0.300, 0.410), (0.2, 1, -0.5), (1, 0, -0.2), 1.0),
+        "pe_d": (0.085, -0.060, 0.046, -22, 36),
+    }
+    sink = {**hit, "quadril": (0.0, 0.062, -0.128), "tronco": (4, 52, 0)}
+    return frames(
+        body,
+        [(0, pose(), ""), (6, lift, "suave"), (10, pin, "entra"), (19, wind, "sai")]
+        + [(22, wind, "linear"), (26, hit, "entra"), (30, sink, "sai")]
+        + [(34, pin, "suave"), (42, pose(), "suave")],
+    )
+
+
 def hurt(body):
     """Tranco curto: o tronco vai para trás, a cabeça chega depois."""
     jolt = pose(
@@ -647,6 +693,7 @@ MADE = {
     "attack_light_1": attack_light_1,
     "attack_light_2": attack_light_2,
     "attack_heavy": attack_heavy,
+    "finish_1": finish_1,
     "hurt": hurt,
     "reload": reload,
     "dodge": dodge,

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionStab" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_stab.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_mist.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+stun_frames = 110
+glint_every = 40
+id = &"stab"
+title = "Facada"
+effect = "O primeiro golpe de perto saindo da névoa atordoa."
+power = ExtResource("2")

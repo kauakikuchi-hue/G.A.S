@@ -8,4 +8,5 @@ id = &"health"
 number = 0
 display_name = "Vida"
 effect = "Mais vida"
+gain = "+{n} de vida"
 values = Array[float]([12.0, 24.0, 36.0])

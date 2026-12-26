@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"first"
+title = "VOLTOU VIVO"
+fact = &"missions"
+goal = 1
+deed = "missão vencida"
+place = 1
+body = "res://agents/agent_4/agent_4.tscn"
+pose = &"idle"
+pose_at = 0.0
+height = 1.25
+metal = Color(0.78, 0.78, 0.82, 1)

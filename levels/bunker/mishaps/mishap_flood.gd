@@ -3,7 +3,7 @@ extends Mishap
 ## Alagamento: água no andar inteiro, passo lento e descargas marcadas no chão. A válvula
 ## escoa tudo.
 
-const HOLD: float = 150.0
+const KIND: WorkKind = preload("res://data/work/registro.tres")
 const SPEED: float = 0.78
 const LEVEL: float = 0.022
 const SHOCK_EVERY: int = 420
@@ -16,9 +16,11 @@ var _mark: GroundWarning
 var _spot: Vector3 = Vector3.ZERO
 
 
+func furnish() -> void:
+	_add_station(KIND)
+
+
 func _start() -> void:
-	_add_machine("pipe-large-valve.glb", FloorMap.FACTORY, Vector3(1.5, 1.5, 1.5))
-	_add_station(0, HOLD)
 	director.map.set_water(LEVEL)
 	_slow(SPEED)
 	_mark = GroundWarning.new()

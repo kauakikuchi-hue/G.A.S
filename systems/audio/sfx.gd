@@ -1,11 +1,13 @@
 class_name Sfx
 extends RefCounted
 ## Os sons do jogo, por nome. Som com variações sorteia uma a cada vez, sem repetir a última.
-## Avisos de ataque ficam no canal de avisos, que abaixa a música.
+## Avisos de ataque ficam no canal de avisos, que abaixa a música; menus e ordens, no canal da
+## interface, com volume próprio nas opções.
 
 const FOLDER: String = "res://audio/sfx/"
 const EFFECTS: StringName = &"Effects"
 const ALERTS: StringName = &"Alerts"
+const INTERFACE: StringName = &"Interface"
 const WOBBLE: float = 1.05
 
 static var _streams: Dictionary[StringName, AudioStream] = {}
@@ -15,7 +17,7 @@ static var _streams: Dictionary[StringName, AudioStream] = {}
 static func dress(player: Node, sound: StringName, volume_db: float = 0.0) -> void:
 	player.set(&"stream", stream(sound))
 	player.set(&"volume_db", volume_db)
-	player.set(&"bus", ALERTS if is_alert(sound) else EFFECTS)
+	player.set(&"bus", bus_of(sound))
 
 
 ## Toca uma vez e some.
@@ -25,6 +27,18 @@ static func once(on: Node, sound: StringName, volume_db: float = 0.0) -> void:
 	player.finished.connect(player.queue_free)
 	on.add_child(player)
 	player.play()
+
+
+static func bus_of(sound: StringName) -> StringName:
+	if is_alert(sound):
+		return ALERTS
+	return INTERFACE if is_interface(sound) else EFFECTS
+
+
+static func is_interface(sound: StringName) -> bool:
+	return (
+		sound.begins_with("ui_") or sound in [&"buy", &"order", &"click", &"code_ok", &"code_bad"]
+	)
 
 
 static func is_alert(sound: StringName) -> bool:

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RoomSet" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_set.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="2"]
+[ext_resource type="Resource" path="res://data/rooms/entrada.tres" id="3"]
+[ext_resource type="Resource" path="res://data/rooms/saida.tres" id="4"]
+[ext_resource type="Resource" path="res://data/rooms/dormitorio.tres" id="5"]
+[ext_resource type="Resource" path="res://data/rooms/deposito.tres" id="6"]
+[ext_resource type="Resource" path="res://data/rooms/maquinas.tres" id="7"]
+[ext_resource type="Resource" path="res://data/rooms/triagem.tres" id="8"]
+[ext_resource type="Resource" path="res://data/rooms/laboratorio.tres" id="9"]
+[ext_resource type="Resource" path="res://data/rooms/refeitorio.tres" id="10"]
+[ext_resource type="Resource" path="res://data/rooms/celas.tres" id="11"]
+[ext_resource type="Resource" path="res://data/rooms/tanques.tres" id="12"]
+[ext_resource type="Resource" path="res://data/rooms/oficina.tres" id="13"]
+[ext_resource type="Resource" path="res://data/rooms/arquivo.tres" id="14"]
+[ext_resource type="Resource" path="res://data/rooms/corredor.tres" id="15"]
+[ext_resource type="Resource" path="res://data/rooms/dutos.tres" id="16"]
+[ext_resource type="Resource" path="res://data/rooms/passagem.tres" id="17"]
+
+[resource]
+script = ExtResource("1")
+start = ExtResource("3")
+exit = ExtResource("4")
+rooms = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
+halls = Array[ExtResource("2")]([ExtResource("15"), ExtResource("16"), ExtResource("17")])

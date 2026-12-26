@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 player_color = Color(0.95, 0.95, 0.92, 1)
-ally_color = Color(0.55, 0.85, 0.6, 1)
+ally_color = Color(0.66, 0.64, 0.7, 1)
 ring_radius = 0.8
 ally_width = 0.06
 player_width = 0.12

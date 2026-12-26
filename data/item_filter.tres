@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShopItem" format=3]
+
+[ext_resource type="Script" path="res://systems/economy/shop_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Filtro novo"
+effect = "O gás cobra {pct} menos da vida até o fim da missão"
+kind = 5
+price = 50
+amount = 0.3
+boost = &"tolerance"
+prop = &"filter"

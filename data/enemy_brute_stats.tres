@@ -3,10 +3,22 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/tanque.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.2973
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 0.7027
+
 [resource]
 script = ExtResource("1")
-max_health = 280.0
-move_speed = 3.0
+max_health = 118.0
+move_speed = 2.6
 acceleration = 25.0
 sight = 40.0
 attack_distance = 2.8
@@ -16,10 +28,16 @@ stagger_frames = 0
 knockback_taken = 0.25
 body_size = Vector3(1.8, 2.1, 1.8)
 body_color = Color(0.5, 0.45, 0.48, 1)
+down_frames = 420
+lie_back = 1.08
+lie_height = 1.75
 money = 20
 turn_deg = 95.0
 guard_deg = 130.0
 mutation = 3
 model = ExtResource("m_body")
 model_scale = 3.7
-model_step = 0.2164
+executes = true
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run")])
+wait = 3
+wanders = true

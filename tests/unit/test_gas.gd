@@ -227,7 +227,7 @@ func test_nevoa_desvia_a_atencao_e_devolve_no_fim() -> void:
 	await _use("mist")
 	assert_eq(EnemyCube.nearest_agent(from, nodes, 40.0), ally)
 	_gas().cancel()
-	assert_eq(_agent.damageable.aggro, _agent.stats.ally_aggro)
+	assert_eq(_agent.damageable.veil, 1.0)
 
 
 func test_sangria_fere_e_cura() -> void:

@@ -1,0 +1,79 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://cr4m7m6y7220b"
+path="res://.godot/imported/tanque_escada.glb-0efedd0de340c7fe677164fe8017e378.scn"
+
+[deps]
+
+source_file="res://levels/bunker/pieces/tanque_escada.glb"
+dest_files=["res://.godot/imported/tanque_escada.glb-0efedd0de340c7fe677164fe8017e378.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=60.0
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"aco_claro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/aco_claro.tres",
+"use_external/path": "res://levels/surface/bunker/aco_claro.tres"
+},
+"aco_fundo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/aco_fundo.tres",
+"use_external/path": "res://levels/bunker/surface/aco_fundo.tres"
+},
+"aco_sala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/aco_sala.tres",
+"use_external/path": "res://levels/bunker/surface/aco_sala.tres"
+},
+"cano_sala": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/bunker/surface/cano_sala.tres",
+"use_external/path": "res://levels/bunker/surface/cano_sala.tres"
+},
+"ferro": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/ferro.tres",
+"use_external/path": "res://levels/surface/bunker/ferro.tres"
+},
+"tinta_branca": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://levels/surface/bunker/tinta_branca.tres",
+"use_external/path": "res://levels/surface/bunker/tinta_branca.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

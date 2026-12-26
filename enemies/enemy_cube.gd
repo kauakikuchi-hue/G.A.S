@@ -19,8 +19,6 @@ const POUNCE_GAP: float = 1.0
 const TELL_FRAMES: int = 10
 ## Quadros em que a área do golpe comum aparece depois do impacto.
 const IMPACT_FRAMES: int = 6
-## Distância em que ronda o alvo enquanto espera vaga para atacar.
-const CIRCLE_DISTANCE: float = 3.2
 const DEATH_FRAMES: int = 7
 const SPAWN_FRAMES: int = 35
 ## Quão atrás do tanque os frágeis se escondem.
@@ -40,6 +38,17 @@ const BLOCK_COLOR: Color = Color(0.85, 0.88, 0.92, 1.0)
 
 var hitstop: HitstopClock = HitstopClock.new()
 var mutation: EnemyMutation
+## Contagem para levantar, enquanto está caído.
+var fall: FallClock = FallClock.new()
+## Para onde o corpo tombou.
+var drop: BodyDrop = BodyDrop.new()
+## Finalizar agente caído.
+var execution: Execution = Execution.new()
+var hold: EnemyHold = EnemyHold.new()
+## A placa que ele segura, se tiver.
+var plate: EnemyPlate
+## O que faz quando não está batendo.
+var tactics: EnemyTactics = EnemyTactics.new(self)
 ## Parado no lugar até perceber a equipe ou apanhar.
 var asleep: bool = false
 ## De 0 a 1 na preparação do golpe, e o pisca-pisca do fim dela.
@@ -49,6 +58,8 @@ var blinking: bool = false
 var fade: float = 0.0
 ## Parado num ritual.
 var casting: bool = false
+## Para onde o último golpe empurrou: é para lá que ele cai.
+var pushed: Vector3 = Vector3.ZERO
 var life: Damageable:
 	get:
 		return _damageable
@@ -73,12 +84,10 @@ var _slow_until: int = 0
 var _squeeze: BodySqueeze = BodySqueeze.new()
 var _spawn_left: int = SPAWN_FRAMES
 var _steer: WallSteer = WallSteer.new()
-var _circle_side: float = 1.0
 var _eyes_scale: float = 1.0
 var _yaw: float = 0.0
 ## O giro lento só vale depois de encarar o primeiro alvo.
 var _has_faced: bool = false
-var _shield: MeshInstance3D
 var _model: EnemyModel
 var _body_material: StandardMaterial3D = StandardMaterial3D.new()
 var _eyes_material: StandardMaterial3D = StandardMaterial3D.new()
@@ -103,7 +112,7 @@ static func nearest_agent(from: Vector3, nodes: Array[Node], sight: float) -> Da
 		var d: Damageable = node as Damageable
 		if d == null or d.team != Damageable.Team.AGENT or not d.is_alive():
 			continue
-		var dist: float = from.distance_to(d.body().global_position) / d.aggro
+		var dist: float = from.distance_to(d.body().global_position) / (d.aggro * d.veil)
 		if dist <= best_dist:
 			best = d
 			best_dist = dist
@@ -121,12 +130,15 @@ func _ready() -> void:
 	_damageable.revive(stats.max_health)
 	_damageable.extra_radius = maxf(stats.body_size.x * 0.5 - 0.5, 0.0)
 	_damageable.damaged.connect(_on_damaged)
+	_damageable.falls = stats.down_frames > 0
+	_damageable.downed.connect(_on_downed)
 	_damageable.died.connect(_on_died)
 	_damageable.blocked.connect(_on_blocked)
 	_apply_look()
 	mutation.name = "Mutation"
 	mutation.finished.connect(_on_mutated)
 	add_child(mutation)
+	add_child(FallMarker.new().setup(self))
 	Sfx.dress(_sfx_warn, &"warn_slam", -11.0)
 	add_child(_sfx_warn)
 	Sfx.dress(_sfx_slam, &"slam", -8.0)
@@ -136,9 +148,13 @@ func _ready() -> void:
 	add_child(_sfx_block)
 
 
-## Escolhe com qual golpe do rodízio começar (para a onda não atacar toda igual).
+## O número dele no bando: escolhe com qual golpe do rodízio começar, o lado e o ritmo.
 func start_with_attack(index: int) -> void:
-	_circle_side = 1.0 if index % 2 == 0 else -1.0
+	tactics.enlist(index)
+	_use_attack(index)
+
+
+func _use_attack(index: int) -> void:
 	_attack_index = index % _attacks.size()
 	attack = _attacks[_attack_index]
 
@@ -152,9 +168,14 @@ func is_attacking() -> bool:
 	return _frame >= 0
 
 
-## Quadros até o golpe em curso acertar este alvo onde ele está; -1 se não vai acertar.
+## Quadros até o golpe em curso acertar este alvo onde ele está; -1 se não vai acertar. Numa sala
+## desligada, o golpe parou no meio e não ameaça ninguém.
 func frames_to_hit(target: Damageable) -> int:
-	if not is_attacking() or _frame >= attack.startup_frames + attack.active_frames:
+	if (
+		not is_attacking()
+		or not can_process()
+		or _frame >= attack.startup_frames + attack.active_frames
+	):
 		return -1
 	var left: int = maxi(attack.startup_frames - _frame, 0)
 	if attack.tracks_target:
@@ -201,6 +222,11 @@ func shelter(from_target: Vector3) -> Vector3:
 	return _steer.steer(self, best.normalized(), best.length(), stats.body_size.x * 0.5)
 
 
+## O meio do tronco, de pé ou deitado: onde o tiro final entra.
+func middle() -> Vector3:
+	return _model.middle() if _model else global_position + Vector3.UP * stats.body_size.y * 0.3
+
+
 func is_staggered() -> bool:
 	return _stagger_left > 0
 
@@ -224,8 +250,14 @@ func spawn_progress() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if SlowTime.skips():
+		return
+	_live(delta)
+
+
+func _live(delta: float) -> void:
 	if not _damageable.is_alive():
-		_tick_death()
+		_lie_down()
 		return
 	_guard.keep_out(self)
 	if _spawn_left > 0:
@@ -235,9 +267,11 @@ func _physics_process(delta: float) -> void:
 	if asleep:
 		if SimClock.now() % 10 == 0 and _notices_team():
 			wake()
+		_wander(delta)
 		return
-	if mutation.is_roaring():
-		_damageable.weakness = EnemyMutation.DATA.roar_weakness
+	var roaring: bool = mutation.is_roaring()
+	if fall.tick_rise() or roaring:
+		_damageable.weakness = EnemyMutation.DATA.roar_weakness if roaring else 1.0
 		velocity = velocity.move_toward(Vector3.ZERO, stats.acceleration * delta)
 		move_and_slide()
 		return
@@ -257,6 +291,18 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 
 
+## Caído, conta até levantar; morto, conta até estourar.
+func _lie_down() -> void:
+	if plate:
+		plate.lay(_body.global_basis.inverse() * -drop.toward, stats.lie_back)
+	if not _damageable.is_fallen():
+		_tick_death()
+		return
+	global_position = drop.step()
+	if fall.tick():
+		_get_up()
+
+
 func _move(delta: float) -> void:
 	if hitstop.tick():
 		return
@@ -266,8 +312,15 @@ func _move(delta: float) -> void:
 		_body.rotation.z = sin(_stagger_left * 0.9) * 0.15
 		if _stagger_left == 0:
 			_body.rotation.z = 0.0
+	elif tactics.is_startled():
+		tactics.tick_startle()
+		_face_foe()
 	elif not is_attacking():
-		wanted = _chase()
+		if execution.wants(self):
+			wanted = execution.step(self)
+			_face(execution.look)
+		else:
+			wanted = _chase() * tactics.pace()
 		if SimClock.now() < _slow_until:
 			wanted *= _slow
 	velocity = MovementMath.step_velocity(
@@ -287,6 +340,7 @@ func is_alive() -> bool:
 ## Já está no lugar quando a sala é aberta, virado para qualquer lado.
 func place_asleep(yaw: float) -> void:
 	asleep = true
+	tactics.settle(global_position)
 	_spawn_left = 0
 	set_pose(Vector3.ONE)
 	_body.rotation.y = yaw
@@ -297,7 +351,28 @@ func wake() -> void:
 	if not asleep:
 		return
 	asleep = false
+	tactics.startle()
 	woke.emit()
+
+
+## Passeia perto de onde nasceu enquanto não percebe ninguém.
+func _wander(delta: float) -> void:
+	var wanted: Vector3 = tactics.wander()
+	if wanted != Vector3.ZERO:
+		_face(wanted)
+	elif velocity.length_squared() < 0.0001:
+		return
+	_update_guard(delta)
+	velocity = velocity.move_toward(wanted, stats.acceleration * 0.25 * delta)
+	move_and_slide()
+
+
+## No susto, vira para quem o acordou.
+func _face_foe() -> void:
+	var target: Damageable = _foe()
+	if target:
+		var to: Vector3 = target.body().global_position - global_position
+		_face(Vector3(to.x, 0.0, to.z).normalized())
 
 
 func _notices_team() -> bool:
@@ -312,14 +387,9 @@ func _notices_team() -> bool:
 	return _wall_distance(to.normalized(), to.length()) >= to.length()
 
 
-func can_mutate() -> bool:
-	if not is_alive() or _spawn_left > 0 or stats.mutation == EnemyStats.Mutation.NONE:
-		return false
-	return not mutation.is_roaring() and not mutation.is_mutated()
-
-
 ## Larga o que fazia e começa a rugir.
 func mutate() -> void:
+	execution.cancel()
 	_end_attack()
 	_stagger_left = 0
 	_body.rotation.z = 0.0
@@ -337,6 +407,7 @@ func stun(frames: int) -> void:
 	if not _damageable.is_alive():
 		return
 	mutation.cancel()
+	execution.cancel()
 	_end_attack()
 	velocity = Vector3.ZERO
 	_stagger_left = maxi(_stagger_left, frames)
@@ -349,23 +420,35 @@ func _face(dir: Vector3) -> void:
 		_body.rotation.y = _yaw
 
 
-## O tanque gira devagar e baixa a placa ao golpear: as duas chances de feri-lo a tiro.
+## O tanque gira devagar e abre a placa ao golpear: as duas chances de feri-lo a tiro.
 func _update_guard(delta: float) -> void:
 	if stats.turn_deg > 0.0:
 		var step: float = deg_to_rad(stats.turn_deg) * delta
 		_body.rotation.y = rotate_toward(_body.rotation.y, _yaw, step)
-	if _shield == null:
+	if plate == null:
 		return
 	var open: bool = is_attacking() and _frame >= attack.startup_frames
 	_damageable.guard = Vector3.ZERO if open else -_body.global_basis.z.normalized()
-	var height: float = stats.body_size.y * (0.08 if open else 0.36)
-	_shield.position.y = lerpf(_shield.position.y, height, 0.3)
+	plate.swing(open)
+
+
+## Quem atacar: o jogador parado, quem o segura ou o mais perto.
+func _foe() -> Damageable:
+	var chosen: AgentCube = hold.chosen(self)
+	if chosen:
+		return chosen.damageable
+	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
+	return nearest_agent(global_position, nodes, stats.sight)
+
+
+## Golpe precisa de uma das vagas da equipe; o do chefe, não.
+func _needs_slot() -> bool:
+	return true
 
 
 ## Velocidade desejada para perseguir; começa o golpe quando chega perto.
 func _chase() -> Vector3:
-	var nodes: Array[Node] = get_tree().get_nodes_in_group(Damageable.GROUP)
-	var target: Damageable = nearest_agent(global_position, nodes, stats.sight)
+	var target: Damageable = _foe()
 	if target == null:
 		return Vector3.ZERO
 	var to: Vector3 = target.body().global_position - global_position
@@ -374,38 +457,32 @@ func _chase() -> Vector3:
 		return Vector3.ZERO
 	var dir: Vector3 = to.normalized()
 	var blocked: bool = _wall_distance(dir, to.length()) < to.length()
+	if tactics.is_waiting() and not blocked:
+		if not target.has_attack_room(self):
+			return _await_turn(target, dir, to.length())
+		tactics.stop_wait()
 	if to.length() <= _start_distance() and not blocked:
-		if not attack.ground_mark and not target.claim_attack(self):
-			return _circle(dir, to.length())
+		if _needs_slot() and not target.claim_attack(self):
+			tactics.start_wait()
+			return _await_turn(target, dir, to.length())
 		_target = target
 		_start_attack(dir)
 		return Vector3.ZERO
-	dir = _steer.steer(self, dir, to.length(), stats.body_size.x * 0.5)
+	var way: Vector3 = to if blocked else tactics.approach(target, to)
+	dir = _steer.steer(self, way.normalized(), way.length(), stats.body_size.x * 0.5)
 	_face(dir)
 	return dir * stats.move_speed
 
 
-## Ronda de lado, sem parar, até abrir vaga para atacar.
-func _circle(dir: Vector3, dist: float) -> Vector3:
+## A equipe já está ocupada com outros: cada tipo espera a vez do seu jeito.
+func _await_turn(target: Damageable, dir: Vector3, dist: float) -> Vector3:
 	_face(dir)
-	if is_on_wall():
-		_circle_side = -_circle_side
-	var side: Vector3 = dir.cross(Vector3.UP) * _circle_side
-	var pull: float = clampf(dist - CIRCLE_DISTANCE, -1.0, 1.0)
-	return (side + dir * pull).normalized() * stats.move_speed * 0.6
+	return tactics.wait_turn(target, dir, dist, _start_distance())
 
 
 ## Distância livre até uma parede nessa direção (personagens não contam).
 func _wall_distance(dir: Vector3, reach: float) -> float:
-	var from: Vector3 = global_position + Vector3.UP * 0.5
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		from, from + dir * reach, WALLS_ONLY
-	)
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return reach
-	var spot: Vector3 = hit["position"]
-	return from.distance_to(spot)
+	return tactics.free_run(dir, reach)
 
 
 func _start_distance() -> float:
@@ -548,7 +625,8 @@ func _stop_strike() -> void:
 func _end_attack() -> void:
 	_stop_strike()
 	if is_attacking():
-		start_with_attack(_attack_index + 1)
+		tactics.side = -tactics.side
+		_use_attack(_attack_index + 1)
 	_frame = -1
 	_bounces_left = EnemyMutation.DATA.ricochets
 	if is_instance_valid(_target):
@@ -584,7 +662,7 @@ func _make_sequence() -> void:
 		blow.recovery_frames = step.y
 		_sequence.append(blow)
 	_attacks = [_sequence[0]]
-	start_with_attack(0)
+	_use_attack(0)
 
 
 func _next_in_sequence() -> bool:
@@ -636,10 +714,10 @@ func _add_spikes() -> void:
 func _add_side_plates() -> void:
 	var base: Vector3 = stats.body_size
 	for side: float in [-1.0, 1.0]:
-		var mesh: BoxMesh = BoxMesh.new()
-		mesh.size = Vector3(0.18, base.y * 0.64, base.z * 1.1)
-		mesh.material = (_shield.mesh as BoxMesh).material
-		_add_part(mesh, Vector3(side * base.x * 0.6, base.y * 0.36, 0.0))
+		var flank: EnemyPlate = EnemyPlate.cut(base.z * 1.1)
+		flank.position = Vector3(side * base.x * 0.66, base.y * 0.36, 0.0)
+		flank.rotation.y = -side * PI * 0.5
+		_body.add_child(flank)
 
 
 func _add_part(mesh: Mesh, at: Vector3) -> void:
@@ -679,7 +757,7 @@ func _check_hits() -> void:
 		dir = _dir if _is_lane() or dir.length() < 0.001 else dir.normalized()
 		var point: Vector3 = pos + Vector3.UP * 0.45 - dir * 0.4
 		hitstop.add_frames(attack.hitstop_frames)
-		target.take_hit(attack, dir, point)
+		target.take_hit(attack, dir, point, 1.0, self)
 		_on_struck(target)
 		HitSpark.spawn(get_parent(), point, SPARK_COLOR, 1.3, dir)
 
@@ -691,9 +769,17 @@ func _on_struck(_target_hit: Damageable) -> void:
 
 func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 	wake()
-	hitstop.add_frames(hit.hitstop_frames)
+	var by: AgentCube = _damageable.last_attacker as AgentCube
 	velocity += direction * hit.knockback * stats.knockback_taken
-	_flash.flash()
+	pushed = Vector3(direction.x, 0.0, direction.z).normalized()
+	# O clarão e a pausa são do golpe de quem joga; o do aliado não disputa a tela.
+	if by == null or by.driven:
+		hitstop.add_frames(hit.hitstop_frames)
+		_flash.flash()
+	if by and by.driven:
+		hold.loosen()
+	if hit.staggers or (by and by.driven):
+		execution.cancel()
 	if hit.staggers and mutation.is_roaring():
 		mutation.cancel()
 		set_pose(Vector3.ONE)
@@ -707,13 +793,39 @@ func _on_blocked(direction: Vector3, point: Vector3) -> void:
 	_sfx_block.play()
 
 
-## Congela branco por um instante e estoura.
-func _on_died() -> void:
+## Larga tudo o que fazia: vale na queda e na morte.
+func _let_go() -> void:
 	mutation.unstoppable = false
 	mutation.cancel()
+	execution.cancel()
 	_end_attack()
-	_death_left = DEATH_FRAMES
+	_stagger_left = 0
+	_body.rotation.z = 0.0
+	velocity = Vector3.ZERO
 	_shape.set_deferred("disabled", true)
+
+
+func _on_downed() -> void:
+	_let_go()
+	fall.start(stats.down_frames, stats.rise_health)
+	# Golpe sem direção (gás): cai de costas.
+	var way: Vector3 = pushed if pushed != Vector3.ZERO else _body.global_basis.z.normalized()
+	drop.start(self, way, stats.lie_back, stats.body_size.x * 0.4)
+
+
+## A contagem acabou: volta à luta.
+func _get_up() -> void:
+	asleep = false
+	fall.begin_rise()
+	_shape.set_deferred("disabled", false)
+	_damageable.rise(fall.health)
+
+
+## Congela branco por um instante e estoura.
+func _on_died() -> void:
+	_let_go()
+	fall.stop()
+	_death_left = DEATH_FRAMES
 
 
 func _tick_death() -> void:
@@ -721,7 +833,7 @@ func _tick_death() -> void:
 	if _death_left > 0:
 		return
 	var middle: Vector3 = global_position + Vector3.UP * stats.body_size.y * 0.5
-	HitSpark.spawn(get_parent(), middle, stats.body_color, 1.6 * stats.body_size.x)
+	HitSpark.spawn(get_parent(), middle, stats.body_color, stats.body_size.x)
 	queue_free()
 
 
@@ -752,7 +864,7 @@ func _apply_look() -> void:
 	_eyes.position = Vector3(0.0, base.y * 0.72, -base.z * 0.5)
 	_eyes.scale = Vector3.ONE * base.x
 	if stats.guard_deg > 0.0:
-		_make_shield(base)
+		_make_plate(base)
 	_wear_model()
 	set_pose(Vector3.ZERO)
 
@@ -762,25 +874,17 @@ func _wear_model() -> void:
 	if stats.model == null:
 		return
 	for part: Node in _body.get_children():
-		if part is MeshInstance3D and part != _shield:
+		if part is MeshInstance3D and part != plate:
 			(part as MeshInstance3D).visible = false
 	if _model == null:
 		_model = EnemyModel.new().setup(self)
 		add_child(_model)
 
 
-func _make_shield(base: Vector3) -> void:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(base.x * 1.2, base.y * 0.64, 0.18)
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.72, 0.75, 0.8) if stats.model == null else Color(0.2, 0.21, 0.22)
-	mat.metallic = 0.4
-	mat.roughness = 0.5
-	mesh.material = mat
-	if _shield:
-		_shield.queue_free()
-	_shield = MeshInstance3D.new()
-	_shield.mesh = mesh
-	_shield.position = Vector3(0.0, base.y * 0.36, -base.z * 0.5 - 0.16)
-	_body.add_child(_shield)
+func _make_plate(base: Vector3) -> void:
+	if plate:
+		plate.queue_free()
+	plate = EnemyPlate.cut(base.x * 1.2)
+	plate.fit(base)
+	_body.add_child(plate)
 	_damageable.guard_deg = stats.guard_deg

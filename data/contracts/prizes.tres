@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PrizeData" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/contracts/prize_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+money = 25
+money_per_floor = 10
+heal = 40.0

@@ -3,30 +3,59 @@ extends Mishap
 ## Gás tóxico: manchas de veneno em trechos do andar. Fechar a válvula limpa tudo; o 5 fecha
 ## rápido, e o caminho Química dele corta o dano. Não é o gás dos poderes.
 
-const HOLD: float = 260.0
+const KIND: WorkKind = preload("res://data/work/gas.tres")
 const RADIUS: float = 2.3
 ## Uma só: entre duas, a IA ia e voltava sem achar o caminho.
 const PER_ROOM: int = 1
 ## Do centro da mancha à porta: ninguém é obrigado a pisar no veneno para passar.
 const DOOR_GAP: float = 5.0
+## Até onde o chão conta como fechado: a mancha com a folga de quem desvia, e a mancha sozinha, para
+## não sobrar um canto em que alguém fique preso atrás dela.
+const SHUT: Array[float] = [RADIUS + AgentBrain.HAZARD_EDGE, RADIUS]
 const BITE_EVERY: int = 40
 const POISON: AttackData = preload("res://data/attack_poison.tres")
-const COLOR: Color = Color(0.62, 0.7, 0.2, 0.34)
-const EDGE: Color = Color(0.9, 0.25, 0.15, 0.55)
+const COLOR: Color = Color(0.34, 0.04, 0.08, 0.4)
+const EDGE: Color = Color(0.9, 0.14, 0.18, 0.55)
 
+## As salas que ainda vão receber a mancha: uma por quadro, para o começo não dar tranco.
+var _waiting: Array[Vector2i] = []
 var _spots: Array[Vector3] = []
 var _clouds: Array[Node3D] = []
 
 
+func furnish() -> void:
+	_add_station(KIND)
+
+
 func _start() -> void:
-	_add_machine("pipe-large-valve.glb", FloorMap.FACTORY, Vector3(1.5, 1.5, 1.5))
-	_add_station(Squad.MEDIC, HOLD)
 	for cell: Vector2i in director.plan.rooms:
-		if cell in [director.plan.start, director.plan.exit, room.cell]:
+		if cell not in [director.plan.start, director.plan.exit, room.cell]:
+			_waiting.append(cell)
+
+
+func _spill(cell: Vector2i) -> void:
+	var places: Array[Vector3] = director.map.spots(cell, "e").filter(_leaves_doors_free)
+	for i: int in mini(PER_ROOM, places.size()):
+		var spot: Vector3 = _beside_the_way(cell, places[(i * 2 + cell.x) % places.size()])
+		if spot.is_finite():
+			_add_cloud(cell, spot)
+
+
+## O ponto mais perto do pedido em que a mancha não fecha o chão da sala para quem desvia dela: num
+## corredor, ela encosta na parede. Infinito se não há nenhum.
+func _beside_the_way(cell: Vector2i, wanted: Vector3) -> Vector3:
+	var area: Rect2i = Rect2i(cell * FloorMap.CELL, Vector2i.ONE * FloorMap.CELL)
+	var whole: int = PathGrid.current.parts(area)
+	for tile: Vector2i in PathGrid.by_distance(area, wanted):
+		var spot: Vector3 = PathGrid.center_of(tile)
+		if PathGrid.current.is_blocked(tile) or not _leaves_doors_free(spot):
 			continue
-		var places: Array[Vector3] = director.map.spots(cell, "e").filter(_leaves_doors_free)
-		for i: int in mini(PER_ROOM, places.size()):
-			_add_cloud(cell, places[(i * 2 + cell.x) % places.size()])
+		var opens: Callable = func(reach: float) -> bool:
+			var shut: Array[Vector2i] = PathGrid.tiles_around(spot, reach)
+			return PathGrid.current.parts(area, shut) <= whole
+		if SHUT.all(opens):
+			return spot
+	return Vector3.INF
 
 
 func _leaves_doors_free(spot: Vector3) -> bool:
@@ -41,6 +70,7 @@ func _stop() -> void:
 		cloud.queue_free()
 	_clouds.clear()
 	_spots.clear()
+	_waiting.clear()
 
 
 func _add_cloud(cell: Vector2i, spot: Vector3) -> void:
@@ -74,6 +104,8 @@ func _add_cloud(cell: Vector2i, spot: Vector3) -> void:
 func _physics_process(_delta: float) -> void:
 	if not _running:
 		return
+	if not _waiting.is_empty():
+		_spill(_waiting.pop_front())
 	var here: Vector3 = director.squad.player.global_position
 	var nearest: Vector3 = Vector3.INF
 	for spot: Vector3 in _spots:

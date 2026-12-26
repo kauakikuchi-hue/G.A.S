@@ -1,0 +1,9 @@
+Use the built-in image_gen tool exactly once, then stop. Do not write code, do not browse, do not edit files. After generating, reply only with the saved file path.
+
+Style: screen-printed ink shapes for a stylised action game, drawn by hand with a loaded brush and a dry brush. Flat shapes in only two tones, pure white and one mid grey, on a completely flat pure black background. Hard cut edges, slightly irregular, like a silkscreen print. No glow, no blur, no gradients, no outlines, no text, no letters, no frame, no characters, no objects. Each shape is separate, centred in its own cell, never touches another shape or the cell border.
+
+Square 1024x1024 image, a 2 by 2 grid, one shape per cell, each filling about 88% of its cell:
+Top left: a gun muzzle flash seen from the side, the gun would be at the left edge and the flash points right: one long central tongue and four shorter torn spikes, white with a grey root.
+Top right: a second muzzle flash pointing right, wider and shorter, like an open hand of five uneven spikes.
+Bottom left: a third muzzle flash pointing right, narrow and long with two side spikes near the left end.
+Bottom right: a bullet streak, one straight horizontal line, very long and thin, sharp needle point at the right end, solid white in the right half and breaking into dry dashes towards the left end, only 8% of the cell height.

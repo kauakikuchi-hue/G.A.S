@@ -1,0 +1,8 @@
+Use the built-in image_gen tool exactly once, then stop. Do not write code, do not browse, do not edit files. After generating, reply only with the saved file path.
+
+Style: screen-printed ink shapes for a stylised action game, drawn by hand with a loaded brush and a dry brush. Flat shapes in only two tones, pure white and one mid grey, on a completely flat pure black background. Hard cut edges, slightly irregular, like a silkscreen print. No glow, no blur, no gradients, no outlines, no text, no letters, no frame, no characters, no objects. Each shape is separate, centred in its own cell, never touches another shape or the cell border.
+
+Square 1024x1024 image, three equal horizontal rows, one shape per row, each filling about 90% of the width and 55% of the row height:
+Row 1: a fast slash made as one straight horizontal brush stroke. Blunt and solid on the right end, tapering and breaking into dry bristle streaks to the left. White body with a thin grey streak inside.
+Row 2: the same idea but narrower and sharper, two parallel strokes that merge near the right end, more torn on the left.
+Row 3: a heavy slash: very thick, solid white, ragged top edge, chunks of ink breaking off at the left end, grey band along the bottom.

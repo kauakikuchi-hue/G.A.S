@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="InteractSettings" format=3]
+
+[ext_resource type="Script" path="res://systems/interact/interact_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+reach = 1.5
+slack = 0.3
+outline = 3.0

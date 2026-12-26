@@ -18,7 +18,10 @@ const NAMES: Dictionary = {
 	Kind.RETREAT: "RECUAR",
 	Kind.DEFEND: "DEFENDER",
 }
-const COLOR: Color = Color(0.95, 0.95, 0.92, 0.9)
+const COLOR: Color = Color(0.9, 0.885, 0.92, 0.9)
+
+## Com o cursor em cima de um caído, a ordem era para ele: ninguém inala no lugar.
+const GRAB: float = 1.6
 
 var kind: Kind = Kind.FOLLOW
 ## Alvo da ordem de focar.
@@ -73,7 +76,24 @@ func give(wanted: Kind) -> bool:
 	kind = wanted
 	target = found
 	point = _squad.player.global_position
+	_squad.player.idle.act()
 	_squad.leader_ability().rally_squad()
+	_squad.leader_ability().point()
+	_click(1.3)
+	return true
+
+
+## Manda um aliado inalar: o que o jogador aponta ou, sem mira, o mais perto que possa. Quem paga é
+## ele, e quem é de outra pessoa também obedece. Falso se o 1 está no chão ou se ele não pode.
+func order_gas() -> bool:
+	var ally: AgentCube = _aimed_ally()
+	if _squad.leader_ability() == null or ally == null or not ally.gas.can_inhale():
+		_click(0.5)
+		return false
+	_squad.player.idle.act()
+	_squad.leader_ability().rally_squad()
+	_squad.leader_ability().point()
+	ally.gas.request()
 	_click(1.3)
 	return true
 
@@ -105,6 +125,8 @@ func _physics_process(_delta: float) -> void:
 		for wanted: Kind in ACTIONS:
 			if Pilot.main().just_pressed(ACTIONS[wanted]):
 				give(wanted)
+		if _asks_gas():
+			order_gas()
 	if kind == Kind.FOCUS and not (is_instance_valid(target) and target.is_alive()):
 		clear()
 	if _squad.leader_ability() == null:
@@ -131,6 +153,33 @@ func _aimed_enemy() -> Damageable:
 		if score < best_score:
 			best = enemy
 			best_score = score
+	return best
+
+
+## A tecla própria ou, no controle, Marcar segurado + Gás.
+func _asks_gas() -> bool:
+	var pilot: Pilot = Pilot.main()
+	return (
+		pilot.just_pressed(&"order_gas") or (pilot.pressed(&"mark") and pilot.just_pressed(&"gas"))
+	)
+
+
+func _aimed_ally() -> AgentCube:
+	var pointed: Variant = (_squad.player.get_node("Aim") as AgentAim).pointed_spot()
+	var spot: Vector3 = pointed if pointed != null else _squad.player.global_position
+	var best: AgentCube = null
+	var best_dist: float = INF
+	for ally: AgentCube in _squad.members:
+		var to: Vector3 = ally.global_position - spot
+		var dist: float = Vector2(to.x, to.z).length()
+		if ally == _squad.player or _squad.is_lost(ally) or dist >= best_dist:
+			continue
+		if ally.is_down() and (pointed == null or dist > GRAB):
+			continue
+		if pointed == null and not ally.gas.can_inhale():
+			continue
+		best = ally
+		best_dist = dist
 	return best
 
 

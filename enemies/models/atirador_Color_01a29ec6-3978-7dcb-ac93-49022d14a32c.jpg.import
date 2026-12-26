@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwkqkhy8otest"
-path="res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.ctex"
+path.bptc="res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.bptc.ctex"
+path.astc="res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "72a6055db9f285d66864e017cf355362"
+"md5": "4eb64064c9c4e1b59cf2fac0b2d5ac35"
 }
 
 [deps]
 
 source_file="res://enemies/models/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg"
-dest_files=["res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.ctex"]
+dest_files=["res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.bptc.ctex", "res://.godot/imported/atirador_Color_01a29ec6-3978-7dcb-ac93-49022d14a32c.jpg-4d32edea8a779ac984bae3c980117e7b.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

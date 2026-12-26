@@ -68,6 +68,7 @@ func test_inimigo_cai_e_some_com_o_aviso() -> void:
 	hit.damage = 999.0
 	(_enemy.get_node("Damageable") as Damageable).take_hit(hit, Vector3.FORWARD, Vector3.ZERO)
 	assert_false(_warning().visible)
+	_enemy.life.finish()
 	await wait_physics_frames(EnemyCube.DEATH_FRAMES + 3)
 	assert_false(is_instance_valid(_enemy))
 

@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/bunker/surface/parede.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_wall_008_cor.jpg" id="skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_wall_008_relevo.jpg" id="relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/painted_concrete_02_cor.jpg" id="coat_skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/painted_concrete_02_relevo.jpg" id="coat_relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="stain"]
+[ext_resource type="Texture2D" path="res://levels/surface/carne.jpg" id="flesh_skin"]
+
+[resource]
+resource_name = "parede"
+shader = ExtResource("shader")
+shader_parameter/skin = ExtResource("skin")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/coat_skin = ExtResource("coat_skin")
+shader_parameter/coat_relief = ExtResource("coat_relief")
+shader_parameter/stain = ExtResource("stain")
+shader_parameter/flesh_skin = ExtResource("flesh_skin")

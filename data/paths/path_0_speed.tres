@@ -8,4 +8,5 @@ id = &"speed"
 number = 0
 display_name = "Velocidade"
 effect = "Anda mais rápido"
+gain = "+{pct} de velocidade"
 values = Array[float]([0.04, 0.08, 0.12])

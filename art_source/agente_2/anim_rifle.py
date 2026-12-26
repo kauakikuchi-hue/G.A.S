@@ -225,6 +225,54 @@ def attack_heavy(body):
     )
 
 
+def finish_1(body):
+    """42 quadros, impacto no 26: a bota prende o corpo caído e a coronha desce de ponta."""
+    lift = pose(
+        quadril=(0.012, -0.020, -0.020),
+        tronco=(-12, -6, 3),
+        cabeca=(0, 16, 0),
+        arma=((0.130, 0.190, 0.480), (-0.30, 0.25, 0.90), 0.0, 0.12, 0.0),
+        pe_e=(-0.060, 0.150, 0.140, 4, -12),
+    )
+    pin = pose(
+        quadril=(0.0, 0.030, -0.045),
+        tronco=(-6, 14, 0),
+        cabeca=(0, 24, 0),
+        arma=((0.080, 0.220, 0.500), (-0.12, 0.05, 1.0), 0.0, 0.12, 0.0),
+        pe_e=(-0.060, 0.185, 0.085, 4),
+    )
+    wind = {
+        **pin,
+        "quadril": (0.0, -0.005, -0.010),
+        "tronco": (-10, -16, 0),
+        "cabeca": (0, 14, 0),
+        "arma": ((0.080, 0.215, 0.520), (-0.10, -0.05, 1.0), 0.0, 0.05, 0.0),
+        "pe_d": (0.085, -0.060, 0.030, -20, 26),
+    }
+    hit = {
+        **pin,
+        "quadril": (0.0, 0.055, -0.115),
+        "bacia": (0, 14, 0),
+        "tronco": (-4, 40, 0),
+        "cabeca": (0, 40, 0),
+        "arma": ((0.055, 0.290, 0.300), (-0.05, -0.20, 1.0), 0.0, 0.12, 0.0),
+        "pe_d": (0.085, -0.060, 0.046, -22, 36),
+    }
+    sink = {
+        **hit,
+        "quadril": (0.0, 0.062, -0.128),
+        "tronco": (-3, 45, 0),
+        "arma": ((0.055, 0.295, 0.275), (-0.05, -0.22, 1.0), 0.0, 0.12, 0.0),
+    }
+    return frames(
+        body,
+        "finish_1",
+        [(0, pose(), ""), (6, lift, "suave"), (10, pin, "entra"), (19, wind, "sai")]
+        + [(22, wind, "linear"), (26, hit, "entra"), (30, sink, "sai")]
+        + [(34, pin, "suave"), (42, pose(), "suave")],
+    )
+
+
 def hurt(body):
     jolt = pose(
         quadril=(0, -0.045, -0.040),
@@ -438,6 +486,7 @@ MADE = {
     "attack_light_1": attack_light_1,
     "attack_light_2": attack_light_2,
     "attack_heavy": attack_heavy,
+    "finish_1": finish_1,
     "hurt": hurt,
     "reload": reload,
     "dodge": dodge,

@@ -32,3 +32,4 @@ defend_leash = 2.5
 retreat_scale = 0.6
 radio_wait = 1080.0
 grenade_wait = 720.0
+flask_damage = 6.0

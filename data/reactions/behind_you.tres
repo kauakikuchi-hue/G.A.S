@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionBehindYou" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_behind_you.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_wraith.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+radius = 3.5
+gap = 1.1
+id = &"behind_you"
+title = "Atrás de você"
+effect = "Esquivar perto de um inimigo termina nas costas dele."
+power = ExtResource("2")

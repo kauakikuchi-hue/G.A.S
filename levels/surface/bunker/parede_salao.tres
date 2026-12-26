@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/parede.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_wall_008_cor.jpg" id="skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/concrete_wall_008_relevo.jpg" id="relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/painted_concrete_02_cor.jpg" id="coat_skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/painted_concrete_02_relevo.jpg" id="coat_relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="stain"]
+
+[resource]
+resource_name = "parede_salao"
+shader = ExtResource("shader")
+shader_parameter/skin = ExtResource("skin")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/coat_skin = ExtResource("coat_skin")
+shader_parameter/coat_relief = ExtResource("coat_relief")
+shader_parameter/stain = ExtResource("stain")
+shader_parameter/tint = Color(0.3811, 0.3734, 0.3841, 1)
+shader_parameter/coat = Color(0.2478, 0.2401, 0.2528, 1)
+shader_parameter/cut = 1.0

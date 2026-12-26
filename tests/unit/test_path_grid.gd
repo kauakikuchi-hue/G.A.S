@@ -64,6 +64,22 @@ func test_caminho_da_a_volta_no_perigo() -> void:
 	assert_eq(grid.way(from, to).size(), 12, "sem perigo, volta a ser reto")
 
 
+## A quina está dentro do perigo e só abre para o lado dele: a saída passa por ali mesmo.
+func test_da_quina_sai_pelo_chao_livre() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(12, 12))
+	for tile: Vector2i in [Vector2i(8, 6), Vector2i(8, 7), Vector2i(7, 7), Vector2i(6, 7)]:
+		grid.set_solid(tile, true)
+	var danger: Vector3 = Vector3(5.5, 0.0, 5.5)
+	assert_eq(grid.way_out(Vector3(7.7, 0.0, 6.6), danger, 3.0), Vector3(7.5, 0.0, 5.5))
+	assert_eq(grid.way_out(Vector3(7.5, 0.0, 5.5), danger, 3.0), Vector3(8.5, 0.0, 5.5))
+
+
+func test_sem_saida_do_perigo_nao_inventa_caminho() -> void:
+	var grid: PathGrid = PathGrid.new(Vector2i(5, 5))
+	var middle: Vector3 = Vector3(2.5, 0.0, 2.5)
+	assert_false(grid.way_out(middle, middle, 9.0).is_finite())
+
+
 func test_corpo_largo_da_a_volta_na_fresta() -> void:
 	var grid: PathGrid = PathGrid.new(Vector2i(14, 14))
 	for y: int in 14:

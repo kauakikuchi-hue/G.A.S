@@ -3,6 +3,10 @@ extends Node3D
 ## Caixa do bunker: abre quando alguém da equipe chega perto. Dá dinheiro, balas para quem o
 ## jogador controla e, às vezes, vida para o mais ferido.
 
+const BOX: PackedScene = preload("res://levels/bunker/pieces/bau.glb")
+const LID: PackedScene = preload("res://levels/bunker/pieces/bau_tampa.glb")
+## A dobradiça da tampa, atrás.
+const HINGE: Vector3 = Vector3(0.0, 0.43, -0.3)
 const REACH: float = 1.25
 const HEAL: float = 45.0
 const HEAL_CHANCE: float = 0.5
@@ -12,7 +16,7 @@ var heals: bool = false
 
 var _squad: Squad
 var _open: bool = false
-var _lid: MeshInstance3D
+var _lid: Node3D = LID.instantiate()
 var _sfx: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 
 
@@ -24,10 +28,18 @@ func setup(squad: Squad, rng: RandomNumberGenerator, bonus: int) -> LootCrate:
 
 
 func _ready() -> void:
-	_box(Vector3(0.9, 0.45, 0.6), 0.225, Color(0.2, 0.22, 0.22))
-	_lid = _box(Vector3(0.96, 0.14, 0.66), 0.5, Color(0.32, 0.36, 0.35))
-	var strip: MeshInstance3D = _box(Vector3(0.12, 0.5, 0.68), 0.27, Color.WHITE)
-	strip.material_override = GasFx.material(Color(ShopStand.TECH if heals else Coin.COLOR, 0.95))
+	add_child(BOX.instantiate())
+	_lid.position = HINGE
+	add_child(_lid)
+	# A luz da frente diz se tem remédio dentro.
+	var bar: BoxMesh = BoxMesh.new()
+	bar.size = Vector3(0.44, 0.07, 0.02)
+	bar.material = GasFx.material(Color(GasFx.TECH if heals else Coin.COLOR, 0.95))
+	var light: MeshInstance3D = MeshInstance3D.new()
+	light.mesh = bar
+	light.position = Vector3(0.0, 0.19, 0.3)
+	light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(light)
 	Sfx.dress(_sfx, &"crate")
 	add_child(_sfx)
 
@@ -49,7 +61,7 @@ func _physics_process(_delta: float) -> void:
 func _open_for(agent: AgentCube) -> void:
 	_open = true
 	_sfx.play()
-	_lid.create_tween().tween_property(_lid, "rotation:x", -1.9, 0.18)
+	_lid.create_tween().tween_property(_lid, "rotation:x", -1.9, 0.22).set_trans(Tween.TRANS_BACK)
 	Coin.drop(get_parent(), global_position, money, _squad.player)
 	_squad.player.shot.refill_reserve()
 	if heals:
@@ -58,22 +70,8 @@ func _open_for(agent: AgentCube) -> void:
 			if _part(other) < _part(worst):
 				worst = other
 		worst.damageable.heal(HEAL)
-		GasFx.ring(get_parent(), worst.global_position, 1.2, ShopStand.TECH)
+		GasFx.ring(get_parent(), worst.global_position, 1.2, GasFx.TECH)
 
 
 func _part(agent: AgentCube) -> float:
 	return agent.damageable.health / agent.damageable.max_health
-
-
-func _box(size: Vector3, height: float, tint: Color) -> MeshInstance3D:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = tint
-	mat.roughness = 0.7
-	mesh.material = mat
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = mesh
-	node.position.y = height
-	add_child(node)
-	return node

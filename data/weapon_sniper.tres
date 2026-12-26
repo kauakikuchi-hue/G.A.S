@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://systems/weapons/weapon_data.gd" id="1"]
 [ext_resource type="Resource" path="res://data/attack_sniper.tres" id="2"]
+[ext_resource type="Texture2D" path="res://ui/hud/figures/sniper_rifle.png" id="figure"]
 
 [resource]
 script = ExtResource("1")
 shot = ExtResource("2")
 display_name = "Rifle de precisão"
+figure = ExtResource("figure")
 agent_numbers = PackedInt32Array(2)
 magazine_size = 5
 reload_frames = 36
@@ -17,3 +19,4 @@ reload_move_multiplier = 0.65
 sound = &"sniper"
 reserve_size = 15
 ai_distance = 8.5
+finish_room = 0.45

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ContractRisk" format=3]
+
+[ext_resource type="Script" path="res://systems/progress/contract_risk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"clinic"
+line = "Sem convênio: meia cura."
+pay = 1.4
+steps = 0
+dark = false
+heal = 0.5

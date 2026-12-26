@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shadow_hunter"
+title = "CADÊ ELE?"
+fact = &"finished_stalker"
+goal = 15
+deed = "Espreitadores finalizados"
+place = 5
+body = "res://enemies/models/perseguidor.glb"
+pose = &"lunge"
+pose_at = 0.3
+height = 1.0
+metal = Color(0.66, 0.46, 0.3, 1)

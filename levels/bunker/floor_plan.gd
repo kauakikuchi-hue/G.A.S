@@ -15,8 +15,9 @@ var start: Vector2i = Vector2i.ZERO
 var exit: Vector2i = Vector2i.ZERO
 
 var _rng: RandomNumberGenerator
-var _bag: Array[PackedStringArray] = []
-var _halls: Array[PackedStringArray] = []
+## Desenhos que ainda não saíram, pelo número.
+var _bag: Array[int] = []
+var _halls: Array[int] = []
 
 
 ## `features` vai para salas diferentes, as mais afastadas do caminho primeiro.
@@ -32,6 +33,7 @@ static func make(
 		plan._lock_main()
 	plan._place(features, locked)
 	plan._pick_layouts()
+	plan._draw_prizes()
 	return plan
 
 
@@ -176,23 +178,35 @@ func _pick_layouts() -> void:
 		var plain: bool = room.kind == FloorRoom.Kind.ROOM and room.feature == &""
 		if plain and room.on_main and room.depth % 2 == 1:
 			room.kind = FloorRoom.Kind.HALL
-		var raw: PackedStringArray = _draw_layout(room.kind)
+		room.number = _draw_number(room.kind)
+		var raw: PackedStringArray = RoomLayouts.of_kind(room.kind)[room.number]
 		room.layout = RoomLayouts.turned(raw, _rng.randi_range(0, 3), _rng.randf() < 0.5)
 
 
+## Cada sala de luta paga alguma coisa; gás, só a quem sai do caminho. Um sorteador à parte, para o
+## resto do andar sair igual com ou sem prêmio.
+func _draw_prizes() -> void:
+	var dice: RandomNumberGenerator = RandomNumberGenerator.new()
+	dice.seed = hash(_rng.state)
+	for room: FloorRoom in rooms.values():
+		if room.kind == FloorRoom.Kind.ROOM or room.kind == FloorRoom.Kind.HALL:
+			var last: int = FloorRoom.Prize.HEAL if room.on_main else FloorRoom.Prize.GAS
+			room.prize = dice.randi_range(FloorRoom.Prize.MONEY, last) as FloorRoom.Prize
+
+
 ## Tira de um saco, para nenhuma sala repetir antes de todas saírem.
-func _draw_layout(kind: FloorRoom.Kind) -> PackedStringArray:
+func _draw_number(kind: FloorRoom.Kind) -> int:
 	match kind:
 		FloorRoom.Kind.START:
-			return RoomLayouts.START[0]
+			return 0
 		FloorRoom.Kind.EXIT:
-			return RoomLayouts.EXIT[_rng.randi_range(0, RoomLayouts.EXIT.size() - 1)]
+			return _rng.randi_range(0, RoomLayouts.EXIT.size() - 1)
 		FloorRoom.Kind.HALL:
 			if _halls.is_empty():
-				_halls = RoomLayouts.HALLS.duplicate()
+				_halls.assign(range(RoomLayouts.HALLS.size()))
 			return _halls.pop_at(_rng.randi_range(0, _halls.size() - 1))
 	if _bag.is_empty():
-		_bag = RoomLayouts.ROOMS.duplicate()
+		_bag.assign(range(RoomLayouts.ROOMS.size()))
 	return _bag.pop_at(_rng.randi_range(0, _bag.size() - 1))
 
 

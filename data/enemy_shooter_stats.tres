@@ -3,9 +3,27 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/atirador.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.5
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 1.3333
+
+[sub_resource type="Resource" id="gait_side"]
+script = ExtResource("gait")
+clip = &"side"
+speed = 0.9167
+sideways = true
+
 [resource]
 script = ExtResource("1")
-max_health = 60.0
+max_health = 25.0
 move_speed = 3.2
 acceleration = 25.0
 sight = 40.0
@@ -22,5 +40,10 @@ rest_frames = 75
 mutation = 4
 model = ExtResource("m_body")
 model_scale = 2.4
-model_step = 0.6994
 model_strike = &"cast"
+lie_back = 0.33
+lie_height = 1.25
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run"), SubResource("gait_side")])
+wanders = true
+muzzle_bone = "tripo__Spine_1"
+muzzle = Vector3(0.04, 0.21, 0.03)

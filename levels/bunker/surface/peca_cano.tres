@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/bunker/surface/peca.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://third_party/kenney_factory/Textures/colormap.png" id="colormap"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_cor.jpg" id="skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_relevo.jpg" id="relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="stain"]
+[ext_resource type="Texture2D" path="res://levels/surface/carne.jpg" id="flesh_skin"]
+
+[resource]
+resource_name = "peca_cano"
+shader = ExtResource("shader")
+shader_parameter/colormap = ExtResource("colormap")
+shader_parameter/skin = ExtResource("skin")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/stain = ExtResource("stain")
+shader_parameter/flesh_skin = ExtResource("flesh_skin")
+shader_parameter/body = Color(0.42, 0.4, 0.4, 1)
+shader_parameter/dark = Color(0.4, 0.36, 0.34, 1)
+shader_parameter/light = Color(0.55, 0.545, 0.57, 1)
+shader_parameter/accent = Color(0.47, 0.3, 0.22, 1)

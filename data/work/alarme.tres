@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/work/work_part.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/central_alarme.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/alavanca.glb" id="4"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(0, 0.3, 0.21)
+turn = Vector3(150, 0, 0)
+at_end = true
+
+[resource]
+script = ExtResource("1")
+title = "DESLIGAR O ALARME"
+number = 3
+frames = 260.0
+model = ExtResource("3")
+parts = Array[ExtResource("2")]([SubResource("p0")])
+lamps_at = Vector3(0, 0.88, 0.19)
+lamps_wide = 0.64
+lamps_tilt = 12.0

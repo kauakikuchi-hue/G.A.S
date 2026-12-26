@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ReactionGluttony" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_gluttony.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_drain.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+limit = 0.05
+id = &"gluttony"
+title = "Gula"
+effect = "De barriga cheia, o que sobra devolve a vida que o gás levou."
+power = ExtResource("2")

@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp2cgv5vjbpya"
-path="res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.ctex"
+path.bptc="res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.bptc.ctex"
+path.astc="res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "093b1524577bb7db2b714507a85becda"
+"md5": "297b87c7f31f8d7c7af6db8c164bece1"
 }
 
 [deps]
 
 source_file="res://agents/agent_1/agent_1_agente_1_basecolor.jpg"
-dest_files=["res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.ctex"]
+dest_files=["res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.bptc.ctex", "res://.godot/imported/agent_1_agente_1_basecolor.jpg-79525b67ff4c2838e0f1616dc40d2813.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

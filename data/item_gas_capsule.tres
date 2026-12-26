@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Cápsula de gás"
+effect = "Mais um uso do gás nesta missão"
 kind = 3
 price = 80
 amount = 0.0
+prop = &"gas_capsule"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ReactionRod" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_rod.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_discharge.tres" id="2"]
+[ext_resource type="Resource" path="res://data/reactions/attack_rod.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("3")
+id = &"rod"
+title = "Para-raios"
+effect = "Quem bate em você leva um raio de volta."
+power = ExtResource("2")

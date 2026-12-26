@@ -2,6 +2,8 @@ class_name AgentDodge
 extends Node
 ## Esquiva: arranco curto que atravessa inimigos, sem levar dano, e cancela o golpe.
 
+signal started
+
 const BUFFER_FRAMES: int = 8
 const WALLS_ONLY: int = 1
 
@@ -32,6 +34,12 @@ func cancel() -> void:
 		_finish()
 
 
+## O arranco em curso começa de novo, na mesma direção.
+func renew() -> void:
+	if is_active():
+		_frame = 0
+
+
 func clear_cooldown() -> void:
 	_cooldown = 0
 
@@ -57,7 +65,7 @@ func _physics_process(_delta: float) -> void:
 	if _buffer <= 0:
 		return
 	_buffer -= 1
-	if _agent.bind.is_held():
+	if _agent.bind.is_held() or _agent.finish.is_active():
 		return
 	if _cooldown == 0 and not _agent.is_down() and not _agent.hitstop.is_frozen():
 		_start()
@@ -75,6 +83,7 @@ func _start() -> void:
 	_mask = _agent.collision_mask
 	_agent.collision_mask = WALLS_ONLY
 	_damageable.invulnerable = true
+	started.emit()
 
 
 func _finish() -> void:

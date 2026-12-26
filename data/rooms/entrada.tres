@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_concreto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/mesa_controle.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/caixas_2.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/equipamento_2.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_eletrico.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/grelha.glb" id="7"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/plataforma.glb" id="8"]
+
+[resource]
+script = ExtResource("1")
+title = "ENTRADA"
+tone = Color(0.9, 0.94, 1, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"k": [ExtResource("3")],
+"c2": [ExtResource("4"), ExtResource("5")]
+})
+walls = 1
+gear = Array[PackedScene]([ExtResource("6"), ExtResource("7")])
+middle = ExtResource("8")

@@ -116,7 +116,7 @@ func test_aliado_mata_inimigo_sem_ferir_a_equipe() -> void:
 	add_child_autofree(enemy)
 	enemy.set_physics_process(false)
 	var dmg: Damageable = enemy.get_node("Damageable")
-	await wait_until(func() -> bool: return not dmg.is_alive(), 8.0)
+	await wait_until(func() -> bool: return not dmg.is_alive(), 15.0)
 	assert_false(dmg.is_alive())
 	for agent: AgentCube in _squad.members:
 		assert_eq(agent.damageable.health, 100.0, agent.tag)

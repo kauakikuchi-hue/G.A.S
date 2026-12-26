@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/work/work_part.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/caixa_luz.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/alavanca.glb" id="4"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(0, 0.62, 0.05)
+rest = Vector3(150, 0, 0)
+turn = Vector3(-150, 0, 0)
+at_end = true
+
+[resource]
+script = ExtResource("1")
+title = "RELIGAR A LUZ"
+number = 3
+frames = 280.0
+model = ExtResource("3")
+parts = Array[ExtResource("2")]([SubResource("p0")])
+lamps_at = Vector3(0, 1.39, -0.1)
+lamps_wide = 0.7
+lamps_tilt = 20.0

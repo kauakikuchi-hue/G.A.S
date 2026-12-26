@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TrophyData" format=3]
+
+[ext_resource type="Script" path="res://systems/trophies/trophy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"digger"
+title = "COVEIRO"
+fact = &"finished"
+goal = 50
+deed = "finalizações"
+place = 2
+body = "res://enemies/models/atirador.glb"
+pose = &"idle"
+pose_at = 0.0
+height = 0.95
+metal = Color(0.66, 0.46, 0.3, 1)

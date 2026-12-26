@@ -5,6 +5,10 @@ extends RefCounted
 const MAX_GUESTS: int = 4
 
 static var guests: Array[Pilot] = []
+## O número que cada lugar escolheu na seleção (lugar -> número). Vale na base e na missão.
+static var wishes: Dictionary[int, int] = {}
+## Quem entrou com o jogo andando e ainda escolhe o número: até lá, não tem agente.
+static var choosing: Array[Pilot] = []
 ## Controle do dono da tela: o último em que ele apertou algo. O START dele abre o menu.
 static var main_pad: int = Pilot.NO_DEVICE
 ## Eventos de controle do dono da tela, como o projeto os define.
@@ -49,6 +53,8 @@ static func notice(event: InputEvent) -> void:
 
 static func leave(pilot: Pilot) -> void:
 	guests.erase(pilot)
+	choosing.erase(pilot)
+	wishes.erase(pilot.slot)
 	pilot.forget()
 	_split_pads()
 
@@ -56,6 +62,34 @@ static func leave(pilot: Pilot) -> void:
 static func clear() -> void:
 	for pilot: Pilot in guests.duplicate():
 		leave(pilot)
+	wishes.clear()
+
+
+## As escolhas que vieram do host. Só o que existe no jogo, e só de quem está aqui.
+static func read_wishes(raw: Variant) -> void:
+	wishes.clear()
+	var sent: Dictionary = raw if raw is Dictionary else {}
+	for pilot: Pilot in guests:
+		var number: Variant = sent.get(pilot.slot)
+		if number is int and number >= 1 and number <= Squad.SIZE:
+			wishes[pilot.slot] = number
+
+
+## O número deste convidado entre os que sobram: o que ele escolheu ou, se já foi, o primeiro
+## que ninguém pediu. `taken` são os que já têm dono.
+static func number_for(pilot: Pilot, taken: Array[int]) -> int:
+	var wish: int = wishes.get(pilot.slot, 0)
+	if wish > 0 and wish not in taken:
+		return wish
+	var second: int = 0
+	for number: int in range(1, Squad.SIZE + 1):
+		if number in taken:
+			continue
+		if not _is_wanted(number, pilot):
+			return number
+		if second == 0:
+			second = number
+	return maxi(second, 1)
 
 
 static func by_device(device: int) -> Pilot:
@@ -63,6 +97,11 @@ static func by_device(device: int) -> Pilot:
 		if pilot.device == device and device != Pilot.NO_DEVICE:
 			return pilot
 	return null
+
+
+## Se outro convidado escolheu este número.
+static func _is_wanted(number: int, but: Pilot) -> bool:
+	return guests.any(func(p: Pilot) -> bool: return p != but and wishes.get(p.slot, 0) == number)
 
 
 static func _free_slot() -> int:

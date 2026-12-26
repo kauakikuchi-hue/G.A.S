@@ -67,6 +67,8 @@ func _paint_ring(color: Color) -> void:
 
 
 func _process(_delta: float) -> void:
+	var agent: AgentCube = get_parent() as AgentCube
+	_label.visible = agent == null or agent.driven or not agent.in_fight
 	if _in_fire_line:
 		var on: bool = (Time.get_ticks_msec() / 80) % 2 == 0
 		_paint_ring(HitSpark.COLOR_PLAYER if on else Color.WHITE)

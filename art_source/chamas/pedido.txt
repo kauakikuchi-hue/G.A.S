@@ -1,0 +1,7 @@
+Sprite sheet of ONE small ground fire drawn four times, as four consecutive frames of hand-drawn animation, for a darkly comic video game with a screen-print look.
+
+Layout: wide image, pure black (#000000) background, four flames in one horizontal row, equally spaced, each centred in its own quarter of the width, all the same size, none touching each other or the image edge. The base of every flame sits on the same invisible horizontal line, about 12% above the bottom.
+
+Drawing: each flame is painted with a loaded brush by a confident comic-book inker: three to five licking tongues of different heights leaning and curling, one or two small detached flecks above the tips, a ragged low base that spreads and breaks up into short dry strokes (no straight cut, no cone, no teardrop). From frame to frame the tongues change place and height, like real fire drawn on twos.
+
+Colour: strictly greyscale, only two flat inks on black: the body of the flame in flat middle grey (about 50%), and an inner core shape in flat near-white. Hard inked edges with slight dry-brush raggedness. No gradients, no glow, no blur, no smoke, no sparks cloud, no ground, no shadow, no text, no frame lines, no numbers.

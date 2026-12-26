@@ -57,7 +57,36 @@
 
 ## O que depende de você
 
-1. **Jogo pronto para abrir:** feito, em `build/windows/GAS.exe` (arquivo único, sem instalação). Antes de distribuir, incluir o aviso de licença do Godot.
+1. **Jogo pronto para abrir:** feito, em `build/windows/GAS.exe` (arquivo único, sem instalação). O aviso de licença do Godot está em Menu > Créditos.
 2. **Online pela internet:** depende de o roteador de quem abre a sala aceitar. Se não aceitar, é preciso um serviço de retransmissão, pago ou limitado.
 3. **Voz no co-op:** está em aberto no GDD.
 4. **Números:** livres desde o começo ou desbloqueados aos poucos.
+
+## Revisão contra o GDD (22/12/2026)
+
+- 6 correções e 8 acréscimos, todos feitos: [levantamento.md](levantamento.md). O que mudou em cada um: [ajustes.md](ajustes.md).
+- Falta conferir com gente: a vibração num controle de verdade, e se o frasco do 5 está forte ou fraco.
+- A animação do 5 curando, do 3 chamando e do 1 mandando foi feita por código em 24/12/2026.
+
+## Loja, kill cam e Meteoro (24/12/2026)
+
+- Loja com tela própria e barman, kill cams com ossos e entranhas, e o Meteoro que vem da órbita e cai no mapa inteiro: [ajustes.md](ajustes.md).
+- 352 testes passam, e o online desta máquina bate nas duas pontas, inclusive na queda do Meteoro.
+- Falta conferir com gente: os quatro sons novos e o online entre duas casas.
+- `build/windows/GAS.exe` foi exportado de novo em 24/12/2026. O de 22/12 estava sem mutantes nas salas comuns: não use a versão antiga.
+
+## Balcão, letras, mortes e arte nova (24/12/2026)
+
+- Barman no mapa com estoque sorteado, fonte própria, mortes atuadas, e o visual em preto, cinza, roxo e vermelho com imagens do gerador do Codex: [ajustes.md](ajustes.md).
+- 374 testes passam. Cinco missões do robô, em três mapas, terminaram sem travar.
+- `build/windows/GAS.exe` foi exportado de novo, já com tudo isso.
+- Falta conferir com gente: o ritmo das mortes, os preços da loja, os sons e o online entre duas casas.
+
+## Luta com finalização e efeitos desenhados (24/12/2026, madrugada)
+
+- Mutante cai antes de morrer e o jogador o finaliza com o botão de Golpe; mutante também finaliza agente caído. No máximo 3 mutantes comuns atacam ao mesmo tempo, os aliados ajudam menos, e ficar parado não vence mais. Efeitos de combate em tinta, no lugar das formas de protótipo: [ajustes.md](ajustes.md).
+- 422 de 423 testes passam (o outro é antigo e não verifica nada), e o check completo passou. 16 partidas do robô terminaram sem travar.
+- O online desta máquina bate nas duas pontas, em dois mapas, com quedas, finalizações e agentes perdidos no meio. A versão subiu para `gas-5`: quem tem a antiga não entra na mesma sala.
+- `build/windows/GAS.exe` foi exportado de novo em 24/12/2026, às 16h50, já com tudo isso. Os dados de dentro dele são iguais aos do projeto, e o robô jogou o andar 1 com eles: mesma partida.
+- Falta conferir com gente: se a luta ficou boa de jogar, o ritmo da finalização e se perder um agente assim está justo. O robô mede quem vence, não se é divertido.
+- Continuam em bloco, para a parte do acabamento: escudo do Brutamontes, cartão-chave, couraça do vilão e moeda.

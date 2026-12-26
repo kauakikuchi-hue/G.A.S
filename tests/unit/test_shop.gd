@@ -1,5 +1,5 @@
 extends GutTest
-## Dinheiro, munição reserva, itens da loja e as bases no chão.
+## Dinheiro, munição reserva, itens da loja, as ofertas e o botão que segue em frente.
 
 const AGENT: PackedScene = preload("res://agents/agent_cube.tscn")
 
@@ -11,6 +11,10 @@ func before_each() -> void:
 	_agent = AGENT.instantiate()
 	_agent.is_player = false
 	add_child_autofree(_agent)
+
+
+func after_each() -> void:
+	get_tree().paused = false
 
 
 func _item(id: String) -> ShopItem:
@@ -26,13 +30,6 @@ func _shop(money: int) -> Shop:
 	add_child_autofree(shop)
 	shop.open(_agent, "ONDA 2")
 	return shop
-
-
-func _stand_for(shop: Shop, kind: ShopItem.Kind) -> ShopStand:
-	for stand: ShopStand in shop.stands():
-		if stand.item and stand.item.kind == kind:
-			return stand
-	return null
 
 
 func test_carteira_nao_gasta_o_que_nao_tem_e_herda_metade() -> void:
@@ -102,6 +99,30 @@ func test_item_inutil_nao_cobra() -> void:
 	assert_eq(_agent.wallet.money, 100)
 
 
+func test_reforco_vale_ate_o_fim_da_missao_e_nao_soma_duas_vezes() -> void:
+	_agent.wallet.add(1000)
+	var life: float = _agent.damageable.max_health
+	assert_true(ShopData.buy(_agent, _item("vest")))
+	assert_eq(_agent.damageable.max_health, life + _item("vest").amount)
+	assert_false(ShopData.buy(_agent, _item("vest")), "um colete por agente")
+	assert_true(ShopData.buy(_agent, _item("piercing")))
+	assert_eq(_agent.skills.value(&"pierce"), _item("piercing").amount)
+	_agent.new_recruit()
+	assert_eq(_agent.skills.value(&"pierce"), 0.0, "quem chega não herda o reforço")
+	assert_eq(_agent.damageable.max_health, life)
+
+
+func test_a_loja_sorteia_outra_coisa_a_cada_andar() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	var team: Array[AgentCube] = [_agent]
+	var seen: Dictionary[ShopItem, bool] = {}
+	for i: int in 12:
+		for item: ShopItem in _data.pick(team, rng):
+			seen[item] = true
+	assert_gt(seen.size(), _data.offers)
+
+
 func test_ofertas_sao_uteis_e_diferentes() -> void:
 	_agent.become_number(2)
 	_agent.shot.magazine.reserve = 0
@@ -114,46 +135,40 @@ func test_ofertas_sao_uteis_e_diferentes() -> void:
 		assert_true(offers[0] != offers[1] and offers[1] != offers[2] and offers[0] != offers[2])
 
 
-func test_ficar_em_cima_compra_e_passar_correndo_nao() -> void:
-	var shop: Shop = _shop(30)
-	var stand: ShopStand = _stand_for(shop, ShopItem.Kind.HEAL)
-	await wait_physics_frames(2)
-	_agent.global_position = stand.global_position
-	await wait_physics_frames(8)
-	_agent.global_position = Vector3.ZERO
-	await wait_physics_frames(20)
-	assert_eq(_agent.wallet.money, 30, "passou correndo")
-	_agent.global_position = stand.global_position
-	await wait_physics_frames(_data.buy_frames + 4)
-	assert_eq(_agent.wallet.money, 0)
-	assert_eq(_agent.damageable.health, 50.0)
-	assert_true(shop.is_open(), "comprar não fecha a loja")
-
-
-func test_sem_dinheiro_nao_compra() -> void:
-	var shop: Shop = _shop(29)
-	var stand: ShopStand = _stand_for(shop, ShopItem.Kind.HEAL)
-	await wait_physics_frames(2)
-	_agent.global_position = stand.global_position
-	await wait_physics_frames(_data.buy_frames + 10)
-	assert_eq(_agent.wallet.money, 29)
-
-
-func test_base_da_onda_nao_dispara_se_a_loja_abre_embaixo_do_jogador() -> void:
+## Só o botão do posto segue em frente: parar na frente dele não faz nada.
+func test_a_saida_da_loja_espera_o_botao() -> void:
+	_agent.set_physics_process(false)
 	var shop: Shop = _shop(0)
-	var pad: ShopStand = shop.stands().back()
-	assert_null(pad.item)
-	shop.close()
-	_agent.global_position = pad.global_position
-	shop.open(_agent, "ONDA 2")
-	pad = shop.stands().back()
-	await wait_physics_frames(_data.buy_frames + 10)
-	assert_true(shop.is_open())
-	_agent.global_position = Vector3.ZERO
-	await wait_physics_frames(3)
-	_agent.global_position = pad.global_position
-	await wait_physics_frames(_data.buy_frames + 4)
+	var hand: Interactor = Interactor.watch(self, _agent)
+	autofree(hand)
+	_agent.global_position = shop.way_out().global_position
+	await wait_physics_frames(30)
+	assert_true(shop.is_open(), "parado na frente do posto")
+	assert_eq(hand.spot, shop.way_out())
+	assert_eq(hand.spot.title, "ONDA 2")
+	hand.tap()
+	await wait_physics_frames(2)
 	assert_false(shop.is_open())
+	assert_null(hand.spot)
+
+
+## Na missão o posto já está na sala e serve à loja de cada andar.
+func test_a_loja_usa_o_posto_da_sala() -> void:
+	var room: Node3D = Node3D.new()
+	add_child_autofree(room)
+	var post: ExitPost = ExitPost.new().setup()
+	post.stand(room, WorkPlace.of_rect(Rect2i(24, 4, 1, 1), Vector2i.DOWN))
+	assert_false(post.spot.enabled, "sem loja o elevador não vem")
+	var shop: Shop = _shop(0)
+	shop.close()
+	for i: int in 2:
+		shop.open(_agent, "DESCER", [], post)
+		assert_eq(shop.way_out(), post.spot)
+		assert_true(post.spot.enabled)
+		post.spot.used.emit(_agent)
+		assert_false(shop.is_open())
+		assert_false(post.spot.enabled)
+	assert_true(is_instance_valid(post))
 
 
 func test_moedas_somam_o_valor_e_vem_no_fim_da_onda() -> void:
@@ -190,6 +205,7 @@ func test_loja_abre_no_fim_da_onda_e_segura_a_proxima() -> void:
 	for node: Node in room.get_children():
 		if node is EnemyCube:
 			(node.get_node("Damageable") as Damageable).take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+			(node as EnemyCube).life.finish()
 	assert_true(shop.is_open())
 	await wait_physics_frames(director.data.pause_frames + 30)
 	assert_eq(director.wave, 1, "espera o jogador")

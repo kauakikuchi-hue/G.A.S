@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"chem"
 number = 5
 display_name = "Química"
-effect = "O gás custa menos vida a toda a equipe"
+effect = "O gás custa menos vida à equipe. E: joga também um frasco que fere quem pisa"
+gain = "O gás custa {pct} menos"
 values = Array[float]([0.25, 0.4, 0.55])

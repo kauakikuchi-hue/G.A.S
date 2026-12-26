@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/bunker/surface/agua.gdshader" id="shader"]
+
+[resource]
+resource_name = "agua_sala"
+shader = ExtResource("shader")
+shader_parameter/shallow = Color(0.27, 0.31, 0.3, 1)
+shader_parameter/deep = Color(0.1, 0.135, 0.135, 1)
+shader_parameter/foam = Color(0.68, 0.74, 0.72, 1)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_diagrama.glb" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "LER O DIAGRAMA"
+number = 3
+frames = 0.0
+call_distance = 13.0
+model = ExtResource("3")
+lamps_at = Vector3(0, 0.68, 0.22)
+lamps_wide = 0.8
+lamps_tilt = 30.0

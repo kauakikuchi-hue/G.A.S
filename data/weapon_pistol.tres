@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://systems/weapons/weapon_data.gd" id="1"]
 [ext_resource type="Resource" path="res://data/attack_pistol.tres" id="2"]
+[ext_resource type="Texture2D" path="res://ui/hud/figures/pistol.png" id="figure"]
 
 [resource]
 script = ExtResource("1")
 shot = ExtResource("2")
 display_name = "Pistola"
+figure = ExtResource("figure")
 agent_numbers = PackedInt32Array(1, 3, 5)
 magazine_size = 10
 reload_frames = 72
@@ -16,3 +18,4 @@ spread_deg = 0.0
 reload_move_multiplier = 0.9
 sound = &"pistol"
 ai_distance = 5.0
+finish_room = 0.0

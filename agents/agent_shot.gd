@@ -7,8 +7,11 @@ extends Node3D
 signal fired(target: Damageable)
 
 ## Amarelo = dano do jogador (código de cores).
-const COLOR: Color = Color(1.0, 0.86, 0.2, 0.75)
+const COLOR: Color = Color(1.0, 0.9, 0.52, 0.75)
 const TRACER_FRAMES: int = 5
+const TRACER_WIDTH: float = 0.3
+## Traço do aliado: cinza e fino.
+const ALLY_WIDTH: float = 0.12
 
 ## Todas as armas; o número do agente escolhe a dele.
 @export var weapons: Array[WeaponData] = []
@@ -27,8 +30,9 @@ var _release_asked: bool = false
 var _cooldown: int = 0
 var _tracer_left: int = 0
 var _warned: AgentMarker
-var _beam: MeshInstance3D = MeshInstance3D.new()
-var _beam_mat: StandardMaterial3D = StandardMaterial3D.new()
+var _beam: MeshInstance3D
+var _laser: StandardMaterial3D = FxArt.line(COLOR)
+var _tracer: ShaderMaterial = FxArt.ink(FxArt.STREAK)
 var _sfx: AudioStreamPlayer = AudioStreamPlayer.new()
 var _sfx_reload: AudioStreamPlayer = AudioStreamPlayer.new()
 var _sfx_coin: AudioStreamPlayer = AudioStreamPlayer.new()
@@ -39,16 +43,9 @@ var _sfx_coin: AudioStreamPlayer = AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	_beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_beam_mat.albedo_color = COLOR
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3.ONE
-	box.material = _beam_mat
-	_beam.mesh = box
+	_beam = FxArt.strip(_laser)
 	_beam.top_level = true
 	_beam.visible = false
-	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beam)
 	_sfx_coin.name = "Coin"
 	Sfx.dress(_sfx_coin, &"coin")
@@ -177,8 +174,10 @@ func _show_laser(dir: Vector3, hit: Dictionary) -> void:
 	var s: AimSettings = _aim.settings
 	if _tracer_left > 0:
 		return
-	_place_beam(dir, hit, s.laser_warn_width if ally else s.laser_width)
-	_beam_mat.albedo_color = COLOR
+	# A mira do aliado da IA não aparece: ele já atira sem ninguém na linha.
+	if _agent.driven:
+		_beam.material_override = _laser
+		_place_beam(dir, hit, s.laser_warn_width if ally else s.laser_width)
 
 
 func _tick_reload() -> void:
@@ -209,14 +208,19 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	if not magazine.spend():
 		_end_aim()
 		return
+	_agent.idle.act()
 	if _release_asked or not magazine.data.automatic or magazine.is_empty():
 		_end_aim()
 	var spread: float = magazine.data.spread_deg + _agent.gas.state.aim_spread_deg()
 	if spread > 0.0:
-		dir = dir.rotated(Vector3.UP, deg_to_rad(randf_range(-spread, spread)))
-		hit = _aim.cast(dir, shot.reach)
+		var bent: Vector3 = dir.rotated(Vector3.UP, deg_to_rad(randf_range(-spread, spread)))
+		var bent_hit: Dictionary = _aim.cast(bent, shot.reach)
+		# A IA já conferiu a linha reta: o desvio dela nunca acerta um amigo.
+		if _agent.driven or not _ally_in_line(bent_hit):
+			dir = bent
+			hit = bent_hit
 	_cooldown = shot.recovery_frames
-	_place_beam(dir, hit, 0.12)
+	_draw_tracer(dir, hit)
 	_tracer_left = TRACER_FRAMES
 	_agent.recoil(dir)
 	Sfx.dress(_sfx, magazine.data.sound, -7.0 if _agent.is_player else -17.0)
@@ -224,11 +228,12 @@ func _fire(dir: Vector3, hit: Dictionary) -> void:
 	var target: Damageable = AgentAim.damageable_of(hit)
 	var stopped: bool = target != null and shot.is_shot and target.blocks(dir)
 	if target:
-		target.take_hit(shot, dir, hit["position"], _agent.skills.power())
+		target.take_hit(shot, dir, hit["position"], _agent.skills.power(), _agent)
 	if target and not stopped:
 		_pierce(dir, hit)
 	if not hit.is_empty() and not stopped:
-		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
+		_mark_hit(hit["position"], dir)
+		GasPatch.light(get_tree(), hit["position"], GasPatch.SPARK)
 	if _agent.get_camera():
 		_agent.get_camera().add_trauma(shot.shake_trauma, -dir)
 	_agent.skills.after_shot(target if not stopped else null)
@@ -245,9 +250,23 @@ func _pierce(dir: Vector3, first: Dictionary) -> void:
 		var target: Damageable = AgentAim.damageable_of(hit)
 		if target == null or target.team == Damageable.Team.AGENT or target.blocks(dir):
 			break
-		target.take_hit(shot, dir, hit["position"], _agent.skills.power())
-		HitSpark.spawn(_agent.get_parent(), hit["position"], HitSpark.COLOR_PLAYER, 0.8, -dir)
-		_place_beam(dir, hit, 0.12)
+		target.take_hit(shot, dir, hit["position"], _agent.skills.power(), _agent)
+		_mark_hit(hit["position"], dir)
+		_draw_tracer(dir, hit)
+
+
+func _mark_hit(point: Vector3, dir: Vector3) -> void:
+	if _agent.driven:
+		HitSpark.spawn(_agent.get_parent(), point, HitSpark.COLOR_PLAYER, 0.8, -dir)
+	else:
+		HitSpark.dust(_agent.get_parent(), point)
+
+
+func _draw_tracer(dir: Vector3, hit: Dictionary) -> void:
+	FxArt.paint(_beam, COLOR if _agent.driven else HitSpark.DUST)
+	FxArt.erode(_beam, 0.0)
+	_beam.material_override = _tracer
+	_place_beam(dir, hit, TRACER_WIDTH if _agent.driven else ALLY_WIDTH)
 
 
 func _end_aim() -> void:
@@ -272,7 +291,7 @@ func _fade_tracer() -> void:
 	if _tracer_left <= 0:
 		return
 	_tracer_left -= 1
-	_beam_mat.albedo_color = Color(COLOR, float(_tracer_left) / TRACER_FRAMES)
+	FxArt.erode(_beam, 1.0 - float(_tracer_left) / TRACER_FRAMES)
 	_beam.visible = _tracer_left > 0
 
 
@@ -285,9 +304,4 @@ func _place_beam(dir: Vector3, hit: Dictionary, width: float) -> void:
 	var muzzle: Vector3 = _model.muzzle_position() if _model.is_shown() else from
 	if (to - muzzle).dot(dir) > 0.3:
 		from = muzzle
-	var length: float = maxf(from.distance_to(to), 0.01)
-	_beam.visible = true
-	_beam.global_position = (from + to) * 0.5
-	_beam.global_basis = (
-		Basis.looking_at(to - from, Vector3.UP) * Basis.from_scale(Vector3(width, width, length))
-	)
+	_beam.visible = FxArt.stretch(_beam, from, to, width)

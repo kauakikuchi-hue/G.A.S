@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WorkKind" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/work/work_kind.gd" id="1"]
+[ext_resource type="Script" path="res://levels/bunker/work/work_part.gd" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/duto_ar.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/duto_helice.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/duto_grade.glb" id="5"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2")
+model = ExtResource("4")
+at = Vector3(0, 0.6, -0.27)
+turn = Vector3(0, 0, 720)
+runs_on = true
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2")
+model = ExtResource("5")
+at = Vector3(-0.37, 0.6, 0.06)
+turn = Vector3(0, -115, 0)
+at_end = true
+
+[resource]
+script = ExtResource("1")
+title = "ABRIR O DUTO"
+number = 3
+frames = 170.0
+call_distance = 13.0
+model = ExtResource("3")
+parts = Array[ExtResource("2")]([SubResource("p0"), SubResource("p1")])
+lamps_at = Vector3(0, 1.24, 0.06)
+lamps_wide = 0.7
+lamps_tilt = 20.0

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_chapa.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/posto_1.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/telas_parede.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_avisos.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/plataforma.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/topo_4x2.glb" id="20"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/topo_3x3.glb" id="21"]
+
+[resource]
+script = ExtResource("1")
+title = "TRIAGEM"
+tone = Color(0.7, 0.97, 0.9, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"c1": [ExtResource("3")],
+"+4x2": [ExtResource("20")],
+"+3x3": [ExtResource("21")]
+})
+walls = 2
+gear = Array[PackedScene]([ExtResource("4"), ExtResource("5")])
+middle = ExtResource("6")

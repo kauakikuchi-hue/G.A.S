@@ -5,7 +5,7 @@ extends Resource
 ## Cor do anel do agente do jogador (fora do código de cores de efeitos).
 @export var player_color: Color = Color(0.95, 0.95, 0.92, 1.0)
 ## Cor do anel dos outros agentes.
-@export var ally_color: Color = Color(0.55, 0.85, 0.6, 1.0)
+@export var ally_color: Color = Color(0.66, 0.64, 0.7, 1.0)
 ## Cor de cada convidado do co-op, longe do vermelho, roxo, azul-gelo e amarelo das regras.
 @export var guest_colors: Array[Color] = [
 	Color(1.0, 0.5, 0.78), Color(0.62, 1.0, 0.25), Color(1.0, 0.62, 0.35), Color(0.35, 0.85, 0.7)

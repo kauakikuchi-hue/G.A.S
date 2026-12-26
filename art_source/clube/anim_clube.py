@@ -18,6 +18,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "agente_1"))
 sys.dont_write_bytecode = True
 import anim_chibi as chibi  # noqa: E402
 
+sys.path.insert(0, HERE)
+import anim_rotina as rotina  # noqa: E402
+
 BAR = 57
 LAP_D = ((0.105, 0.135, 0.345), (-0.25, 1, -0.25), (0, -0.2, -1), 0.35)
 LAP_E = ((-0.105, 0.135, 0.345), (0.25, 1, -0.25), (0, -0.2, -1), 0.35)
@@ -102,6 +105,80 @@ def bartend(body):
     return chibi.frames(body, keys)
 
 
+# No balcão de vendas ele fica num estrado: o tampo bate na cintura, a 0,33 do pé dele.
+TOP = 0.350
+LEAN = {
+    **STAND,
+    "quadril": (0.0, 0.020, -0.034), "tronco": (0, 13, 0), "cabeca": (0, 4, 0),
+    "mao_d": ((0.185, 0.235, TOP), (0.15, 1, -0.1), (0, -0.1, -1), 0.12),
+    "mao_e": ((-0.185, 0.235, TOP), (-0.15, 1, -0.1), (0, -0.1, -1), 0.12),
+    "cotovelo_d": (1.0, -0.5, 0.0), "cotovelo_e": (1.0, -0.5, 0.0),
+}
+
+
+def lean(body):
+    """Apoiado no balcão: troca o peso de lado, olha a mercadoria e volta ao freguês."""
+    left = {**LEAN, "quadril": (-0.022, 0.020, -0.038), "bacia": (5, 0, -3), "tronco": (5, 14, -5), "cabeca": (13, 9, -5)}
+    goods = {**left, "cabeca": (6, 19, -3), "tronco": (3, 17, -4)}
+    right = {**LEAN, "quadril": (0.022, 0.020, -0.038), "bacia": (-5, 0, 3), "tronco": (-5, 14, 5), "cabeca": (-12, 6, 6)}
+    up = {**LEAN, "quadril": (0.0, 0.012, -0.030), "tronco": (0, 9, 0), "cabeca": (0, -3, 0)}
+    return chibi.frames(
+        body, [(0, LEAN, ""), (40, left, "suave"), (62, goods, "suave"), (96, goods, "linear"),
+               (118, left, "suave"), (160, up, "suave"), (204, right, "suave"), (236, right, "linear"),
+               (276, LEAN, "suave")])
+
+
+def greet(body):
+    """Levanta o queixo, bate as mãos no balcão e se debruça."""
+    wind = {**LEAN, "quadril": (0, -0.020, -0.020), "tronco": (0, -5, 0), "cabeca": (0, -9, 0),
+            "mao_d": ((0.215, 0.160, 0.475), (0.1, 1, 0.5), (0, 0.4, -1), 0.15),
+            "mao_e": ((-0.215, 0.160, 0.475), (-0.1, 1, 0.5), (0, 0.4, -1), 0.15)}
+    slap = {**LEAN, "quadril": (0, 0.030, -0.052), "tronco": (0, 19, 0), "cabeca": (0, 12, 0)}
+    chin = {**LEAN, "tronco": (0, 12, 0), "cabeca": (4, -13, 5)}
+    return chibi.frames(body, [(0, LEAN, ""), (11, wind, "sai"), (17, slap, "entra"), (28, chin, "suave"),
+                               (38, chin, "linear"), (54, LEAN, "suave")])
+
+
+def serve(body):
+    """Pega a mercadoria e empurra para o freguês."""
+    over = {**LEAN, "tronco": (-6, 10, 4), "cabeca": (-6, 18, 0),
+            "mao_d": ((0.090, 0.185, TOP + 0.075), (-0.2, 1, -0.5), (0, 0.2, -1), 0.35)}
+    grab = {**over, "tronco": (-4, 14, 3), "mao_d": ((0.070, 0.205, TOP + 0.02), (-0.2, 1, -0.4), (0, 0.2, -1), 0.6)}
+    push = {**LEAN, "quadril": (0, 0.045, -0.052), "tronco": (14, 25, -2), "cabeca": (4, 4, 0),
+            "mao_d": ((0.035, 0.330, TOP + 0.01), (-0.1, 1, -0.1), (0, 0.1, -1), 0.3)}
+    hold = {**push, "tronco": (12, 22, -2), "cabeca": (4, -7, 4)}
+    return chibi.frames(body, [(0, LEAN, ""), (8, over, "sai"), (12, grab, "entra"), (22, push, "entra"),
+                               (28, hold, "sai"), (38, hold, "linear"), (54, LEAN, "suave")])
+
+
+def refuse(body):
+    """Mão espalmada e cabeça que não."""
+    palm = ((0.150, 0.225, 0.500), (0.0, 0.15, 1), (0, 1, 0), 0.02)
+    stop = {**LEAN, "quadril": (0, 0.0, -0.030), "tronco": (-4, 4, 0), "cabeca": (0, 2, 0), "mao_d": palm}
+    no_l = {**stop, "cabeca": (22, 5, 2), "mao_d": ((0.175, 0.225, 0.498), (0.22, 0.15, 1), (0, 1, 0), 0.02)}
+    no_r = {**stop, "cabeca": (-22, 5, -2), "mao_d": ((0.125, 0.225, 0.498), (-0.22, 0.15, 1), (0, 1, 0), 0.02)}
+    return chibi.frames(body, [(0, LEAN, ""), (9, stop, "sai"), (17, no_l, "suave"), (26, no_r, "suave"),
+                               (35, no_l, "suave"), (43, stop, "suave"), (58, LEAN, "suave")])
+
+
+def restock(body):
+    """De frente para a estante: tira do alto, guarda embaixo e ajeita."""
+    high_d, high_e = (0.110, 0.235, 0.640), (-0.110, 0.235, 0.640)
+    up = {**STAND, "quadril": (0, 0.015, -0.012), "tronco": (0, -4, 0), "cabeca": (0, -20, 0),
+          "mao_d": fist(*high_d, (-0.1, 1, 0.4), (-1, 0, 0), 0.5), "mao_e": other(*high_e, (0.1, 1, 0.4), (1, 0, 0), 0.5)}
+    take = {**up, "quadril": (0, -0.012, -0.030), "tronco": (10, -2, 3),
+            "mao_d": fist(0.120, 0.180, 0.520, (-0.1, 1, 0.1), (-1, 0, 0), 0.6),
+            "mao_e": other(-0.095, 0.180, 0.520, (0.1, 1, 0.1), (1, 0, 0), 0.6), "cabeca": (4, -4, 0)}
+    side = {**STAND, "quadril": (0.030, 0.0, -0.045), "bacia": (-12, 0, 4), "tronco": (-24, 14, 6), "cabeca": (-22, 8, 0),
+            "mao_d": fist(0.215, 0.215, 0.420, (0, 1, -0.1), (-1, 0, 0), 0.5),
+            "mao_e": other(0.030, 0.255, 0.420, (0.3, 1, -0.1), (1, 0, 0), 0.5)}
+    fix = {**side, "quadril": (-0.025, 0.010, -0.030), "bacia": (10, 0, -3), "tronco": (18, 2, -4), "cabeca": (14, -8, 0),
+           "mao_d": fist(0.040, 0.250, 0.560, (-0.2, 1, 0.3), (-1, 0, 0), 0.4),
+           "mao_e": other(-0.180, 0.225, 0.560, (0, 1, 0.3), (1, 0, 0), 0.4)}
+    return chibi.frames(body, [(0, STAND, ""), (9, up, "sai"), (15, take, "suave"), (25, side, "suave"),
+                               (30, side, "linear"), (39, fix, "suave"), (44, fix, "linear"), (54, STAND, "suave")])
+
+
 def beat(body, make, steps):
     """Laço de duas batidas a partir de uma função de 0 a 1."""
     keys = [(round(BAR * i / steps), make(i / steps), "suave") for i in range(steps + 1)]
@@ -181,8 +258,10 @@ def cheer_of(base, jump):
 
 MADE = {
     "sit_talk": sit_talk, "sit_listen": sit_listen, "sit_drink": sit_drink, "sit_smoke": sit_smoke,
-    "bartend": bartend, "piano": piano, "bass": bass, "drums": drums, "sax": sax,
+    "bartend": bartend, "lean": lean, "greet": greet, "serve": serve, "refuse": refuse, "restock": restock,
+    "piano": piano, "bass": bass, "drums": drums, "sax": sax,
     "sit_cheer": cheer_of(SIT, 0), "cheer": cheer_of(STAND, 1),
+    **rotina.made(SIT),
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

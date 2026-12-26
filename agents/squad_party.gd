@@ -21,8 +21,12 @@ func setup(squad: Squad) -> void:
 
 
 func _ready() -> void:
+	# Primeiro quem escolheu: os outros ficam com o que sobra.
 	for pilot: Pilot in Party.guests:
-		_seat(pilot)
+		take(pilot, _wished(pilot))
+	for pilot: Pilot in Party.guests:
+		if agent_of(pilot) == null:
+			_seat(pilot)
 
 
 func _exit_tree() -> void:
@@ -42,7 +46,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var pilot: Pilot = Party.join(button.device)
 	if pilot:
-		_seat(pilot)
+		SelectCorner.call_in(self, pilot, _squad.player, _is_open)
 
 
 ## O convidado sai de vez e a IA volta a jogar pelo agente dele.
@@ -99,8 +103,26 @@ func take_next(pilot: Pilot) -> bool:
 
 
 func _seat(pilot: Pilot) -> void:
-	if not take_next(pilot):
+	if not take(pilot, _wished(pilot)) and not take_next(pilot):
 		_agents.erase(pilot)
+
+
+## O agente com o número que ele escolheu; nulo se não escolheu.
+func _wished(pilot: Pilot) -> AgentCube:
+	return _numbered(Party.wishes.get(pilot.slot, 0))
+
+
+func _numbered(number: int) -> AgentCube:
+	for agent: AgentCube in _squad.members:
+		if agent.number() == number:
+			return agent
+	return null
+
+
+## Se quem entra agora pode assumir este número: de pé e com a IA.
+func _is_open(number: int) -> bool:
+	var agent: AgentCube = _numbered(number)
+	return agent != null and not agent.is_down() and not is_driven(agent)
 
 
 func _release(pilot: Pilot) -> void:
@@ -115,6 +137,8 @@ func _release(pilot: Pilot) -> void:
 func _physics_process(_delta: float) -> void:
 	for pilot: Pilot in Party.guests:
 		var agent: AgentCube = agent_of(pilot)
+		if pilot in Party.choosing:
+			continue
 		if agent == null:
 			_seat(pilot)
 			continue
@@ -130,6 +154,8 @@ func _physics_process(_delta: float) -> void:
 
 ## No online cada um tem teclado: o número escolhe direto.
 func _take_chosen(pilot: Pilot) -> bool:
+	if pilot.busy:
+		return false
 	for number: int in range(1, Squad.SIZE + 1):
 		if not pilot.just_pressed(StringName("member_%d" % number)):
 			continue

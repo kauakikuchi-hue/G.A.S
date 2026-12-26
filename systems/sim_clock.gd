@@ -11,6 +11,7 @@ static func now() -> int:
 
 static func restart() -> void:
 	_start = Engine.get_physics_frames()
+	SlowTime.stop()
 
 
 ## Um sorteador novo. A semente sai do sorteio geral, que no online é igual em todas as máquinas.

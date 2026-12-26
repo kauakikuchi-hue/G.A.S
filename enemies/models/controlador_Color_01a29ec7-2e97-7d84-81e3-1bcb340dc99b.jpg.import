@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cauq08jg8fbx"
-path="res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.ctex"
+path.bptc="res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.bptc.ctex"
+path.astc="res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "d8a6e483e8091c94356717dbd10e03a0"
+"md5": "022156f591e522172591953280d332c1"
 }
 
 [deps]
 
 source_file="res://enemies/models/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg"
-dest_files=["res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.ctex"]
+dest_files=["res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.bptc.ctex", "res://.godot/imported/controlador_Color_01a29ec7-2e97-7d84-81e3-1bcb340dc99b.jpg-c49984cb50c44dc58c4f4208981b9ead.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

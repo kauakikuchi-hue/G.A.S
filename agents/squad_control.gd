@@ -76,6 +76,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if Pilot.main().just_pressed(&"next_member"):
 		take_next()
+	if Pilot.main().busy:
+		return
 	for number: int in range(1, Squad.SIZE + 1):
 		if Pilot.main().just_pressed(StringName("member_%d" % number)):
 			take_number(number)

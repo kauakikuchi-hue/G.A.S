@@ -108,13 +108,17 @@ func test_golpe_pesado_interrompe_e_tiro_nao() -> void:
 	assert_false(_eater.is_eating(), "espera antes de tentar de novo")
 
 
-func test_matar_a_presa_deixa_ele_sem_nada() -> void:
+func test_finalizar_a_presa_deixa_ele_sem_nada() -> void:
 	var prey: EnemyCube = _hurt(GRUNT)
 	await wait_until(_eater.is_eating, 1.0)
 	var kill: AttackData = AttackData.new()
 	kill.damage = 999.0
 	_life(prey).take_hit(kill, Vector3.BACK, Vector3.ZERO)
 	await wait_physics_frames(10)
+	assert_true(_eater.is_eating(), "come o caído também")
+	assert_true(prey.life.is_fallen())
+	prey.life.finish()
+	await wait_physics_frames(3)
 	assert_false(_eater.is_eating())
 	assert_eq(_eater.meals(), 0)
 
@@ -122,7 +126,7 @@ func test_matar_a_presa_deixa_ele_sem_nada() -> void:
 func test_copia_o_traco_de_cada_presa() -> void:
 	await _feed(BRUTE)
 	assert_eq(_eater.stats.guard_deg, DATA.guard_deg)
-	assert_not_null(_eater._shield)
+	assert_not_null(_eater.plate)
 	await _feed(SHOOTER)
 	assert_eq(_eater._attacks.size(), 2)
 	_eater._meals = 0
@@ -254,3 +258,46 @@ func test_equipe_e_ultimo_mutante_caem_juntos_e_a_loja_nao_abre() -> void:
 	assert_true(director.leaving)
 	assert_false((room.get_node("Shop") as Shop).is_open())
 	director.set_physics_process(false)
+
+
+func test_prefere_o_caido_e_come_ate_o_fim() -> void:
+	var weak: EnemyCube = _hurt(GRUNT)
+	var fallen: EnemyCube = _spawn(GRUNT, _eater.global_position + Vector3(-2.5, 0, 0))
+	await wait_physics_frames(2)
+	fallen.life.health = 1.0
+	fallen.life.take_hit(HEAVY, Vector3.ZERO, Vector3.ZERO)
+	assert_eq(_eater._find_prey(), fallen)
+	_eater._begin_meal(fallen)
+	var left: int = fallen.fall.left
+	await wait_physics_frames(20)
+	assert_eq(fallen.fall.left, left, "a contagem espera a refeição")
+	_eater.global_position = fallen.global_position + Vector3(1, 0, 0)
+	_eater._meal_left = 1
+	await wait_physics_frames(3)
+	assert_eq(_eater.meals(), 1)
+	assert_false(fallen.life.is_fallen())
+	assert_true(is_instance_valid(weak))
+
+
+func test_mini_chefe_levanta_com_pouca_vida() -> void:
+	await _make_boss()
+	_life(_eater).health = 1.0
+	_life(_eater).take_hit(HEAVY, Vector3.ZERO, Vector3.ZERO)
+	assert_true(_eater.life.is_fallen())
+	assert_eq(_eater.fall.total, DATA.boss_down_frames)
+	assert_eq(_eater.stats.rise_health, DATA.boss_rise_health)
+
+
+## Corpo alto em patas curtas: caído, ele fica tombado de lado, e não de pé.
+func test_caido_ele_tomba_de_lado() -> void:
+	_eater.life.health = 1.0
+	_eater.life.take_hit(PISTOL, Vector3.FORWARD, _eater.global_position)
+	assert_true(_eater.life.is_fallen())
+	await wait_physics_frames(60)
+	var skeleton: Skeleton3D = _eater.find_children("*", "Skeleton3D", true, false)[0]
+	var bone: int = skeleton.find_bone("tripo__Spine_0")
+	var turned: Basis = (
+		skeleton.get_bone_global_pose(bone).basis
+		* skeleton.get_bone_global_rest(bone).basis.inverse()
+	)
+	assert_lt((turned * Vector3.UP).normalized().y, 0.4)

@@ -157,6 +157,7 @@ func test_reforco_entra_pelas_costas_e_a_onda_espera_por_ele() -> void:
 		if director._flank_wait == 0:
 			fight = enemy.global_position - here
 		(enemy.get_node("Damageable") as Damageable).take_hit(hit, Vector3.ZERO, Vector3.ZERO)
+		(enemy as EnemyCube).life.finish()
 	assert_eq(director.alive_count(), 0)
 	assert_false((room.get_node("Shop") as Shop).is_open(), "a onda não acabou")
 	assert_lt((director._flank_spot - here).normalized().dot(fight.normalized()), 0.1)

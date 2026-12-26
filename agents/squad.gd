@@ -22,7 +22,9 @@ var members: Array[AgentCube] = []
 var control: SquadControl = SquadControl.new()
 var orders: SquadOrders = SquadOrders.new()
 var party: SquadParty = SquadParty.new()
+var hands: SquadHands = SquadHands.new()
 var marks: QuickMarks = QuickMarks.new()
+var undertaker: Undertaker = Undertaker.new()
 
 ## Onde o módulo de equipe precisa de cada número; a IA dele vai até lá.
 var duties: Dictionary[int, Vector3] = {}
@@ -35,6 +37,8 @@ var formation_chosen: bool = false
 var reinforcements: int = 0
 ## Quedas da equipe na missão, salvas ou não.
 var falls: int = 0
+## Quantos mutantes golpeiam a equipe ao mesmo tempo.
+var strikes: StrikeSlots = StrikeSlots.new()
 
 var _clocks: Dictionary = {}
 var _formation: int = 0
@@ -44,11 +48,15 @@ var _slots: Array[AgentCube] = []
 var _driven: Array[AgentCube] = []
 ## Para onde o grupo anda: a frente da formação.
 var _heading: Vector3 = Vector3.FORWARD
+## O mutante que foi buscar o jogador parado.
+var _hunter: EnemyCube
+var _fighting: bool = false
 
 
 ## Monta a equipe em volta do jogador, com os números que faltam.
 func assemble(player_agent: AgentCube) -> void:
 	party.setup(self)
+	hands.setup(self)
 	marks.setup(self)
 	player = player_agent
 	_driven = [player]
@@ -78,7 +86,9 @@ func assemble(player_agent: AgentCube) -> void:
 	orders.setup(self)
 	add_child(orders)
 	add_child(party)
+	add_child(hands)
 	add_child(marks)
+	add_child(undertaker.setup(self))
 
 
 ## Chamado por SquadControl: `agent` vira o centro do grupo.
@@ -221,17 +231,22 @@ func rest(health: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if SimClock.now() % 10 == 0:
+		_fighting = _in_combat()
 	_update_formation()
+	_watch_idle()
 	var healer: AgentCube = medic()
 	var quick: float = skill(MEDIC, &"revive")
 	var cheaper: float = 1.0 - skill(MEDIC, &"chem")
 	for agent: AgentCube in members:
 		agent.gas.state.cost_scale = cheaper * (1.0 - agent.skills.value(&"tolerance"))
 		_set_aggro(agent)
+		agent.in_fight = _fighting
 		var reviving: bool = _can_revive(healer, agent)
 		if reviving and clock_of(agent).down:
 			healer.last_aid_frame = SimClock.now()
-		match clock_of(agent).tick(reviving, 1.0 / (1.0 - quick)):
+			healer.idle.act()
+		match clock_of(agent).tick(reviving, 1.0 / (1.0 - quick), 1.0 + quick):
 			DownClock.Event.SAVED:
 				agent.get_up(data.revive_health + quick * 0.7)
 				if agent.gas.state.flush():
@@ -242,6 +257,7 @@ func _physics_process(_delta: float) -> void:
 
 func _enlist(agent: AgentCube, think_order: int) -> void:
 	members.append(agent)
+	agent.damageable.slots = strikes
 	agent.waits_for_medic = true
 	agent.skills.apply_body()
 	_set_aggro(agent)
@@ -250,6 +266,8 @@ func _enlist(agent: AgentCube, think_order: int) -> void:
 	mind.name = "Brain"
 	agent.add_child(mind)
 	_clocks[agent] = DownClock.new(data)
+	agent.down_clock = _clocks[agent]
+	agent.finished_off.connect(_on_finished_off.bind(agent))
 	agent.damageable.died.connect(_on_fell.bind(agent))
 	var ability: AgentAbility = AgentAbility.new()
 	ability.setup(self)
@@ -269,13 +287,20 @@ func _can_revive(healer: AgentCube, fallen: AgentCube) -> bool:
 func _on_fell(agent: AgentCube) -> void:
 	clock_of(agent).fall()
 	falls += 1
-	if medic() == null:
+	undertaker.catch(agent)
+	if medic() == null and not undertaker.holds_medic():
 		for other: AgentCube in members:
-			if clock_of(other).down:
+			if clock_of(other).down and other != undertaker.held:
 				clock_of(other).give_up()
 				_bury(other)
-	if standing().is_empty():
+	if standing().is_empty() and undertaker.held == null:
 		wiped.emit()
+
+
+func _on_finished_off(agent: AgentCube) -> void:
+	if clock_of(agent).down and agent != undertaker.held:
+		clock_of(agent).give_up()
+		_bury(agent)
 
 
 func _bury(agent: AgentCube) -> void:
@@ -284,13 +309,46 @@ func _bury(agent: AgentCube) -> void:
 
 ## Quem o jogador controla chama mais atenção dos inimigos.
 func _set_aggro(agent: AgentCube) -> void:
+	agent.driven = party.is_driven(agent)
 	if party.is_driven(agent):
-		agent.damageable.aggro = 1.0
+		agent.damageable.aggro = IdleWatch.DATA.idle_aggro if agent.idle.is_idle() else 1.0
 	elif agent.number() == MEDIC:
 		agent.damageable.aggro = data.medic_aggro
 	else:
 		agent.damageable.aggro = agent.stats.ally_aggro
 	agent.damageable.aggro *= agent.skills.aggro_scale()
+
+
+## Jogador parado numa luta: uma vaga de ataque fica para ele e o mutante mais perto vem.
+func _watch_idle() -> void:
+	var lazy: AgentCube = null
+	for agent: AgentCube in party.people():
+		agent.idle.tick(_nearest_awake(agent) != null)
+		if lazy == null and agent.idle.is_idle():
+			lazy = agent
+	strikes.reserved = lazy.damageable if lazy else null
+	var next: EnemyCube = _nearest_awake(lazy) if lazy else null
+	if next != _hunter and is_instance_valid(_hunter):
+		if lazy and _hunter.hold.idle_player == lazy and _hunter.is_alive():
+			return
+		_hunter.hold.idle_player = null
+	_hunter = next
+	if _hunter:
+		_hunter.hold.idle_player = lazy
+
+
+func _nearest_awake(agent: AgentCube) -> EnemyCube:
+	var best: EnemyCube = null
+	var best_dist: float = IdleWatch.DATA.idle_range
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var enemy: EnemyCube = node.get_parent() as EnemyCube
+		if enemy == null or enemy.asleep or not enemy.is_alive():
+			continue
+		var dist: float = agent.global_position.distance_to(enemy.global_position)
+		if dist <= best_dist:
+			best = enemy
+			best_dist = dist
+	return best
 
 
 func _closer(from: Vector3, a: AgentCube, b: AgentCube) -> bool:
@@ -319,7 +377,7 @@ func _update_formation() -> void:
 	if walk.length() > 1.0:
 		var angle: float = _heading.signed_angle_to(walk, Vector3.UP)
 		# Em combate o grupo gira devagar: o jogador anda para todo lado e eles não.
-		var turn: float = 0.015 if _in_combat() else 0.08
+		var turn: float = 0.015 if _fighting else 0.08
 		_heading = _heading.rotated(Vector3.UP, angle * turn).normalized()
 	for agent: AgentCube in members:
 		var bonus: bool = _has_bonus(agent)

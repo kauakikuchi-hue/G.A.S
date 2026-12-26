@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ReactionRebound" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_rebound.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_pulse.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+power_back = 1.0
+id = &"rebound"
+title = "Rebatida"
+effect = "O tiro que chega em você volta para quem atirou."
+power = ExtResource("2")

@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Munição"
+effect = "Enche a reserva da arma"
 kind = 0
 price = 20
 amount = 0.0
+prop = &"ammo"

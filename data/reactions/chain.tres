@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ReactionChain" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_chain.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_discharge.tres" id="2"]
+[ext_resource type="Resource" path="res://data/attack_gas_bolt.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("3")
+jumps = 2
+radius = 4.5
+id = &"chain"
+title = "Corrente"
+effect = "O raio salta do primeiro para mais dois."
+power = ExtResource("2")

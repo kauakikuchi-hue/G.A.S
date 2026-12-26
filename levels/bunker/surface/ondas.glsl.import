@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c68ppucnocriv"
+path="res://.godot/imported/ondas.glsl-da4e310ba6cc2d978b73471dd04c49ef.res"
+
+[deps]
+
+source_file="res://levels/bunker/surface/ondas.glsl"
+dest_files=["res://.godot/imported/ondas.glsl-da4e310ba6cc2d978b73471dd04c49ef.res"]
+
+[params]
+

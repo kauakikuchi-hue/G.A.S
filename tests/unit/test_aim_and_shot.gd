@@ -110,6 +110,26 @@ func test_fogo_amigo_avisa_e_fere_quem_esta_na_linha() -> void:
 	assert_false(marker.is_in_fire_line())
 
 
+## A IA só atira sem amigo na linha; o desvio sorteado do fuzil não pode desfazer isso.
+func test_desvio_do_aliado_da_ia_nao_fere_amigo() -> void:
+	var gun: WeaponData = load("res://data/weapon_rifle.tres")
+	var ally: AgentCube = _ally(Vector3(0.6, 0, -5))
+	await wait_physics_frames(2)
+	var shot: AgentShot = _shot()
+	shot.magazine.data = gun
+	shot.shot = gun.shot
+	for driven: bool in [false, true]:
+		_agent.driven = driven
+		ally.damageable.revive(100000.0)
+		for i: int in 150:
+			shot.magazine.rounds = 5
+			shot._fire(Vector3.FORWARD, _aim().cast(Vector3.FORWARD, gun.shot.reach))
+		if driven:
+			assert_lt(ally.damageable.health, 100000.0, "quem joga continua podendo ferir")
+		else:
+			assert_eq(ally.damageable.health, 100000.0)
+
+
 func test_parede_segura_o_tiro() -> void:
 	var d: TrainingDummy = _dummy(Vector3(0, 0, -5))
 	_box(Vector3(0, 0.75, -3), Vector3(4, 1.5, 0.5))

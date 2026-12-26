@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FightData" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/fight_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ally_damage = 0.3
+idle_frames = 240
+idle_aggro = 2.0
+idle_range = 12.0
+loose_frames = 300

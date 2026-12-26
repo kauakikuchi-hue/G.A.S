@@ -27,6 +27,7 @@ const ACTIONS: Array[StringName] = [
 	&"new_recruit",
 	&"give_up",
 	&"mark",
+	&"order_gas",
 ]
 const NO_DEVICE: int = -1
 const DEADZONE: float = 0.25
@@ -35,10 +36,15 @@ static var _main: Pilot
 
 var slot: int = 0
 var device: int = NO_DEVICE
+## Está num painel que usa os números: eles não trocam de agente.
+var busy: bool = false
 
 ## No online, o comando vem daqui, igual em todas as máquinas. Nulo = lê os botões.
 var _frame: PilotFrame
 var _before: int = 0
+## Apertos já usados neste quadro, um bit por ação.
+var _spent: int = 0
+var _spent_at: int = -1
 
 
 ## O comando do dono da tela.
@@ -46,6 +52,14 @@ static func main() -> Pilot:
 	if _main == null:
 		_main = Pilot.new()
 	return _main
+
+
+## Um comando parado, para o corpo de quem está com as mãos ocupadas.
+static func still(new_slot: int) -> Pilot:
+	var pilot: Pilot = Pilot.new()
+	pilot.slot = new_slot
+	pilot.feed(PilotFrame.new())
+	return pilot
 
 
 ## Convidado neste controle, na mesma tela.
@@ -114,9 +128,17 @@ func pressed(base: StringName) -> bool:
 
 
 func just_pressed(base: StringName) -> bool:
+	if _spent & _bit(base) and _spent_at == SimClock.now():
+		return false
 	if _frame:
 		return _frame.bits & ~_before & _bit(base) != 0
 	return Input.is_action_just_pressed(action(base))
+
+
+## Este aperto já serviu para alguma coisa: no resto do quadro ninguém mais o vê.
+func spend(base: StringName) -> void:
+	_spent = _bit(base) | (_spent if _spent_at == SimClock.now() else 0)
+	_spent_at = SimClock.now()
 
 
 func move() -> Vector2:

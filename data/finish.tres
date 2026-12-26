@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FinishData" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/finish_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+reach = 2.0
+cone_deg = 120.0
+frames = 42
+impact_frame = 26
+guard_after = 10
+push_radius = 2.5
+push_speed = 7.0
+push_frames = 20
+shake = 0.5
+hitstop = 8

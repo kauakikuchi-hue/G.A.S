@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ReactionTackle" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_tackle.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_shell.tres" id="2"]
+[ext_resource type="Resource" path="res://data/reactions/attack_tackle.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+attack = ExtResource("3")
+down_frames = 100
+id = &"tackle"
+title = "Encontrão"
+effect = "Esquivar com a casca derruba quem está no caminho."
+power = ExtResource("2")

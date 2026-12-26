@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TacticsData" format=3]
+
+[ext_resource type="Script" path="res://enemies/tactics_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+wander_radius = 1.6
+wander_every = 260
+wander_speed = 1.0
+doze_every = 3
+react_min = 6
+react_max = 24
+pace_spread = 0.06
+open_from = 4.0
+fan_deg = 50.0
+sneak_frames = 150
+wait_frames = 50
+circle_distance = 4.5
+circle_speed = 0.6
+gap_deg = 55.0
+feint_every = 170
+feint_frames = 26
+feint_distance = 2.8
+run_up = 0.9
+screen_distance = 3.0
+screen_speed = 0.5
+flank_distance = 3.2
+flank_speed = 0.85

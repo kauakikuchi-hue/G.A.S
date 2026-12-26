@@ -8,4 +8,5 @@ id = &"mark"
 number = 2
 display_name = "Marcação"
 effect = "O alvo atingido sofre mais dano de todos por 5 s"
+gain = "+{pct} de dano no alvo"
 values = Array[float]([0.15, 0.25, 0.35])

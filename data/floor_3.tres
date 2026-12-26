@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/enemy_villain.tscn" id="2"]
+[ext_resource type="Resource" path="res://data/rooms/bunker.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -13,17 +14,19 @@ mishaps = 2
 modules = Array[StringName]([&"wounded", &"vault"])
 gate = "heroi"
 heal_on_clear = 25.0
-floor_a = Color(0.52, 0.45, 0.42, 1)
-floor_b = Color(0.47, 0.4, 0.38, 1)
-seam = Color(0.18, 0.14, 0.14, 1)
-wall = Color(0.42, 0.37, 0.35, 1)
-wall_top = Color(0.56, 0.49, 0.46, 1)
-band = Color(0.3, 0.2, 0.18, 1)
+floor_a = Color(0.458, 0.422, 0.438, 1)
+floor_b = Color(0.408, 0.376, 0.391, 1)
+seam = Color(0.126, 0.116, 0.121, 1)
+wall = Color(0.323, 0.297, 0.308, 1)
+wall_top = Color(0.395, 0.364, 0.378, 1)
+band = Color(0.17, 0.04, 0.09, 1)
 grime = 0.6
 flesh = 0.6
-ambient = Color(0.66, 0.6, 0.58, 1)
+ambient = Color(0.632, 0.605, 0.617, 1)
 ambient_energy = 0.8
-sun = Color(1, 0.9, 0.84, 1)
+sun = Color(0.95, 0.905, 0.926, 1)
 sun_energy = 0.95
-flesh_color = Color(0.4, 0.27, 0.25, 1)
+flesh_color = Color(0.54, 0.5, 0.54, 1)
 ambience = "flesh"
+rooms = ExtResource("3")
+sign_text = "B3"

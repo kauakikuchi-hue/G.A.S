@@ -9,6 +9,8 @@ const HOLD_FRAMES: int = 24
 const LIFE_FRAMES: int = 300
 ## Folga em volta do ponto para pegar um mutante.
 const GRAB: float = 1.6
+## Marcar segurado com o gás é a ordem de inalar: este aperto não marca mais nada.
+const GAS_ORDER: int = -1000000
 const AHEAD: float = 5.0
 const DANGER_COLOR: Color = Color(1.0, 0.2, 0.14)
 
@@ -36,6 +38,8 @@ func _read(agent: AgentCube) -> void:
 	var slot: int = agent.pilot.slot
 	if agent.pilot.pressed(&"mark"):
 		_held[slot] = _held.get(slot, 0) + 1
+		if slot == 0 and agent.pilot.just_pressed(&"gas"):
+			_held[slot] = GAS_ORDER
 		if _held[slot] == HOLD_FRAMES:
 			put(agent, Kind.DANGER, _spot(agent))
 	else:

@@ -8,4 +8,5 @@ id = &"stealth"
 number = 2
 display_name = "Furtividade"
 effect = "Parado o fogo por 2 s, some; o tiro escondido fere mais"
+gain = "+{pct} de dano escondido"
 values = Array[float]([0.5, 0.9, 1.3])

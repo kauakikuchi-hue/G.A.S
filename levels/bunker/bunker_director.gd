@@ -20,9 +20,13 @@ const ENEMIES: Dictionary[String, PackedScene] = {
 }
 ## Salas abertas antes de o vilão agir.
 const MISHAP_AFTER: int = 3
-const RAISED_HEALTH: float = 0.5
-const HEAVY_DOOR_FRAMES: float = 420.0
+## Um mutante acordado a esta distância segura o balcão da loja.
+const FIGHT_DISTANCE: float = 14.0
+const WINCH: WorkKind = preload("res://data/work/guincho.tres")
 const GATE_VISITORS: int = 4
+## Do meio da saída até a mesa da senha ou o guincho, e até o posto do elevador.
+const GATE_AWAY: float = 3.6
+const POST_AWAY: float = 3.4
 ## Lanterna de cada agente no escuro, em metros; com visão noturna, a maior.
 const LAMP: float = 7.5
 const NIGHT_LAMP: float = 16.0
@@ -32,8 +36,15 @@ const SPOTLIGHT_FRAMES: int = 260
 ## Da queda do último agente até a kill cam.
 const FALL_FRAMES: int = 60
 const LEAVE_FRAMES: int = 100
+## O mesmo tempo depois do Meteoro, que não tem kill cam: dá para ver o que sobrou do mapa.
+const RUIN_FRAMES: int = 205
 ## Do meio da sala até onde a porta fechando já não encosta em ninguém.
 const DOORSTEP: float = 7.0
+## A casa de quem veio atraído pelo rádio: não é de sala nenhuma e não paga moeda.
+const HORDE: Vector2i = Vector2i(-99, -99)
+## Do meio da sala até onde a horda aparece: na sala ao lado ou, com a porta fechada, já dentro.
+const NEXT_DOOR: float = 10.5
+const INSIDE_DOOR: float = 6.0
 const ALARM_COLOR: Color = Color(0.95, 0.2, 0.15)
 
 @export var player_path: NodePath
@@ -51,6 +62,10 @@ var code: Array[int] = [1, 1, 1]
 var boss: EnemyCube
 var fight: FinalFight
 var mishaps: Array[Mishap] = []
+var contract: ContractRun = ContractRun.new()
+## A chamada do herói, que vale para a missão inteira.
+var radio: HeroRadio = HeroRadio.new().setup(self)
+var prizes: RoomPrizes = RoomPrizes.new().setup(self)
 
 var _home: Dictionary[EnemyCube, Vector2i] = {}
 var _cell: Vector2i = Vector2i(-9, -9)
@@ -64,7 +79,14 @@ var _shut: Vector2i = Vector2i(-9, -9)
 var _power: bool = true
 var _lamps: Array[OmniLight3D] = []
 var _last_blow: AttackData.Death = AttackData.Death.BITE
-var _show: KillCam
+## Corpo do mutante que deu o último golpe na equipe; nulo se foi outra coisa.
+var _killer: EnemyStats
+## Placa de quem levou o último golpe.
+var _fallen: String = "1F"
+## A mesa da senha ou o guincho: liga quando o capanga cai.
+var _gate: WorkObject
+var _post: ExitPost
+## Quadros que faltam da cena de morte.
 var _show_left: int = 0
 var _score: Score = Score.new()
 var _fade: ColorRect = ColorRect.new()
@@ -79,18 +101,24 @@ var _fade: ColorRect = ColorRect.new()
 func _ready() -> void:
 	_make_fade()
 	add_child(_score)
+	add_child(contract.setup(self))
 	_add_menu()
 	Session.restore(_player)
 	_grade = GradeTable.load_table().of_tag(_player.tag)
 	_offset = _grade.wave_offset
 	floors = MissionData.for_letter(_grade.letter).floors
 	squad.assemble(_player)
+	squad.strikes.limit = _grade.strikers
 	squad.wiped.connect(_fail)
 	squad.control_changed.connect(_on_control_changed)
 	for agent: AgentCube in squad.members:
 		_add_lamp(agent)
-		agent.damageable.damaged.connect(_remember_blow)
+		agent.damageable.damaged.connect(_remember_blow.bind(agent))
 		agent.damageable.toughness = _grade.damage_taken
+	add_child(radio)
+	radio.listen()
+	radio.called.connect(func(_who: HeroData) -> void: announced.emit("ELES OUVIRAM O RÁDIO"))
+	radio.arrived.connect(_on_hero_arrived)
 	start_floor(clampi(Session.first_floor, 0, floors.size() - 1))
 	Session.first_floor = 0
 
@@ -98,6 +126,7 @@ func _ready() -> void:
 ## Troca de andar: monta o novo e leva a equipe para a entrada dele.
 func start_floor(index: int) -> void:
 	if map:
+		contract.leave_floor()
 		map.queue_free()
 	for enemy: EnemyCube in _home:
 		if is_instance_valid(enemy):
@@ -127,15 +156,24 @@ func start_floor(index: int) -> void:
 	_place_squad()
 	_furnish()
 	map.open_room(plan.start)
+	_begin_dark()
 	_follow_team()
 	_score.set_floor(data.ambience)
 	announced.emit.call_deferred(data.display_name)
 	floor_started.emit(map)
 
 
+## No contrato sem luz o andar 1 já começa no gerador desligado.
+func _begin_dark() -> void:
+	for mishap: Mishap in mishaps:
+		if contract.is_dark(floor_index) and mishap is MishapBlackout:
+			mishap.begin()
+
+
 func _add_menu() -> void:
 	var menu: GameMenu = GameMenu.new()
 	menu.in_mission = true
+	menu.squad = squad
 	menu.quit_mission.connect(_give_up)
 	add_child(menu)
 
@@ -159,7 +197,7 @@ func is_resting() -> bool:
 
 ## Água no chão: parada ou do alagamento.
 func has_water() -> bool:
-	if data_now().wet:
+	if data_now().wet or map.water_level > 0.0:
 		return true
 	for mishap: Mishap in mishaps:
 		if mishap is MishapFlood and mishap.is_running():
@@ -176,6 +214,15 @@ func awake_count() -> int:
 	for enemy: EnemyCube in _home:
 		total += int(not enemy.asleep)
 	return total
+
+
+## Algum mutante acordado perto do jogador, de pé ou caído.
+func _is_fighting() -> bool:
+	for enemy: EnemyCube in _home:
+		var away: float = enemy.global_position.distance_to(squad.player.global_position)
+		if not enemy.asleep and away < FIGHT_DISTANCE:
+			return true
+	return false
 
 
 ## Luz do andar inteiro. Sem ela, cada agente só tem a lanterna.
@@ -205,6 +252,74 @@ func call_reinforcements(count: int) -> void:
 		_spawn(letter, from, spots[i % spots.size()], false)
 
 
+## Gente demais para uma sala: entra por todas as portas abertas ou, na sala trancada, já do lado de
+## dentro delas. Quem vem assim não paga nada.
+func send_horde(count: int, letters: String) -> Array[EnemyCube]:
+	var here: Vector2i = FloorMap.cell_of(squad.player.global_position)
+	var middle: Vector3 = FloorMap.center_of(here)
+	var gates: Array[Vector3] = []
+	for next: Vector2i in plan.neighbors(here) if plan.rooms.has(here) else []:
+		var way: Vector3 = (FloorMap.center_of(next) - middle).normalized()
+		if _is_sealed(here):
+			gates.append(middle + way * INSIDE_DOOR)
+		elif map.is_open(next):
+			gates.append(middle + way * NEXT_DOOR)
+	if gates.is_empty():
+		gates = _far_corners(here)
+	var horde: Array[EnemyCube] = []
+	for i: int in count:
+		var gate: Vector3 = gates[i % gates.size()]
+		var beside: Vector3 = gate + Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * 1.2
+		var letter: String = letters[rng.randi_range(0, letters.length() - 1)]
+		var spot: Vector3 = map.grid.free_spot(gate, beside)
+		horde.append(_spawn(letter, HORDE, spot, false))
+	return horde
+
+
+## O rádio acorda quem dorme na sala da equipe.
+func wake_near() -> void:
+	_wake_room(FloorMap.cell_of(squad.player.global_position))
+
+
+## O vilão ou um capanga acordado e de pé: o que vale o tempo de um herói.
+func has_big_threat() -> bool:
+	return _boss_awake()
+
+
+## Onde o herói pousa: entre a equipe e o que a ameaça.
+func hero_spot() -> Vector3:
+	var here: Vector3 = _on_ground(squad.player.global_position)
+	if not _boss_awake():
+		return map.grid.free_spot(here, here + Shop.SCREEN_DOWN * 3.0)
+	var foe: Vector3 = _on_ground(boss.global_position)
+	var room: float = boss.stats.body_size.x * 0.5 + RadioData.load_data().landing_room
+	var middle: Vector3 = here.lerp(foe, 0.5)
+	if middle.distance_to(foe) >= room:
+		return map.grid.free_spot(here, middle)
+	return _before_boss(here, foe, room)
+
+
+## Com o vilão colado na equipe, o herói sumiria dentro dele: pousa à frente dele na tela, do
+## lado em que o jogador não está. Se a parede não deixa, do lado com mais espaço.
+func _before_boss(here: Vector3, foe: Vector3, room: float) -> Vector3:
+	var side: float = -1.0 if (here - foe).dot(Shop.SCREEN_RIGHT) > 0.0 else 1.0
+	var best: Vector3 = foe
+	for turn: float in [side, -side, 0.0]:
+		var way: Vector3 = (Shop.SCREEN_DOWN + Shop.SCREEN_RIGHT * turn).normalized()
+		var spot: Vector3 = map.grid.free_spot(foe, foe + way * room)
+		if spot.distance_to(foe) > best.distance_to(foe) + 0.01:
+			best = spot
+	return best
+
+
+func _on_ground(point: Vector3) -> Vector3:
+	return Vector3(point.x, 0.0, point.z)
+
+
+func _is_sealed(cell: Vector2i) -> bool:
+	return cell == _shut or (cell == plan.exit and _boss_awake())
+
+
 func _draw_plan(data: FloorData) -> void:
 	var kinds: Array[GDScript] = [
 		MishapBlackout, MishapAlarm, MishapFlood, MishapLocked, MishapGasLeak, MishapCollapse
@@ -212,7 +327,9 @@ func _draw_plan(data: FloorData) -> void:
 	var picked: Array[GDScript] = []
 	while picked.size() < data.mishaps:
 		picked.append(kinds.pop_at(rng.randi_range(0, kinds.size() - 1)))
-	var features: Array[StringName] = []
+	if contract.is_dark(floor_index) and not picked.has(MishapBlackout):
+		picked.append(MishapBlackout)
+	var features: Array[StringName] = contract.features(floor_index)
 	if data.gate == "senha":
 		features.append_array(Clue.FEATURES)
 	var locked: bool = picked.has(MishapLocked)
@@ -230,56 +347,64 @@ func _draw_plan(data: FloorData) -> void:
 
 ## Pistas, módulos e caixas nas salas.
 func _furnish() -> void:
+	var modules: Dictionary[StringName, GDScript] = {
+		&"wounded": ModuleWounded,
+		&"watch": ModuleWatch,
+		&"dark": ModuleDark,
+		&"lasers": ModuleLasers,
+		&"vault": ModuleVault,
+		&"toxic": ModuleToxic,
+	}
 	for i: int in 3:
 		code[i] = rng.randi_range(2, CodePanel.MAX_DIGIT)
 		var room: FloorRoom = plan.room_with(Clue.FEATURES[i])
 		if room == null:
 			continue
 		var clue: Clue = Clue.make(i as Clue.Kind, code[i])
+		if i == Clue.Kind.MARKS:
+			map.look.hang(clue, room, map.room_node(room.cell))
+			continue
 		map.room_node(room.cell).add_child(clue)
 		clue.global_position = map.spots(room.cell, "s")[0]
-		if i == Clue.Kind.MARKS:
-			var corner: Vector3 = FloorMap.center_of(room.cell)
-			clue.global_position = corner + Vector3(-4.6, 0.0, 1.03 - FloorMap.CELL * 0.5)
 	for room: FloorRoom in plan.rooms.values():
 		for spot: Vector3 in map.spots(room.cell, "L"):
 			_add_crate(room.cell, spot)
-		if room.feature == &"wounded":
-			var hurt: ModuleWounded = ModuleWounded.new()
-			hurt.setup(self)
-			_place(hurt, room.cell)
-		elif room.feature == &"watch":
-			var watch: ModuleWatch = ModuleWatch.new()
-			watch.setup(self)
-			_place(watch, room.cell)
-		elif room.feature == &"dark":
-			var dark: ModuleDark = ModuleDark.new()
-			dark.setup(self, room.cell)
-			_place(dark, room.cell)
-			for side: float in [-1.0, 1.0]:
-				_add_crate(room.cell, map.spots(room.cell, "s")[0] + Vector3(side * 2.0, 0.0, 0.0))
-		elif room.feature == &"lasers":
-			var lasers: ModuleLasers = ModuleLasers.new()
-			lasers.setup(self, room.cell)
-			_place(lasers, room.cell)
-			for side: float in [-0.8, 0.8]:
-				_add_crate(room.cell, map.spots(room.cell, "s")[0] + Vector3(side, 0.0, 0.0))
-		elif room.feature == &"vault":
-			var vault: ModuleVault = ModuleVault.new()
-			vault.setup(self)
-			_place(vault, room.cell)
-		elif room.feature == &"toxic":
-			var toxic: ModuleToxic = ModuleToxic.new()
-			toxic.setup(self, room.cell)
-			_place(toxic, room.cell)
+		if modules.has(room.feature):
+			var module: TeamModule = modules[room.feature].new() as TeamModule
+			module.setup(self, room.cell)
+			module.position = map.spots(room.cell, "s")[0]
+			map.room_node(room.cell).add_child(module)
+			for spot: Vector3 in module.crate_spots():
+				_add_crate(room.cell, spot)
 	for mishap: Mishap in mishaps:
+		mishap.furnish()
 		if mishap is MishapLocked:
 			mishap.begin()
+	contract.furnish()
+	_furnish_exit()
 
 
-func _place(node: Node3D, cell: Vector2i) -> void:
-	node.position = map.spots(cell, "s")[0]
-	map.room_node(cell).add_child(node)
+## O que tranca a saída e o posto que chama o elevador, longe de onde o barman monta o balcão.
+func _furnish_exit() -> void:
+	var middle: Vector3 = FloorMap.center_of(plan.exit)
+	var bar: Array[Vector2i] = Shop.ground(middle)
+	_gate = null
+	_post = null
+	match data_now().gate:
+		"senha":
+			var panel: CodePanel = CodePanel.new().setup(code)
+			panel.solved.connect(_open_shop)
+			_gate = panel
+		"porta":
+			var winch: Station = Station.new().setup(squad, WINCH)
+			winch.enabled = false
+			winch.done.connect(_open_shop)
+			_gate = winch
+		_:
+			return
+	_gate.put(map, middle + Shop.SCREEN_RIGHT * GATE_AWAY, bar)
+	_post = ExitPost.new().setup()
+	_post.put(map, middle + Shop.SCREEN_DOWN * POST_AWAY, bar)
 
 
 func _add_crate(cell: Vector2i, spot: Vector3) -> void:
@@ -298,9 +423,14 @@ func _on_room_opened(cell: Vector2i) -> void:
 		_fill_room(plan.rooms[cell])
 	if _opened == MISHAP_AFTER + 1:
 		for mishap: Mishap in mishaps:
-			if not mishap.is_running() and not mishap is MishapLocked:
+			if not mishap.is_running() and not mishap is MishapLocked and not _is_solved(mishap):
 				mishap.begin()
 	_cell = Vector2i(-9, -9)
+
+
+## O apagão do contrato pode já ter sido consertado quando o vilão resolve agir.
+func _is_solved(mishap: Mishap) -> bool:
+	return is_instance_valid(mishap.station) and mishap.station.is_finished()
 
 
 ## Quanto mais fundo a sala e maior o grau, mais difícil o grupo.
@@ -309,7 +439,7 @@ func _fill_room(room: FloorRoom) -> void:
 	var deepest: float = maxf(plan.rooms[plan.exit].depth, 1.0)
 	var last: int = data.groups.size() - 1
 	var level: int = roundi(minf(room.depth / deepest, 1.0) * (last - 2)) + _offset / 2
-	level += rng.randi_range(-1, 1)
+	level += rng.randi_range(-1, 1) + ContractBoard.risk().steps
 	var group: String = data.groups[clampi(level, 0, last)]
 	var spots: Array[Vector3] = map.spots(room.cell, "e")
 	for i: int in group.length():
@@ -340,21 +470,10 @@ func _enlist(enemy: EnemyCube, cell: Vector2i, spot: Vector3, sleeps: bool) -> E
 		enemy.place_asleep(rng.randf() * TAU)
 		enemy.woke.connect(_wake_room.bind(cell))
 	_home[enemy] = cell
-	if enemy is EnemySupporter:
-		(enemy as EnemySupporter).raised.connect(_on_raised.bind(cell))
 	var life: Damageable = enemy.get_node("Damageable")
 	life.revive(life.max_health * _grade.enemy_power)
 	life.died.connect(_on_enemy_died.bind(enemy))
 	return enemy
-
-
-## O Suporte refez um mutante: volta com meia vida e sem dinheiro.
-func _on_raised(scene: PackedScene, spot: Vector3, cell: Vector2i) -> void:
-	var enemy: EnemyCube = scene.instantiate() as EnemyCube
-	enemy.stats = enemy.stats.duplicate() as EnemyStats
-	enemy.stats.money = 0
-	_enlist(enemy, cell, spot, false)
-	enemy.life.health *= RAISED_HEALTH
 
 
 func _wake_room(cell: Vector2i) -> void:
@@ -371,7 +490,6 @@ func _place_boss() -> void:
 	if data.gate == "heroi":
 		fight = FinalFight.new()
 		fight.setup(self, boss as EnemyBoss, plan.exit)
-		fight.hero_arrived.connect(_on_hero_arrived)
 		add_child(fight)
 
 
@@ -385,6 +503,7 @@ func _shut_in(cell: Vector2i) -> void:
 	map.seal_room(cell, true)
 	var gate: Vector3 = _inside(cell)
 	var middle: Vector3 = FloorMap.center_of(cell)
+	contract.gather(gate)
 	for agent: AgentCube in squad.members:
 		if squad.is_lost(agent):
 			continue
@@ -407,13 +526,17 @@ func _inside(cell: Vector2i) -> Vector3:
 
 
 func _boss_awake() -> bool:
-	return is_instance_valid(boss) and boss.is_alive() and not boss.asleep
+	if not is_instance_valid(boss) or boss.asleep:
+		return false
+	return boss.is_alive() or boss.life.is_fallen()
 
 
 func _on_enemy_died(enemy: EnemyCube) -> void:
 	var cell: Vector2i = _home.get(enemy, _cell)
 	_home.erase(enemy)
 	if stage == Stage.LEAVING:
+		return
+	if cell == HORDE:
 		return
 	Coin.drop(self, enemy.global_position, enemy.stats.money, squad.player)
 	if enemy == boss:
@@ -423,10 +546,17 @@ func _on_enemy_died(enemy: EnemyCube) -> void:
 			map.seal_room(cell, false)
 			_shut = Vector2i(-9, -9)
 		_clear_room()
+		prizes.deliver(cell, enemy.global_position)
+
+
+## Vida de volta para a equipe e para a testemunha; sem convênio, a metade.
+func _rest(health: float) -> void:
+	squad.rest(health * ContractBoard.risk().heal)
+	contract.heal(health * ContractBoard.risk().heal)
 
 
 func _clear_room() -> void:
-	squad.rest(data_now().heal_on_clear)
+	_rest(data_now().heal_on_clear)
 	get_tree().call_group(Coin.GROUP, "rush")
 	squad.control.leave_fallen()
 
@@ -441,19 +571,13 @@ func _on_boss_down() -> void:
 	stage = Stage.GATE
 	for mishap: Mishap in mishaps:
 		mishap.finish()
-	match data_now().gate:
-		"senha":
-			var panel: CodePanel = CodePanel.new()
-			_place(panel, plan.exit)
-			panel.setup(squad, code)
-			panel.solved.connect(_open_shop)
-		"porta":
-			var lift: Station = Station.new().setup(squad, 4, HEAVY_DOOR_FRAMES)
-			_place(lift, plan.exit)
-			lift.done.connect(_open_shop)
-			call_reinforcements(GATE_VISITORS)
-		_:
-			_win()
+	if _gate == null:
+		_win()
+		return
+	ReactionOffer.start(self)
+	_gate.set(&"enabled", true)
+	if _gate is Station:
+		call_reinforcements(GATE_VISITORS)
 
 
 func _on_key_taken() -> void:
@@ -465,9 +589,9 @@ func _on_key_taken() -> void:
 ## O elevador abriu: compras antes de descer.
 func _open_shop() -> void:
 	stage = Stage.SHOP
-	squad.rest(REST_HEAL)
+	_rest(REST_HEAL)
 	_shop.global_position = FloorMap.center_of(plan.exit)
-	_shop.open(squad.player, "DESCER", squad.standing())
+	_shop.open(squad.player, ExitPost.KIND.title, squad.standing(), _post)
 
 
 func _on_hero_arrived(data: HeroData) -> void:
@@ -478,13 +602,41 @@ func _on_hero_arrived(data: HeroData) -> void:
 func _win() -> void:
 	won = true
 	_leave_left = LEAVE_FRAMES
-	if fight and fight.hero:
-		_leave_left = SPOTLIGHT_FRAMES
-		fight.hero.celebrate()
-		if _player.camera:
-			squad.player.camera.follow(fight.hero)
-		announced.emit("%s SALVOU O DIA" % fight.hero.data.display_name.to_upper())
+	if radio.hero == null:
+		HeroCredit.applaud(self)
+		_spotlight(false)
+	elif HeroCredit.is_from_team(fight.villain):
+		_dispute_credit()
+	else:
+		_spotlight(true)
 	stage = Stage.LEAVING
+
+
+## O último golpe foi da equipe: antes da tela final, um papel decide quem leva a glória.
+func _dispute_credit() -> void:
+	var credit: HeroCredit = HeroCredit.new().setup(self)
+	add_child(credit)
+	radio.hero.sulk()
+	if squad.player.camera:
+		squad.player.camera.follow(radio.hero)
+	_leave_left = SPOTLIGHT_FRAMES + credit.wait()
+	credit.settled.connect(
+		func(signed: bool) -> void:
+			_spotlight(signed)
+			if not signed:
+				credit.show_team(squad.player.camera)
+	)
+
+
+func _spotlight(on_hero: bool) -> void:
+	_leave_left = SPOTLIGHT_FRAMES
+	if not on_hero:
+		announced.emit("A EQUIPE SALVOU O DIA")
+		return
+	radio.hero.celebrate()
+	if squad.player.camera:
+		squad.player.camera.follow(radio.hero)
+	announced.emit("%s SALVOU O DIA" % radio.hero.data.display_name.to_upper())
 
 
 func _fail() -> void:
@@ -492,38 +644,54 @@ func _fail() -> void:
 		return
 	won = false
 	_shop.close()
-	_leave_left = LEAVE_FRAMES + FALL_FRAMES
-	_show_left = KillCam.FRAMES if Online.on() else 0
+	var wait: int = RUIN_FRAMES if _last_blow == AttackData.Death.METEOR else FALL_FRAMES
+	_leave_left = LEAVE_FRAMES + wait
 	stage = Stage.LEAVING
 
 
-func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3) -> void:
+## A última morte vista de perto, se ela tiver uma cena.
+func _show_death() -> void:
+	var seen: bool = GameSettings.value("kill_cam")
+	# No online a espera é igual para todos, mesmo para quem desligou a cena.
+	if not KillCam.has_scene(_last_blow) or not (seen or Online.on()):
+		return
+	_show_left = KillCam.FRAMES
+	if not seen:
+		return
+	var show: KillCam = KillCam.play(self, _last_blow, _killer, _fallen)
+	if not Online.on():
+		# Sozinho dá para pular.
+		show.finished.connect(func() -> void: _show_left = 0)
+
+
+func _remember_blow(attack: AttackData, _dir: Vector3, _point: Vector3, victim: AgentCube) -> void:
 	_last_blow = attack.death
+	_fallen = victim.tag
+	var enemy: EnemyCube = victim.damageable.last_attacker as EnemyCube
+	_killer = enemy.stats if enemy else null
 
 
 func _physics_process(_delta: float) -> void:
 	if Pilot.main().is_fed() and Pilot.main().just_pressed(&"give_up"):
 		_fail()
 	var team: Array[AgentCube] = squad.standing()
-	map.cut_walls(squad.party.people())
+	map.look.follow(squad.party.people(), squad.party.viewed())
 	if SimClock.now() % 4 == 0:
-		map.watch_doors(team)
+		map.watch_doors(team, contract.walker())
 	_follow_team()
 	match stage:
 		Stage.SHOP:
+			_shop.wait_for_calm(_is_fighting())
 			if not _shop.is_open():
 				start_floor(floor_index + 1)
 				_fade_in()
 		Stage.LEAVING:
-			if is_instance_valid(_show):
-				return
-			# No online a espera é igual para todos, mesmo para quem desligou a cena.
-			if _show_left > 0 and _leave_left == LEAVE_FRAMES:
+			if _show_left > 0:
 				_show_left -= 1
 				return
 			_leave_left -= 1
-			if _leave_left == LEAVE_FRAMES and not won and GameSettings.value("kill_cam"):
-				_show = KillCam.play(self, _last_blow)
+			if _leave_left == LEAVE_FRAMES and not won:
+				_show_death()
 			_fade.color.a = 1.0 - clampf(_leave_left / 40.0, 0.0, 1.0)
 			if _leave_left == 0:
 				squad.control.leave_fallen()
@@ -554,7 +722,7 @@ func _follow_team() -> void:
 func _mood() -> Score.Mood:
 	if stage != Stage.EXPLORE:
 		return Score.Mood.EXPLORE
-	if fight or (is_instance_valid(boss) and boss.is_alive() and not boss.asleep):
+	if fight or _boss_awake():
 		return Score.Mood.FINAL
 	return Score.Mood.FIGHT if awake_count() > 0 else Score.Mood.EXPLORE
 
@@ -628,12 +796,13 @@ func _set_light() -> void:
 	_air.ambient_light_energy = data.ambient_energy if _power else 0.07
 	_sun.light_color = data.sun
 	_sun.light_energy = data.sun_energy if _power else 0.03
+	map.look.set_power(_power)
 	for lamp: OmniLight3D in _lamps:
 		lamp.visible = not _power
 		var owner_agent: AgentCube = lamp.get_parent()
 		var sees: bool = owner_agent.skills.gear == GearData.NIGHT
 		lamp.omni_range = NIGHT_LAMP if sees else LAMP
-		lamp.light_color = Color(0.6, 1.0, 0.65) if sees else Color(1.0, 0.95, 0.85)
+		lamp.light_color = Color(0.82, 0.74, 1.0) if sees else Color(0.97, 0.94, 1.0)
 
 
 func _add_lamp(agent: AgentCube) -> void:

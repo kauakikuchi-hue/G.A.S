@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ReactionTransfusion" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_transfusion.gd" id="1"]
+[ext_resource type="Resource" path="res://data/power_drain.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+radius = 7.0
+id = &"transfusion"
+title = "Transfusão"
+effect = "O colega mais ferido recebe a mesma vida que você suga."
+power = ExtResource("2")

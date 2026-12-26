@@ -111,6 +111,19 @@ func test_queda_espera_o_socorro_ou_morre() -> void:
 	assert_eq(_model.base_animation(), "death")
 
 
+## De joelhos é quem ainda pode ser levantado. Acabou o prazo ou o médico: morto no chão.
+func test_sem_socorro_possivel_deita_morto() -> void:
+	_agent.waits_for_medic = true
+	_agent.down_clock = DownClock.new(load("res://data/squad.tres") as SquadData)
+	_agent.damageable.take_hit(_deadly(), Vector3.RIGHT, Vector3.ZERO)
+	_agent.down_clock.fall()
+	await wait_physics_frames(12)
+	assert_eq(_model.base_animation(), "downed")
+	_agent.down_clock.give_up()
+	await wait_physics_frames(2)
+	assert_eq(_model.base_animation(), "death")
+
+
 func test_dano_da_um_tranco_que_nao_prende() -> void:
 	var hit: AttackData = AttackData.new()
 	hit.damage = 1.0

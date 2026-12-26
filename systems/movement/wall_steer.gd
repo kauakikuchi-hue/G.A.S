@@ -38,6 +38,22 @@ func steer(body: CharacterBody3D, dir: Vector3, distance: float, half_width: flo
 	return (along * _side - normal * 0.25).normalized()
 
 
+## Para fora do perigo: em linha reta, ou, se há móvel ou parede na frente, pelo chão livre. Quem só
+## fugisse em linha reta ficaria empurrando a quina.
+func leave(body: CharacterBody3D, half_width: float) -> Vector3:
+	var here: Vector3 = body.global_position
+	var out: Vector3 = Vector3(here.x - danger.x, 0.0, here.z - danger.z)
+	var away: float = out.length()
+	out = out / away if away > 0.05 else Vector3.RIGHT
+	var left: float = danger_radius - away + half_width
+	if PathGrid.current == null or _is_clear(body, out, left, half_width):
+		return out
+	var next: Vector3 = PathGrid.current.way_out(here, danger, danger_radius)
+	if not next.is_finite():
+		return out
+	return Vector3(next.x - here.x, 0.0, next.z - here.z).normalized()
+
+
 ## Segue o caminho guardado, sempre para o ponto mais longe que dá para alcançar em linha
 ## reta. Só refaz quando o destino muda, senão dois caminhos iguais fazem ir e voltar.
 func _follow_way(body: CharacterBody3D, goal: Vector3, half_width: float) -> Vector3:

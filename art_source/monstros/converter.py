@@ -8,17 +8,58 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+from mathutils.kdtree import KDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import anim_monstro as anim  # noqa: E402
+import heroi  # noqa: E402
 from estilos import STYLES  # noqa: E402
 
 name = sys.argv[-1]
 style = STYLES[name]
 TEXTURE = 1024
+
+
+def graft(rig, meshes, plan):
+    """Perna que a Tripo deixou sem osso: copia a do outro lado, com os pesos espelhados."""
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = rig.data.edit_bones
+    for old, new in plan["bones"]:
+        source, bone = bones[old], bones.new(new)
+        bone.head = source.head * Vector((-1, 1, 1))
+        bone.tail = source.tail * Vector((-1, 1, 1))
+        bone.roll = -source.roll
+        up = source.parent.name
+        bone.parent = bones[dict(plan["bones"]).get(up, up)]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    swap = dict(plan["bones"] + plan["swap"])
+    for obj in meshes:
+        tree = KDTree(len(obj.data.vertices))
+        for vertex in obj.data.vertices:
+            tree.insert(vertex.co, vertex.index)
+        tree.balance()
+        titles = [group.name for group in obj.vertex_groups]
+        weights = [
+            {titles[g.group]: g.weight for g in v.groups if g.weight > 0} for v in obj.data.vertices]
+        for title in swap.values():
+            if title not in obj.vertex_groups:
+                obj.vertex_groups.new(name=title)
+        moved = {old for old, _ in plan["bones"]}
+        for vertex in obj.data.vertices:
+            if vertex.co.x < 0.01:
+                continue
+            _, twin, _ = tree.find(vertex.co * Vector((-1, 1, 1)))
+            share = sum(w for title, w in weights[twin].items() if title in moved)
+            if share < 0.02:
+                continue
+            for title in weights[vertex.index]:
+                obj.vertex_groups[title].remove([vertex.index])
+            for title, weight in weights[twin].items():
+                obj.vertex_groups[swap.get(title, title)].add([vertex.index], weight, "REPLACE")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.render.fps = 60
@@ -42,15 +83,19 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for obj in meshes:
     obj.parent = rig
     obj.name = obj.data.name = name
+if "graft" in style:
+    graft(rig, meshes, style["graft"])
 for image in bpy.data.images:
     if image.size[0] > TEXTURE:
         image.scale(TEXTURE, TEXTURE)
 
-maker = (anim.Biped if style["kind"] == "biped" else anim.Crawler)(rig, style)
+KINDS = {"biped": anim.Biped, "crawler": anim.Crawler, "hero": heroi.Hero}
+maker = KINDS[style["kind"]](rig, style)
 clips = maker.clips()
 for clip, poses in clips.items():
     anim.write(rig, clip, poses)
-print("PRONTO", name, len(clips), "velocidade do passo %.4f" % maker.walk_speed)
+pace = " ".join("%s %.4f" % item for item in maker.steps.items())
+print("PRONTO", name, len(clips), "velocidade do passo", pace)
 for bone in rig.pose.bones:
     bone.matrix_basis = Matrix()
 out = os.path.join(HERE, "..", "..", style["folder"], name + ".glb")

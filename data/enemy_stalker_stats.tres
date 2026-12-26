@@ -3,9 +3,23 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/perseguidor.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_prowl"]
+script = ExtResource("gait")
+clip = &"prowl"
+speed = 1.3548
+whole = true
+
+[sub_resource type="Resource" id="gait_dash"]
+script = ExtResource("gait")
+clip = &"dash"
+speed = 1.9355
+whole = true
+
 [resource]
 script = ExtResource("1")
-max_health = 55.0
+max_health = 23.0
 move_speed = 6.0
 acceleration = 25.0
 sight = 40.0
@@ -20,7 +34,12 @@ money = 12
 mutation = 0
 model = ExtResource("m_body")
 model_scale = 3.1
-model_step = 0.4549
 keep_distance = 7.5
 rest_frames = 200
-model_tint = Color(0.2, 0.22, 0.3, 1)
+model_tint = Color(0.34, 0.4, 0.45, 1)
+executes = true
+lie_back = 1.04
+lie_height = 0.6
+gaits = Array[ExtResource("gait")]([SubResource("gait_prowl"), SubResource("gait_dash")])
+wanders = true
+model_idle = &"lurk"

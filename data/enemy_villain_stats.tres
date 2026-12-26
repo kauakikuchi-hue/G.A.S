@@ -3,9 +3,21 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/vilao.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.4167
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 1.0
+
 [resource]
 script = ExtResource("1")
-max_health = 3200.0
+max_health = 2240.0
 move_speed = 4.8
 acceleration = 22.0
 sight = 40.0
@@ -16,9 +28,13 @@ stagger_frames = 0
 knockback_taken = 0.05
 body_size = Vector3(1.5, 2.9, 1.2)
 body_color = Color(0.22, 0.1, 0.14, 1)
+down_frames = 480
+lie_back = 1.57
+lie_height = 0.95
+rise_health = 0.15
 money = 150
 turn_deg = 220.0
 model = ExtResource("m_body")
 model_scale = 4.8
-model_step = 0.3974
-model_tint = Color(0.8, 0.74, 0.7, 1)
+model_tint = Color(0.82, 0.795, 0.81, 1)
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run")])

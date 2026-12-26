@@ -47,7 +47,7 @@ func _physics_process(_delta: float) -> void:
 		_puffs[i].position.y = 0.4 + 0.15 * sin(_left * 0.05 + i)
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var enemy: EnemyCube = node.get_parent() as EnemyCube
-		if enemy == null or _tried.has(enemy.get_instance_id()) or not enemy.can_mutate():
+		if enemy == null or _tried.has(enemy.get_instance_id()) or not enemy.mutation.can_begin():
 			continue
 		var to: Vector3 = enemy.global_position - global_position
 		if Vector2(to.x, to.z).length() > DATA.cloud_radius:

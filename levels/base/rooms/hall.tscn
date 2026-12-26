@@ -1,0 +1,937 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/base/base_room.gd" id="r1"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/parede_salao.tres" id="r2"]
+[ext_resource type="PackedScene" path="res://levels/base/props/door_frame.glb" id="r3"]
+[ext_resource type="Script" path="res://levels/base/base_door.gd" id="r4"]
+[ext_resource type="PackedScene" path="res://levels/base/props/door_leaf.glb" id="r5"]
+[ext_resource type="Script" path="res://levels/base/trophy_stand.gd" id="r6"]
+[ext_resource type="Resource" path="res://data/trophies/extra.tres" id="r7"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pedestal_big.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://levels/base/props/plaque.glb" id="r9"]
+[ext_resource type="FontFile" path="res://ui/style/gas_heavy.ttf" id="r10"]
+[ext_resource type="Script" path="res://systems/interact/interact_spot.gd" id="r11"]
+[ext_resource type="PackedScene" path="res://levels/base/props/niche.glb" id="r12"]
+[ext_resource type="Resource" path="res://data/trophies/shadow_hunter.tres" id="r13"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pedestal.glb" id="r14"]
+[ext_resource type="Resource" path="res://data/trophies/feast.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/trophies/heavy.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/trophies/deep.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/trophies/digger.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/trophies/overtime.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/trophies/villain.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/trophies/doctor.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/trophies/matriarch.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/trophies/first.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/trophies/alpha.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/trophies/standing.tres" id="r25"]
+[ext_resource type="PackedScene" path="res://levels/base/props/pillar.glb" id="r26"]
+[ext_resource type="PackedScene" path="res://levels/base/props/bench.glb" id="r27"]
+[ext_resource type="PackedScene" path="res://levels/base/props/mop.glb" id="r28"]
+[ext_resource type="ShaderMaterial" path="res://levels/surface/bunker/ferro.tres" id="r29"]
+[ext_resource type="Shader" path="res://levels/surface/bunker/piso.gdshader" id="r30"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/large_floor_tiles_02_cor.jpg" id="r31"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/large_floor_tiles_02_relevo.jpg" id="r32"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_cor.jpg" id="r33"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/metal_plate_02_relevo.jpg" id="r34"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="r35"]
+[ext_resource type="Texture2D" path="res://levels/base/rooms/hall_floor.png" id="r36"]
+
+[sub_resource type="BoxMesh" id="cube"]
+
+[sub_resource type="BoxShape3D" id="s_12_1_3_0_4"]
+size = Vector3(12.1, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_4_7_3_0_4"]
+size = Vector3(4.7, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_10_4"]
+size = Vector3(0.4, 3, 10.4)
+
+[sub_resource type="BoxShape3D" id="s_1_9_3_0_4"]
+size = Vector3(1.9, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_7_2_3_0_4"]
+size = Vector3(7.2, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_3_7"]
+size = Vector3(0.4, 3, 3.7)
+
+[sub_resource type="BoxShape3D" id="ground"]
+size = Vector3(19.4, 1, 10.8)
+
+[sub_resource type="BoxShape3D" id="s_2_6_3_2_6"]
+size = Vector3(2.6, 3, 2.6)
+
+[sub_resource type="BoxShape3D" id="s_1_6_3_0_4"]
+size = Vector3(1.6, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="s_1_22_3_1_22"]
+size = Vector3(1.22, 3, 1.22)
+
+[sub_resource type="BoxShape3D" id="s_0_4_3_0_4"]
+size = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="PlaneMesh" id="floor0"]
+size = Vector2(18.6, 10)
+
+[sub_resource type="ShaderMaterial" id="paint0"]
+shader = ExtResource("r30")
+shader_parameter/skin = ExtResource("r31")
+shader_parameter/relief = ExtResource("r32")
+shader_parameter/plate_skin = ExtResource("r33")
+shader_parameter/plate_relief = ExtResource("r34")
+shader_parameter/stain = ExtResource("r35")
+shader_parameter/marks = ExtResource("r36")
+shader_parameter/size = Vector2(18.6, 10)
+shader_parameter/tint = Color(0.375, 0.365, 0.37, 1)
+shader_parameter/mean = 0.1848
+shader_parameter/tile = 3.6
+shader_parameter/slab = 0
+shader_parameter/rough_base = 0.55
+shader_parameter/grain = 0.5
+shader_parameter/walk_a = Vector4(11.7, 0, 2.6, 10)
+shader_parameter/walk_b = Vector4(14.3, 3.7, 4.3, 2.6)
+
+[node name="Hall" type="Node3D"]
+script = ExtResource("r1")
+size = Vector2(18.6, 10)
+
+[node name="Solid" type="StaticBody3D" parent="."]
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="People" type="Node3D" parent="."]
+
+[node name="WallN" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(12.1, 0, 0, 0, 2.4, 0, 0, 0, 0.4, 5.65, 1.2, -0.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.65, 1.5, -0.2)
+shape = SubResource("s_12_1_3_0_4")
+
+[node name="WallN2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(4.7, 0, 0, 0, 2.4, 0, 0, 0, 0.4, 16.65, 1.2, -0.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block2" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.65, 1.5, -0.2)
+shape = SubResource("s_4_7_3_0_4")
+
+[node name="WallW" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 2.4, 0, 0, 0, 10.4, -0.2, 1.2, 5.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block3" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.5, 5.2)
+shape = SubResource("s_0_4_3_10_4")
+
+[node name="WallS" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1.9, 0, 0, 0, 0.42, 0, 0, 0, 0.4, 0.95, 0.21, 10.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block4" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.5, 10.2)
+shape = SubResource("s_1_9_3_0_4")
+
+[node name="WallS2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(7.2, 0, 0, 0, 0.42, 0, 0, 0, 0.4, 8.1, 0.21, 10.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block5" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 1.5, 10.2)
+shape = SubResource("s_7_2_3_0_4")
+
+[node name="WallS3" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(4.7, 0, 0, 0, 0.42, 0, 0, 0, 0.4, 16.65, 0.21, 10.2)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+
+[node name="Block6" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.65, 1.5, 10.2)
+shape = SubResource("s_4_7_3_0_4")
+
+[node name="WallE" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 0.42, 0, 0, 0, 3.7, 18.8, 0.21, 1.85)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block7" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 1.5, 1.85)
+shape = SubResource("s_0_4_3_3_7")
+
+[node name="WallE2" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(0.4, 0, 0, 0, 0.42, 0, 0, 0, 3.7, 18.8, 0.21, 8.15)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r2")
+cast_shadow = 0
+
+[node name="Block8" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.8, 1.5, 8.15)
+shape = SubResource("s_0_4_3_3_7")
+
+[node name="Ground" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, -0.5, 5)
+shape = SubResource("ground")
+
+[node name="DoorFrame" parent="Look" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -0.2)
+
+[node name="Door" type="Node3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -0.2)
+script = ExtResource("r4")
+
+[node name="Left" parent="Look/Door" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 0)
+
+[node name="Right" parent="Look/Door" instance=ExtResource("r5")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0, 0)
+
+[node name="Extra" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2.15, 0, 2.15)
+script = ExtResource("r6")
+trophy = ExtResource("r7")
+spot = NodePath("../../Spots/Extra")
+
+[node name="Base" parent="Look/Extra" instance=ExtResource("r8")]
+
+[node name="Top" type="Marker3D" parent="Look/Extra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Extra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.62)
+
+[node name="Board" parent="Look/Extra/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Extra/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block9" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 2.15, 1.5, 2.15)
+shape = SubResource("s_2_6_3_2_6")
+
+[node name="Block10" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 3.2955, 1.5, 3.2955)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Extra" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9672, 0, 3.9672)
+script = ExtResource("r11")
+title = "EXTRA"
+objects = [NodePath("../../Look/Extra/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 3.4
+
+[node name="Niche" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, 0.1)
+
+[node name="ShadowHunter" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.75, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r13")
+spot = NodePath("../../Spots/ShadowHunter")
+
+[node name="Base" parent="Look/ShadowHunter" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/ShadowHunter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/ShadowHunter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/ShadowHunter/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/ShadowHunter/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block11" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 4.75, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block12" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 5.3581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="ShadowHunter" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0299, 0, 2.2599)
+script = ExtResource("r11")
+title = "SHADOW_HUNTER"
+objects = [NodePath("../../Look/ShadowHunter/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche2" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.65, 0, 0.1)
+
+[node name="Feast" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.65, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r15")
+spot = NodePath("../../Spots/Feast")
+
+[node name="Base" parent="Look/Feast" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Feast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Feast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Feast/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Feast/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block13" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 6.65, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block14" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 7.2581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Feast" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9299, 0, 2.2599)
+script = ExtResource("r11")
+title = "FEAST"
+objects = [NodePath("../../Look/Feast/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche3" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, 0, 0.1)
+
+[node name="Heavy" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.55, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r16")
+spot = NodePath("../../Spots/Heavy")
+
+[node name="Base" parent="Look/Heavy" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Heavy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Heavy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Heavy/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Heavy/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block15" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.55, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block16" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 9.1581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Heavy" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8299, 0, 2.2599)
+script = ExtResource("r11")
+title = "HEAVY"
+objects = [NodePath("../../Look/Heavy/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche4" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45, 0, 0.1)
+
+[node name="Deep" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.45, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r17")
+spot = NodePath("../../Spots/Deep")
+
+[node name="Base" parent="Look/Deep" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Deep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Deep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Deep/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Deep/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block17" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.45, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block18" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 11.0581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Deep" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7299, 0, 2.2599)
+script = ExtResource("r11")
+title = "DEEP"
+objects = [NodePath("../../Look/Deep/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche5" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 0, 0.1)
+
+[node name="Digger" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 15.35, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r18")
+spot = NodePath("../../Spots/Digger")
+
+[node name="Base" parent="Look/Digger" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Digger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Digger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Digger/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Digger/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block19" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 15.35, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block20" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 15.9581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Digger" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6299, 0, 2.2599)
+script = ExtResource("r11")
+title = "DIGGER"
+objects = [NodePath("../../Look/Digger/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche6" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.25, 0, 0.1)
+
+[node name="Overtime" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 17.25, 0, 0.98)
+script = ExtResource("r6")
+trophy = ExtResource("r19")
+spot = NodePath("../../Spots/Overtime")
+
+[node name="Base" parent="Look/Overtime" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Overtime"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Overtime"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Overtime/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Overtime/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block21" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 17.25, 1.5, 0.98)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block22" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 17.8581, 1.5, 1.5881)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Overtime" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5299, 0, 2.2599)
+script = ExtResource("r11")
+title = "OVERTIME"
+objects = [NodePath("../../Look/Overtime/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Villain" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 5.2, 0, 7.35)
+script = ExtResource("r6")
+trophy = ExtResource("r20")
+spot = NodePath("../../Spots/Villain")
+
+[node name="Base" parent="Look/Villain" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Villain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Villain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Villain/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Villain/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block23" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 5.2, 1.5, 7.35)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block24" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 5.8081, 1.5, 7.9581)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Villain" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4799, 0, 8.6299)
+script = ExtResource("r11")
+title = "VILLAIN"
+objects = [NodePath("../../Look/Villain/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Doctor" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 7.5, 0, 7.35)
+script = ExtResource("r6")
+trophy = ExtResource("r21")
+spot = NodePath("../../Spots/Doctor")
+
+[node name="Base" parent="Look/Doctor" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Doctor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Doctor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Doctor/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Doctor/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block25" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 7.5, 1.5, 7.35)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block26" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 8.1081, 1.5, 7.9581)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Doctor" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7799, 0, 8.6299)
+script = ExtResource("r11")
+title = "DOCTOR"
+objects = [NodePath("../../Look/Doctor/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Matriarch" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 9.8, 0, 7.35)
+script = ExtResource("r6")
+trophy = ExtResource("r22")
+spot = NodePath("../../Spots/Matriarch")
+
+[node name="Base" parent="Look/Matriarch" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Matriarch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Matriarch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Matriarch/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Matriarch/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block27" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 9.8, 1.5, 7.35)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block28" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 10.4081, 1.5, 7.9581)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Matriarch" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0799, 0, 8.6299)
+script = ExtResource("r11")
+title = "MATRIARCH"
+objects = [NodePath("../../Look/Matriarch/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche7" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.1, 0, 4.4)
+
+[node name="First" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 0, 4.4)
+script = ExtResource("r6")
+trophy = ExtResource("r23")
+spot = NodePath("../../Spots/First")
+
+[node name="Base" parent="Look/First" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/First"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/First/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/First/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block29" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 1.5, 4.4)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block30" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 1.5881, 1.5, 5.0081)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="First" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2599, 0, 5.6799)
+script = ExtResource("r11")
+title = "FIRST"
+objects = [NodePath("../../Look/First/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche8" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.1, 0, 6.3)
+
+[node name="Alpha" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 0, 6.3)
+script = ExtResource("r6")
+trophy = ExtResource("r24")
+spot = NodePath("../../Spots/Alpha")
+
+[node name="Base" parent="Look/Alpha" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Alpha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Alpha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Alpha/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Alpha/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block31" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 1.5, 6.3)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block32" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 1.5881, 1.5, 6.9081)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Alpha" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2599, 0, 7.5799)
+script = ExtResource("r11")
+title = "ALPHA"
+objects = [NodePath("../../Look/Alpha/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Niche9" parent="Look" instance=ExtResource("r12")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.1, 0, 8.2)
+
+[node name="Standing" type="Node3D" parent="Look" node_paths=PackedStringArray("spot")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 0, 8.2)
+script = ExtResource("r6")
+trophy = ExtResource("r25")
+spot = NodePath("../../Spots/Standing")
+
+[node name="Base" parent="Look/Standing" instance=ExtResource("r14")]
+
+[node name="Top" type="Marker3D" parent="Look/Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+
+[node name="Plate" type="Node3D" parent="Look/Standing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.86)
+
+[node name="Board" parent="Look/Standing/Plate" instance=ExtResource("r9")]
+
+[node name="Words" type="Label3D" parent="Look/Standing/Plate"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 0.42, 0.045)
+pixel_size = 0.0019
+outline_size = 0
+font_size = 128
+line_spacing = -34
+text = "0/0"
+font = ExtResource("r10")
+
+[node name="Block33" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 0.98, 1.5, 8.2)
+shape = SubResource("s_1_22_3_1_22")
+
+[node name="Block34" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 1.5881, 1.5, 8.8081)
+shape = SubResource("s_1_6_3_0_4")
+
+[node name="Standing" type="Marker3D" parent="Spots" node_paths=PackedStringArray("objects")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2599, 0, 9.4799)
+script = ExtResource("r11")
+title = "STANDING"
+objects = [NodePath("../../Look/Standing/Top")]
+for_guests = true
+reach = 1.05
+prompt_height = 2.35
+
+[node name="Pillar" parent="Look" instance=ExtResource("r26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, 0.16)
+
+[node name="Pillar2" parent="Look" instance=ExtResource("r26")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.16, 0, 3.2)
+
+[node name="Bench" parent="Look" instance=ExtResource("r27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 0, 8.4)
+
+[node name="Block35" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 1.5, 8.4)
+shape = SubResource("s_1_9_3_0_4")
+
+[node name="Mop" parent="Look" instance=ExtResource("r28")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 18.05, 0, 9.1)
+
+[node name="Block36" type="CollisionShape3D" parent="Solid"]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 18.05, 1.5, 9.1)
+shape = SubResource("s_0_4_3_0_4")
+
+[node name="Sign" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1.554, 0, 0, 0, 0.54, 0, 0, 0, 0.14, 13, 2.72, -0.02)
+mesh = SubResource("cube")
+surface_material_override/0 = ExtResource("r29")
+
+[node name="Text" type="Label3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.72, 0.065)
+pixel_size = 0.0037
+modulate = Color(1, 0.86, 0.66, 1)
+outline_size = 0
+text = "SAÍDA"
+font = ExtResource("r10")
+font_size = 128
+
+[node name="LampPeople" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 3.3, 2.6)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 2.325
+light_specular = 0.4
+omni_range = 5.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 3.3, 2.6)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 2.6
+light_specular = 0.4
+omni_range = 5.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople2" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 2.7, 1.7)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.5202
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp2" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 2.7, 1.7)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.7
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople3" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.7, 1.7)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.5202
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp3" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.7, 1.7)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.7
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople4" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 2.7, 1.7)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.5202
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp4" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 2.7, 1.7)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.7
+light_specular = 0.4
+omni_range = 4.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople5" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.2, 8.4)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.8779
+light_specular = 0.4
+omni_range = 5.4
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp5" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.2, 8.4)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 2.1
+light_specular = 0.4
+omni_range = 5.4
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople6" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.9, 6.8)
+light_color = Color(1, 0.9849, 0.9672, 1)
+light_energy = 1.6991
+light_specular = 0.4
+omni_range = 4.6
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp6" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.9, 6.8)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 1.9
+light_specular = 0.4
+omni_range = 4.6
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="LampPeople7" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3, 6.2)
+light_color = Color(1, 0.9448, 0.8982, 1)
+light_energy = 1.0649
+light_specular = 0.4
+omni_range = 5.2
+omni_attenuation = 1.1
+light_cull_mask = 9
+
+[node name="Lamp7" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3, 6.2)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 1.5
+light_specular = 0.4
+omni_range = 5.2
+omni_attenuation = 1.1
+light_cull_mask = 2
+
+[node name="Floor" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 5)
+mesh = SubResource("floor0")
+surface_material_override/0 = SubResource("paint0")
+cast_shadow = 0

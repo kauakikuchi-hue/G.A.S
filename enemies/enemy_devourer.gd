@@ -7,7 +7,6 @@ const TEETH_COLOR: Color = Color(0.93, 0.9, 0.8)
 const BITE_GAP: float = 0.7
 ## Empurrada para longe disto, a presa escapa.
 const MEAL_REACH: float = 4.0
-const FINISH: float = 99999.0
 
 @export var data: DevourerData
 
@@ -43,35 +42,47 @@ func is_eating() -> bool:
 	return _meal_left >= 0
 
 
-## Mutante ferido mais perto.
+## O caído mais perto; sem caído, o ferido mais perto.
 func _find_prey() -> EnemyCube:
 	var best: EnemyCube = null
 	var best_dist: float = data.smell
+	var best_fallen: bool = false
 	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
 		var life: Damageable = node as Damageable
 		var enemy: EnemyCube = node.get_parent() as EnemyCube
-		if enemy == null or enemy == self or not life.is_alive() or enemy is EnemyDevourer:
+		if enemy == null or enemy == self or enemy is EnemyDevourer:
 			continue
-		if life.health > life.max_health * data.hungry_below or enemy.mutation.is_roaring():
+		var fallen: bool = enemy.life.is_fallen() and not enemy.fall.held
+		if not fallen and not (life.is_alive() and _is_weak(enemy)):
 			continue
 		var dist: float = global_position.distance_to(enemy.global_position)
-		if dist < best_dist:
+		if dist > data.smell or (best_fallen and not fallen):
+			continue
+		if dist < best_dist or (fallen and not best_fallen):
 			best = enemy
 			best_dist = dist
+			best_fallen = fallen
 	return best
+
+
+func _is_weak(enemy: EnemyCube) -> bool:
+	var life_left: float = enemy.life.health / enemy.life.max_health
+	return life_left <= data.hungry_below and not enemy.mutation.is_roaring()
 
 
 func _begin_meal(prey: EnemyCube) -> void:
 	_prey = prey
 	_meal_left = data.meal_frames
 	prey.stun(data.meal_frames + 10)
+	prey.fall.paused = true
 	Sfx.dress(_sfx_warn, &"tear", -8.0)
 	_sfx_warn.play()
 
 
-## Mastiga até o fim. Se a equipe matar a presa antes, ele fica sem nada.
+## Mastiga até o fim. Se alguém finalizar a presa antes, ele fica sem nada.
 func _chew() -> void:
-	var lost: bool = not is_instance_valid(_prey) or not _prey.is_alive()
+	var lost: bool = not is_instance_valid(_prey)
+	lost = lost or not (_prey.is_alive() or _prey.life.is_fallen())
 	if lost or global_position.distance_to(_prey.global_position) > MEAL_REACH:
 		_drop_prey()
 		return
@@ -89,7 +100,8 @@ func _chew() -> void:
 func _drop_prey() -> void:
 	if not is_eating():
 		return
-	if is_instance_valid(_prey) and _prey.is_alive():
+	if is_instance_valid(_prey):
+		_prey.fall.paused = false
 		_prey.stun(1)
 	_prey = null
 	_meal_left = -1
@@ -99,9 +111,6 @@ func _drop_prey() -> void:
 
 func _swallow() -> void:
 	var eaten: EnemyStats = _prey.stats
-	var bite: AttackData = AttackData.new()
-	bite.damage = FINISH
-	bite.hitstop_frames = 0
 	# O dinheiro da presa fica com ele.
 	_prey.stats = eaten.duplicate() as EnemyStats
 	_prey.stats.money = 0
@@ -113,7 +122,7 @@ func _swallow() -> void:
 	stats.money += roundi(eaten.money * data.money_gain)
 	_copy_trait(eaten)
 	_grow(eaten.max_health * data.health_gain)
-	(prey.get_node("Damageable") as Damageable).take_hit(bite, Vector3.ZERO, prey.global_position)
+	prey.life.finish()
 	if _meals >= data.meals_to_boss:
 		mutation.unstoppable = true
 		mutate()
@@ -152,7 +161,7 @@ func _refresh_body() -> void:
 	GasFx.ring(get_parent(), global_position, 2.0, SPARK_COLOR)
 
 
-func _on_died() -> void:
+func _let_go() -> void:
 	_drop_prey()
 	super()
 
@@ -215,6 +224,8 @@ func _on_mutated() -> void:
 	stats.knockback_taken = 0.1
 	stats.move_speed = maxf(stats.move_speed, data.boss_speed)
 	stats.money += data.boss_money
+	stats.down_frames = data.boss_down_frames
+	stats.rise_health = data.boss_rise_health
 	stats.body_size *= data.growth
 	_damageable.revive(data.boss_health)
 	_refresh_body()

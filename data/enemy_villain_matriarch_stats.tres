@@ -3,9 +3,21 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/matriarca.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.5882
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 1.5294
+
 [resource]
 script = ExtResource("1")
-max_health = 4400.0
+max_health = 3080.0
 move_speed = 5.2
 acceleration = 22.0
 sight = 40.0
@@ -16,9 +28,13 @@ stagger_frames = 0
 knockback_taken = 0.05
 body_size = Vector3(1.2, 3, 1.1)
 body_color = Color(0.28, 0.12, 0.26, 1)
+down_frames = 480
+lie_back = 1.89
+lie_height = 1.0
+rise_health = 0.15
 money = 200
 turn_deg = 220.0
 model = ExtResource("m_body")
 model_scale = 3.4
-model_step = 0.8337
-model_tint = Color(0.8, 0.74, 0.7, 1)
+model_tint = Color(0.82, 0.795, 0.81, 1)
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run")])

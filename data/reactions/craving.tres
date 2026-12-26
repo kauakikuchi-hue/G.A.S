@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ReactionCraving" format=3]
+
+[ext_resource type="Script" path="res://systems/gas/reactions/reaction_craving.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+radius = 6.0
+gain_frames = 60
+limit = 2.0
+id = &"craving"
+title = "Vício"
+effect = "Cada morto por perto dá mais 1 segundo de gás."

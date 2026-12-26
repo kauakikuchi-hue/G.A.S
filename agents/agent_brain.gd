@@ -7,6 +7,15 @@ const THINK_FRAMES: int = 12
 const PERSONAL_SPACE: float = 1.3
 ## Folga em volta do perigo marcado no chão.
 const HAZARD_EDGE: float = 0.7
+## Quanto do caminho tem que ser para o lado para seguir por ele na beirada do perigo.
+const RING_SLIDE: float = 0.3
+## Meia largura do corpo, com folga, para ver se um caminho está livre.
+const BODY: float = 0.45
+## Quanto o mutante já segurado parece mais perto, e quanto pesa um escudo virado para cá.
+const HOLD_GRIP: float = 0.6
+const BLOCKED_COST: float = 6.0
+## Até onde o robô das simulações vai atrás de um caído.
+const FINISH_RANGE: float = 9.0
 
 var data: BrainData
 ## Joga também pelo agente do jogador (simulação de missão).
@@ -16,11 +25,15 @@ var errand: Vector3 = Vector3.INF
 
 var _squad: Squad
 var _target: Damageable
+## O mutante que este aliado segura.
+var _held: EnemyCube
 var _think: int = 0
 var _pause: int = 0
 var _formation_wait: int = 0
 var _burst: int = 0
 var _error: float = 0.0
+## Pisou no perigo e ainda está saindo dele.
+var _leaving: bool = false
 ## Lado por onde contorna o perigo; 0 = ainda não escolheu.
 var _ring_side: float = 0.0
 var _strafe: float = 1.0
@@ -50,7 +63,7 @@ func _physics_process(_delta: float) -> void:
 	if _is_controlled() and not plays_for_player:
 		return
 	_agent.move_intent = Vector3.ZERO
-	if _agent.is_down():
+	if _agent.is_down() or _agent.finish.is_active():
 		return
 	_think -= 1
 	if _think <= 0:
@@ -62,7 +75,8 @@ func _physics_process(_delta: float) -> void:
 	_steer.danger_radius = (
 		_squad.hazard_radius + HAZARD_EDGE if _squad.hazard_radius > 0.0 else 0.0
 	)
-	_use_ability()
+	if not _agent.on_radio:
+		_use_ability()
 	var left: int = _find_threat()
 	var goal: Vector3 = _escape(left) if left >= 0 else _travel()
 	goal = _around_hazard(goal)
@@ -70,7 +84,7 @@ func _physics_process(_delta: float) -> void:
 	if left >= 0 or _is_controlled() or not _squad.duties.has(_agent.number()):
 		goal += _spread_out()
 	_agent.move_intent = goal.limit_length(1.0)
-	_shoot(left >= 0)
+	_shoot(left >= 0 or _agent.on_radio)
 
 
 ## Dentro do perigo marcado no chão, sai dele; na beirada, contorna em vez de atravessar.
@@ -79,17 +93,26 @@ func _around_hazard(goal: Vector3) -> Vector3:
 	out.y = 0.0
 	var away: float = out.length()
 	if _squad.hazard_radius <= 0.0 or away > _squad.hazard_radius + HAZARD_EDGE:
+		_leaving = false
 		if away > _squad.hazard_radius + HAZARD_EDGE * 2.0:
 			_ring_side = 0.0
 		return goal
 	out = out / away if away > 0.05 else Vector3.RIGHT
-	if away <= _squad.hazard_radius + 0.2:
-		return out
+	# Quem entrou só volta ao que fazia depois de sair por inteiro: senão, na divisa, a fuga e o
+	# caminho se revezam e ninguém sai do lugar.
+	_leaving = _leaving or away <= _squad.hazard_radius + 0.2
+	if _leaving:
+		return _steer.leave(_agent, BODY)
 	var tangent: Vector3 = out.cross(Vector3.UP)
 	var inward: float = goal.dot(out)
 	if inward >= 0.0:
 		return goal
-	# Um lado só até sair da beirada: trocar no meio faz ir e voltar.
+	# O caminho já desvia do perigo: basta tirar dele o que entraria. Dar a volta por conta própria
+	# levava para o lado errado e prendia no móvel.
+	var along: Vector3 = goal - out * inward
+	if along.length() > goal.length() * RING_SLIDE:
+		return along.normalized() * goal.length()
+	# Quem só queria entrar contorna, por um lado só: trocar no meio faz ir e voltar.
 	if _ring_side == 0.0:
 		_ring_side = 1.0 if goal.dot(tangent) >= 0.0 else -1.0
 	elif _agent.is_on_wall() and SimClock.now() % 40 == 0:
@@ -101,20 +124,76 @@ func _is_controlled() -> bool:
 	return _squad.player == _agent or _agent.is_player
 
 
-## O alvo da ordem primeiro; preso, quem o prendeu. Sem ordem, fica no mesmo até ele cair
-## ou se esconder.
+## O alvo da ordem primeiro; depois, quem finaliza um colega; preso, quem o prendeu. Sem
+## nada disso, segura um mutante só dele; sobrando, ajuda no mais perto do jogador.
 func _choose_target() -> Damageable:
 	var marked: Damageable = _squad.orders.target
 	if marked and is_instance_valid(marked) and marked.is_alive():
+		_hold(null)
 		return marked
+	var killer: EnemyCube = Execution.killer_of(_squad.members)
+	if killer and killer.is_alive() and _aim.can_see(killer):
+		return killer.life
 	var captor: EnemyCube = _agent.bind.captor()
 	if captor and _aim.can_see(captor):
 		return captor.get_node("Damageable") as Damageable
+	if not _agent.driven:
+		_hold(_pick_to_hold())
+		return _held.life if _held else _nearest_to_player()
 	if is_instance_valid(_target) and _target.is_alive() and _aim.can_see(_target.body()):
 		if not _target.blocks(_target.body().global_position - _agent.global_position):
 			return _target
 	var body: Node3D = _aim.find_target()
 	return body.get_node("Damageable") as Damageable if body else null
+
+
+func _hold(enemy: EnemyCube) -> void:
+	if _held != enemy and is_instance_valid(_held) and _held.hold.ally == _agent:
+		_held.hold.ally = null
+	_held = enemy
+	if _held:
+		_held.hold.ally = _agent
+
+
+## O mutante livre mais perto; o que já segura conta como mais perto, para não trocar à toa.
+func _pick_to_hold() -> EnemyCube:
+	var best: EnemyCube = null
+	var best_score: float = INF
+	for enemy: EnemyCube in _foes():
+		if not enemy.hold.may_take(enemy, _agent):
+			continue
+		var to: Vector3 = enemy.global_position - _agent.global_position
+		var score: float = to.length() * (HOLD_GRIP if enemy == _held else 1.0)
+		if enemy.life.blocks(to):
+			score += BLOCKED_COST
+		if score < best_score:
+			best = enemy
+			best_score = score
+	return best
+
+
+func _nearest_to_player() -> Damageable:
+	var best: EnemyCube = null
+	var best_dist: float = INF
+	for enemy: EnemyCube in _foes():
+		var dist: float = enemy.global_position.distance_to(_squad.player.global_position)
+		if dist < best_dist:
+			best = enemy
+			best_dist = dist
+	if best:
+		return best.life
+	var body: Node3D = _aim.find_target()
+	return body.get_node("Damageable") as Damageable if body else null
+
+
+## Mutantes de pé que dá para acertar daqui.
+func _foes() -> Array[EnemyCube]:
+	var found: Array[EnemyCube] = []
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var enemy: EnemyCube = node.get_parent() as EnemyCube
+		if enemy and enemy.is_alive() and _aim.can_see(enemy):
+			found.append(enemy)
+	return found
 
 
 ## Quadros até o golpe mais próximo que vai acertar este agente; -1 se não há perigo.
@@ -138,8 +217,9 @@ func _find_threat() -> int:
 ## O 5 cura quem precisa; o 1 escolhe a formação pelo momento.
 func _use_ability() -> void:
 	if _agent.number() == Squad.MEDIC:
-		if _think == THINK_FRAMES and _ability().most_wounded(_squad.data.ai_heal_below):
-			_ability().request()
+		if _think == THINK_FRAMES and _ability().readiness() >= 1.0:
+			if _ability().most_wounded(_squad.data.ai_heal_below) or _may_throw_flask():
+				_ability().request()
 		return
 	if _think == THINK_FRAMES and _ability().has_wait() and _should_use():
 		_ability().request()
@@ -168,10 +248,14 @@ func _should_use() -> bool:
 		return _agent.global_position.distance_to(spot) < 7.0
 	if own.value(&"grenade") <= 0.0:
 		return false
-	for other: AgentCube in _squad.standing():
-		if other.global_position.distance_to(spot) < Grenade.RADIUS + 1.2:
-			return false
+	if not SkillActions.is_clear(_squad.standing(), spot, Grenade.RADIUS + 1.2):
+		return false
 	return _agent.global_position.distance_to(spot) <= SkillActions.THROW_RANGE
+
+
+## O 5 guarda a cura se alguém já perdeu um pouco: o frasco usa a mesma espera.
+func _may_throw_flask() -> bool:
+	return _target != null and _squad.average_health() > 0.9 and _ability().flask_is_safe()
 
 
 func _ability() -> AgentAbility:
@@ -194,13 +278,11 @@ func _travel() -> Vector3:
 	if fallen:
 		_busy_reviving = here.distance_to(fallen.global_position) < 3.0
 		return _go_to(fallen.global_position, 1.0)
-	var spot: Vector3 = _squad.slot_spot(_agent)
-	if not _is_controlled() and _squad.duties.has(_agent.number()):
-		return _go_to(_squad.duties[_agent.number()], 0.4)
 	if _is_controlled():
-		if _target == null and errand.is_finite():
-			return _go_to(errand, 0.5)
-		return _fight_position(here, true) if _target else Vector3.ZERO
+		return _play_errand(here)
+	var spot: Vector3 = _squad.slot_spot(_agent)
+	if _squad.duties.has(_agent.number()):
+		return _go_to(_squad.duties[_agent.number()], 0.4)
 	var away: float = here.distance_to(spot)
 	if away > _squad.orders.leash():
 		_returning = true
@@ -209,6 +291,42 @@ func _travel() -> Vector3:
 	if _target == null or _returning:
 		return _go_to(spot, 0.5)
 	return _fight_position(here, _squad.orders.chases())
+
+
+## Simulação: finaliza quem caiu, luta e, sem luta, segue com a tarefa.
+func _play_errand(here: Vector3) -> Vector3:
+	var prey: EnemyCube = _nearest_fallen(here)
+	if prey:
+		return _go_finish(prey)
+	if _target == null and errand.is_finite():
+		return _go_to(errand, 0.5)
+	return _fight_position(here, true) if _target else Vector3.ZERO
+
+
+## O caído à vista que dá tempo de finalizar antes de levantar.
+func _nearest_fallen(here: Vector3) -> EnemyCube:
+	var best: EnemyCube = null
+	var best_dist: float = FINISH_RANGE
+	for node: Node in get_tree().get_nodes_in_group(Damageable.GROUP):
+		var enemy: EnemyCube = node.get_parent() as EnemyCube
+		if enemy == null or not enemy.life.is_fallen() or enemy.fall.held:
+			continue
+		var dist: float = here.distance_to(enemy.global_position)
+		var walk: float = dist / _agent.stats.move_speed * Engine.physics_ticks_per_second
+		if dist < best_dist and walk < enemy.fall.left and _aim.can_see(enemy):
+			best = enemy
+			best_dist = dist
+	return best
+
+
+func _go_finish(prey: EnemyCube) -> Vector3:
+	var to: Vector3 = prey.global_position - _agent.global_position
+	to.y = 0.0
+	if to.length() < AgentFinish.DATA.reach and not _agent.is_busy():
+		_aim.forced_direction = to.normalized()
+		if _agent.finish.try_start():
+			return Vector3.ZERO
+	return _go_to(prey.global_position, 0.6)
 
 
 ## Perto demais recua, e anda de lado se a linha de tiro está tapada. Só vai até um alvo
@@ -229,7 +347,7 @@ func _fight_position(here: Vector3, chase: bool) -> Vector3:
 	if dist < wanted - 1.5 and _aim.can_see(_target.body()):
 		return (side * 0.7 - dir).normalized()
 	if chase and (dist > wanted + 1.0 or not _aim.can_see(_target.body())):
-		return _steer.steer(_agent, dir, dist, 0.45)
+		return _steer.steer(_agent, dir, dist, BODY)
 	return side * 0.7 if _ally_in_line(dir) else Vector3.ZERO
 
 
@@ -238,7 +356,7 @@ func _go_to(spot: Vector3, near: float) -> Vector3:
 	to.y = 0.0
 	if to.length() <= near:
 		return Vector3.ZERO
-	return _steer.steer(_agent, to.normalized(), to.length(), 0.45)
+	return _steer.steer(_agent, to.normalized(), to.length(), BODY)
 
 
 ## Ninguém da equipe se empilha.

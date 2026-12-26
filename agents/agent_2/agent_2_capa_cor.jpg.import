@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqwf8aytlw2i0"
-path="res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.ctex"
+path.bptc="res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.bptc.ctex"
+path.astc="res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "858e80a71779a231c088305c3c6d0279"
+"md5": "816313c29f3b8c08c4e7595d2b1b1716"
 }
 
 [deps]
 
 source_file="res://agents/agent_2/agent_2_capa_cor.jpg"
-dest_files=["res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.ctex"]
+dest_files=["res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.bptc.ctex", "res://.godot/imported/agent_2_capa_cor.jpg-72db37eee6a592a7ad4e3032f6ec4baa.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

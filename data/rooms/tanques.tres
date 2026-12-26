@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_chapa.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/tanque_registro.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/tanque_escada.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/registro.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/quadro_eletrico.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ralo.glb" id="7"]
+
+[resource]
+script = ExtResource("1")
+title = "TANQUES"
+tone = Color(0.45, 0.95, 0.78, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"#2x2": [ExtResource("3"), ExtResource("4")]
+})
+gear = Array[PackedScene]([ExtResource("5"), ExtResource("6")])
+middle = ExtResource("7")

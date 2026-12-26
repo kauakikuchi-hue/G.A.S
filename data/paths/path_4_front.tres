@@ -8,4 +8,5 @@ id = &"front"
 number = 4
 display_name = "Linha de frente"
 effect = "Mais vida, e os inimigos preferem você"
+gain = "+{n} de vida"
 values = Array[float]([20.0, 35.0, 50.0])

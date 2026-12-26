@@ -3,10 +3,22 @@
 [ext_resource type="Script" path="res://enemies/enemy_stats.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/models/controlador.glb" id="m_body"]
 
+[ext_resource type="Script" path="res://enemies/gait_data.gd" id="gait"]
+
+[sub_resource type="Resource" id="gait_walk"]
+script = ExtResource("gait")
+clip = &"walk"
+speed = 0.4074
+
+[sub_resource type="Resource" id="gait_run"]
+script = ExtResource("gait")
+clip = &"run"
+speed = 1.037
+
 [resource]
 script = ExtResource("1")
-max_health = 70.0
-move_speed = 3.4
+max_health = 29.0
+move_speed = 2.8
 acceleration = 25.0
 sight = 40.0
 attack_distance = 9.0
@@ -23,5 +35,8 @@ hold_frames = 210
 mutation = 5
 model = ExtResource("m_body")
 model_scale = 2.7
-model_step = 0.4683
 model_strike = &"cast"
+lie_back = 1.21
+lie_height = 1.2
+gaits = Array[ExtResource("gait")]([SubResource("gait_walk"), SubResource("gait_run")])
+wanders = true

@@ -41,6 +41,14 @@ func learn(path: SkillPath) -> bool:
 	return true
 
 
+## Ganha um nível sem pagar. Sem caminho, ou com ele cheio, vira um ponto.
+func receive(path: SkillPath) -> void:
+	if path == null or level(path.id) >= path.values.size():
+		points += 1
+	else:
+		_levels[path.id] = level(path.id) + 1
+
+
 func to_data() -> Dictionary:
 	var levels: Dictionary = {}
 	for id: StringName in _levels:

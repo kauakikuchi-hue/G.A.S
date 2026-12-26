@@ -6,7 +6,7 @@ const SUPPLY_RADIUS: float = 5.0
 const SHOCK_RANGE: float = 10.0
 const SHOCK_RADIUS: float = 3.5
 const THROW_RANGE: float = 8.0
-const TECH: Color = Color(0.55, 0.85, 1.0, 0.8)
+const TECH: Color = Color(0.66, 0.84, 1.0, 0.8)
 
 
 ## Vida e reserva cheia para quem está perto.
@@ -26,12 +26,14 @@ static func reinforce(caller: AgentCube, squad: Squad) -> bool:
 	for agent: AgentCube in squad.members:
 		if not squad.is_lost(agent):
 			continue
+		squad.undertaker.bury(agent)
 		squad.reinforcements += 1
 		squad.clock_of(agent).replace()
 		agent.global_position = caller.global_position + Vector3(0.6, 0.0, 0.6)
 		agent.visible = true
 		agent.get_up(1.0)
 		agent.new_recruit()
+		squad.undertaker.welcome(agent)
 		agent.skills.apply_body()
 		(agent.get_node("Marker") as Node3D).visible = true
 		GasFx.ring(caller.get_parent(), agent.global_position, 2.0, TECH)
@@ -64,6 +66,23 @@ static func throw_grenade(agent: AgentCube, damage: float) -> void:
 	if target:
 		spot = target.global_position
 	Grenade.throw(agent, Vector3(spot.x, 0.0, spot.z), damage)
+
+
+## Joga o frasco de gás no inimigo mirado. Falso se não há alvo.
+static func throw_flask(agent: AgentCube, damage: float) -> bool:
+	var target: Node3D = aimed(agent, THROW_RANGE)
+	if target == null:
+		return false
+	var spot: Vector3 = target.global_position
+	GasFlask.toss(agent, Vector3(spot.x, 0.0, spot.z), damage)
+	return true
+
+
+## Se ninguém da equipe está perto demais do ponto para levar junto.
+static func is_clear(team: Array[AgentCube], spot: Vector3, radius: float) -> bool:
+	return team.all(
+		func(agent: AgentCube) -> bool: return agent.global_position.distance_to(spot) >= radius
+	)
 
 
 ## O inimigo mais perto da direção da mira, dentro do alcance e à vista.

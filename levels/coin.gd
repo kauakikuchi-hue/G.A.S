@@ -1,10 +1,13 @@
 class_name Coin
 extends Node3D
-## Dinheiro no chão. Voa para o agente quando ele chega perto, ou de qualquer lugar no
-## fim da onda.
+## Dinheiro no chão, em maços de notas. Voa para o agente quando ele chega perto, ou de qualquer
+## lugar no fim da onda.
 
 const GROUP: StringName = &"coins"
-const COLOR: Color = Color(0.45, 0.95, 0.5)
+const COLOR: Color = Color(0.88, 0.86, 0.92)
+const MODEL: PackedScene = preload("res://levels/bunker/pieces/maco.glb")
+## Deitado para trás, a câmera vê a cinta enquanto ele gira.
+const TILT: float = 0.5
 const MAGNET_RADIUS: float = 2.8
 const PICK_RADIUS: float = 0.5
 const POP_FRAMES: int = 16
@@ -19,7 +22,7 @@ var _speed: float = 0.0
 var _flying: bool = false
 
 
-## Espalha um valor em poucas moedas.
+## Espalha um valor em poucos maços.
 static func drop(parent: Node, pos: Vector3, amount: int, agent: AgentCube) -> void:
 	var count: int = clampi(ceili(amount / 5.0), 1, 6)
 	for i: int in count:
@@ -31,32 +34,23 @@ static func drop(parent: Node, pos: Vector3, amount: int, agent: AgentCube) -> v
 		coin.global_position = Vector3(pos.x, 0.15, pos.z)
 
 
-## Chama a moeda de onde estiver.
+## Chama o maço de onde estiver.
 func rush() -> void:
 	_flying = true
 
 
-## O jogador trocou de agente: a moeda procura o novo.
+## O jogador trocou de agente: o maço procura o novo.
 func retarget(agent: AgentCube) -> void:
 	_agent = agent
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	var disc: CylinderMesh = CylinderMesh.new()
-	disc.top_radius = 0.2
-	disc.bottom_radius = 0.2
-	disc.height = 0.08
-	disc.radial_segments = 12
-	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = COLOR
-	disc.material = mat
-	var node: MeshInstance3D = MeshInstance3D.new()
-	node.mesh = disc
-	node.rotation.x = PI * 0.4
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
+	var bundle: Node3D = MODEL.instantiate()
+	bundle.rotation.x = TILT
+	for node: Node in bundle.find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(bundle)
 
 
 func _physics_process(delta: float) -> void:

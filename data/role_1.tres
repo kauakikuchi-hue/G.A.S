@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RoleData" format=3]
+
+[ext_resource type="Script" path="res://systems/squad/role_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+number = 1
+display_name = "Líder"
+effect = "Troca a formação da equipe"
+image = &"agent_1"

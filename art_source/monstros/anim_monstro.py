@@ -1,4 +1,4 @@
-"""Animações dos monstros, vilões e heróis, feitas por código (60 quadros/s).
+"""Animações dos monstros e vilões, feitas por código (60 quadros/s). As dos heróis: `heroi.py`.
 
 Bípedes usam o esqueleto de 78 ossos da Tripo; os de muitas patas, qualquer esqueleto com
 correntes "k_Lado_Limb_i". Direções: d = direita, f = frente, c = cima. Medidas dos pés e do
@@ -16,6 +16,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "agente_1"))
 sys.dont_write_bytecode = True
+import andar  # noqa: E402
 from anim_chibi import Body, mix, turn, world  # noqa: E402
 
 READY, HIT, END = 60, 66, 126
@@ -109,7 +110,8 @@ class Biped:
             d, f, c = p["foot_" + low]
             target = self.feet[side] + world(sign * d, f, c) * self.leg
             target.z += self.toes * math.sin(math.radians(max(p["toe_" + low], 0)))
-            knee = world(sign * 0.12, 1, 0)
+            out, down = p.get("knee", (0.12, 0))
+            knee = world(sign * out, 1, down)
             b.reach(side + "_Thigh", side + "_Calf", side + "_Foot", target, knee)
             b.orient(side + "_Foot", turn(0, p["toe_" + low], 0))
             # O tronco leva o braço junto; o alvo é medido no peito, só com o giro dele.
@@ -117,19 +119,31 @@ class Biped:
             d, f, c = p["arm_" + low]
             hand = b.head(side + "_Upperarm") + yaw @ world(sign * d, f, c) * self.arm
             hand.z = max(hand.z, self.claw)
+            planted = p.get("hand_" + low)
+            if planted:
+                hand = planted[0]
             d, f, c = p["pole_" + low]
             b.reach(
                 side + "_Upperarm", side + "_Forearm", side + "_Hand",
                 hand, yaw @ world(sign * d, f, c),
             )
+            if planted:
+                self.press(side, planted)
         for name in self.fingers:
             side = name[0]
+            if p.get("hand_" + side.lower()):
+                continue
             fore = b.head(side + "_Hand") - b.head(side + "_Forearm")
             axis = fore.cross(Vector((0, 0, -1)))
             if axis.length > 0.001 and name[-1] == "1":
                 b.spin(name, Quaternion(axis.normalized(), p["curl"] * 0.7))
         lift(b, self.points, "Hip")
         return snapshot(b)
+
+    def press(self, side, planted):
+        """Punho reto em cima da mão que está no chão."""
+        _, fingers, palm, grip = planted
+        self.body.hand(side, world(*fingers), world(*palm), grip)
 
     def keys(self, keys, frames, loop=False):
         return [self.apply(blend(keys, f, frames if loop else 0)) for f in range(frames + 1)]
@@ -138,12 +152,6 @@ class Biped:
         base, s = self.base, self.style
         lean = base["spine"][1]
         out = {}
-        out["idle"] = self.keys(
-            [
-                (0, base, SOFT),
-                (55, merged(base, spine=(0, lean + 4, 2), head=(6, base["head"][1] - 5, 0),
-                            hip=(0.03, 0, base["hip"][2] - 0.03)), SOFT),
-            ], 110, True)
         out["sleep"] = self.keys(
             [
                 (0, merged(base, spine=(0, lean + 22, 0), head=(0, 32, 0),
@@ -151,7 +159,13 @@ class Biped:
                 (70, merged(base, spine=(0, lean + 27, 0), head=(0, 36, 0),
                             hip=(0, 0, base["hip"][2] - 0.14)), SOFT),
             ], 140, True)
-        out["walk"], self.walk_speed = self.walk()
+        self.steps = {}
+        for gait in s["gaits"]:
+            out[gait["name"]], self.steps[gait["name"]] = andar.biped(self, gait)
+        out["notice"] = self.notice(base)
+        out["idle"] = self.breathe(base)
+        if "lurk" in s:
+            out["lurk"] = self.breathe(merged(base, **s["lurk"]))
         up, down = s["slam"]
         rest = merged(base)
         out["slam"] = self.keys(
@@ -173,8 +187,8 @@ class Biped:
                 [(0, rest, SOFT), (40, crouch, SOFT), (READY, crouch, SOFT),
                  (READY + 5, strike, FAST), (HIT + 12, strike, SOFT), (END, rest, SOFT)], END)
         reach_ = merged(
-            base, spine=(0, lean - 8, 0), head=(0, -12, 0), arm_l=(0.7, 0.45, 0.45),
-            arm_r=(0.7, 0.45, 0.45), curl=-0.1)
+            base, spine=(0, lean - 8, 0), head=(0, -12, 0), arm_l=(0.3, 0.6, 0.35),
+            arm_r=(0.34, 0.5, 0.5), pole_l=(0.7, -0.5, -0.6), pole_r=(0.7, -0.5, -0.6), curl=-0.1)
         cast = merged(
             base, hip=(0, 0.12, base["hip"][2] - 0.08), spine=(0, lean + 12, 0),
             arm_l=(0.15, 0.95, 0.05), arm_r=(0.15, 0.95, 0.05), foot_l=(0, 0.3, 0),
@@ -182,11 +196,13 @@ class Biped:
         out["cast"] = self.keys(
             [(0, rest, SOFT), (40, reach_, SOFT), (READY, reach_, SOFT), (READY + 4, cast, FAST),
              (HIT + 14, cast, SOFT), (END, rest, SOFT)], END)
+        # Dobra em volta do golpe: uma mão no ferimento e a outra solta.
         back = merged(
-            base, hip=(0, -0.18, base["hip"][2] - 0.1), spine=(14, lean - 26, 8),
-            head=(-10, -22, 8), arm_l=(0.75, 0.35, -0.1), arm_r=(0.7, 0.2, -0.45),
-            foot_r=(0.05, -0.4, 0), toe_r=18.0, curl=0.0)
-        dizzy = merged(back, spine=(-8, lean - 12, -8), head=(12, 10, -10))
+            base, hip=(0, -0.14, base["hip"][2] - 0.14), spine=(16, lean - 14, 10),
+            head=(-10, -22, 8), arm_l=(0.02, 0.5, -0.5), arm_r=(0.28, -0.12, -0.85),
+            foot_r=(0.05, -0.4, 0), toe_r=18.0, curl=0.5)
+        dizzy = merged(back, spine=(-6, lean + 10, -10), head=(14, 16, -12),
+                       hip=(-0.04, -0.1, base["hip"][2] - 0.2), arm_r=(0.2, 0.1, -0.92))
         out["hurt"] = self.keys(
             [(0, back, SOFT), (14, dizzy, SOFT)], 28, True)
         kneel = merged(
@@ -196,9 +212,9 @@ class Biped:
         out["kneel"] = self.keys(
             [(0, kneel, SOFT), (30, merged(kneel, spine=(0, 39, 3)), SOFT)], 60, True)
         roar = merged(
-            base, hip=(0, 0.02, base["hip"][2] - 0.1), spine=(0, lean - 24, 0), head=(0, -30, 0),
-            arm_l=(0.85, 0.25, 0.1), arm_r=(0.85, 0.25, 0.1), foot_l=(0.15, 0.1, 0),
-            foot_r=(0.15, -0.1, 0), curl=-0.1)
+            base, hip=(0, -0.05, base["hip"][2] - 0.16), spine=(0, lean - 24, 0),
+            head=(0, -30, 0), arm_l=(0.32, -0.3, -0.6), arm_r=(0.32, -0.3, -0.6),
+            foot_l=(0.15, 0.1, 0), foot_r=(0.15, -0.1, 0), curl=0.9)
         out["roar"] = self.keys(
             [(0, roar, SOFT), (5, merged(roar, spine=(3, lean - 28, 0), head=(5, -34, 0)), SOFT)],
             10, True)
@@ -212,51 +228,61 @@ class Biped:
         out["death"] = self.keys(
             [(0, back, SOFT), (14, fall, lambda t: t * t), (24, flat, lambda t: t * t),
              (28, merged(flat, hip=(0, -1.0, -0.82)), FAST), (34, flat, SOFT)], 34)
-        for name, make in s.get("extra", {}).items():
-            keys, frames, loop = make(self)
-            out[name] = self.keys(keys, frames, loop)
-        if s.get("hero"):
-            out["run"] = out["walk"]
-            out = {k: v for k, v in out.items() if k in ("idle", "run") or k in s["extra"]}
+        writhe = merged(
+            flat, spine=(-10, -12, 6), head=(-22, -10, 0), arm_l=(0.7, 0.55, 0.25),
+            arm_r=(0.85, 0.2, -0.1), foot_l=(0.15, 0.05, 0.22), toe_l=-30.0, curl=0.7)
+        reach_up = merged(
+            flat, hips=(-8, -80, 0), spine=(12, -16, -6), head=(18, -14, 0),
+            arm_l=(0.9, -0.1, -0.05), arm_r=(0.6, 0.65, 0.3), foot_r=(0.2, -0.15, 0.2),
+            toe_r=-25.0, curl=0.5)
+        out["fallen"] = self.keys(
+            [(0, flat, SOFT), (22, writhe, SOFT), (44, flat, SOFT), (66, reach_up, SOFT)], 90, True)
+        push = merged(
+            base, hip=(0, -0.45, -0.5), hips=(0, 8, 0), spine=(0, 40, 0), head=(0, 10, 0),
+            arm_l=(0.45, 0.2, -0.85), arm_r=(0.45, 0.2, -0.85), foot_l=(0.15, 0.15, 0),
+            foot_r=(0.15, -0.35, 0.03), toe_r=50.0, curl=0.3)
+        out["rise"] = self.keys(
+            [(0, flat, SOFT), (11, push, SOFT), (20, merged(kneel, spine=(0, 20, 0)), SOFT),
+             (30, base, SOFT)], 30)
+        jolt = merged(
+            flat, hip=(0, -1.0, -0.78), spine=(0, 34, 0), head=(0, 34, 0), arm_l=(0.6, 0.6, 0.45),
+            arm_r=(0.6, 0.6, 0.45), foot_l=(0.2, 0.0, 0.4), foot_r=(0.2, -0.1, 0.36), curl=0.0)
+        out["finished"] = self.keys(
+            [(0, flat, SOFT), (3, jolt, FAST), (12, merged(flat, head=(26, 10, 0)), lambda t: t * t),
+             (24, merged(flat, head=(30, 12, 0), curl=0.0), SOFT)], 24)
         return out
 
-    def walk(self):
-        """Passo com o pé preso no chão enquanto apoia. Devolve também a velocidade."""
-        s = self.style
-        frames, stride = s.get("walk_frames", 44), s.get("stride", 0.62)
-        lift, bob, swing = s.get("lift", 0.26), s.get("bob", 0.05), s.get("swing", 0.4)
-        base = merged(self.base, **s.get("walk_base", {}))
-        stance = 0.56
-        poses = []
+    def breathe(self, base):
+        """Parado: respira, troca o peso de perna e olha para um lado e para o outro."""
+        lean, look = base["spine"][1], base["head"][1]
+        drop, side = base["hip"][2], base["hip"][0]
+        arm_l, arm_r = Vector(base["arm_l"]), Vector(base["arm_r"])
 
-        def foot(phase):
-            phase %= 1.0
-            if phase < stance:
-                return (stride * (0.5 - phase / stance), 0.0, 0.0)
-            t = (phase - stance) / (1 - stance)
-            return (-stride * 0.5 + stride * SOFT(t), lift * math.sin(math.pi * t),
-                    30 * math.sin(math.pi * min(t * 1.6, 1.0)) * (1 - t))
+        def pose(lift, sway, glance, tilt):
+            return merged(
+                base, hip=(side + sway, base["hip"][1], drop - 0.02 - abs(sway) * 0.4),
+                spine=(glance * 0.3, lean + lift, -sway * 60),
+                head=(glance, look - lift * 0.8, tilt),
+                arm_l=tuple(arm_l + Vector((0.02, lift * 0.012, 0))),
+                arm_r=tuple(arm_r + Vector((0.02, -lift * 0.01, 0))))
 
-        for i in range(frames + 1):
-            phase = i / frames
-            p = dict(base)
-            wave = math.sin(math.tau * phase)
-            for low, shift in (("l", 0.0), ("r", 0.5)):
-                f, c, toe = foot(phase + shift)
-                d = base["foot_" + low][0]
-                p["foot_" + low], p["toe_" + low] = (d, f, c), toe
-                d, f0, c0 = base["arm_" + low]
-                sign = 1 if low == "l" else -1
-                go = swing * math.cos(math.tau * phase) * sign
-                p["arm_" + low] = (d, f0 - go, c0 + 0.12 * abs(go))
-            h = base["hip"]
-            p["hip"] = (h[0] + 0.05 * wave, h[1], h[2] - bob * math.cos(2 * math.tau * phase) - bob)
-            sp = base["spine"]
-            p["spine"] = (sp[0] + 7 * math.cos(math.tau * phase), sp[1], sp[2] + 4 * wave)
-            p["hips"] = (-6 * math.cos(math.tau * phase), base["hips"][1], -3 * wave)
-            poses.append(self.apply(p))
-        speed = stride * self.leg / (stance * frames / 60.0)
-        return poses, speed
+        return self.keys(
+            [(0, pose(0, 0.05, 0, 0), SOFT), (38, pose(4, 0.06, 14, 4), SOFT),
+             (76, pose(0, 0.02, 16, 5), SOFT), (112, pose(4, -0.06, -6, 0), SOFT),
+             (150, pose(0, -0.05, -18, -5), SOFT), (184, pose(4, -0.02, -15, -3), SOFT)],
+            220, True)
+
+    def notice(self, base):
+        """Percebeu alguém: encolhe, ergue a cabeça de estalo e se arma."""
+        lean, drop = base["spine"][1], base["hip"][2]
+        low = merged(base, hip=(0, -0.06, drop - 0.16), spine=(0, lean + 14, 0),
+                     head=(0, base["head"][1] + 14, 0), curl=0.8)
+        high = merged(base, hip=(0, -0.1, drop - 0.02), spine=(0, lean - 20, 0),
+                      head=(0, base["head"][1] - 16, 10), curl=-0.1,
+                      arm_l=(0.2, 0.42, -0.7), arm_r=(0.24, 0.3, -0.78))
+        return self.keys(
+            [(0, base, SOFT), (6, low, SOFT), (12, high, FAST), (21, high, SOFT),
+             (30, base, SOFT)], 30)
 
 
 # ---------------------------------------------------------------- muitas patas
@@ -265,7 +291,7 @@ class Biped:
 class Crawler:
     """Corpo que se move e patas que ficam onde pisaram."""
 
-    REST = dict(move=(0, 0, 0), rot=(0, 0, 0), head=(0, 0, 0), raise_=0.0)
+    REST = dict(move=(0, 0, 0), rot=(0, 0, 0), head=(0, 0, 0), raise_=0.0, limp=0.0)
 
     def __init__(self, rig, style):
         self.body = b = Body(rig)
@@ -279,6 +305,7 @@ class Crawler:
                 chains.setdefault(key, []).append((int(found.group(3)), name))
         self.legs = [[n for _, n in sorted(c)] for c in chains.values()]
         self.legs = [c for c in self.legs if len(c) > 1 and b.head(c[-1]).z < style["floor"]]
+        self.legs += style.get("legs", [])
         inside = {n for c in self.legs for n in c}
         self.toes = [
             (n, c) for c in self.legs for n in b.rest
@@ -309,11 +336,17 @@ class Crawler:
             if p["raise_"] and front > self.style.get("front", 0.25):
                 side = 1 if spots[i].x < 0 else -1
                 target += world(side * -0.1, 0.35, 1.0) * self.size * p["raise_"]
+            if p["limp"]:
+                # Mole: a pata sai do lugar e vai com o corpo, meio pendurada.
+                loose = b.head(chain[-1])
+                loose.z *= 0.6
+                target = target.lerp(loose, p["limp"])
             self.bend(chain, target)
-            b.orient(chain[-1], turn())
+            foot = turn(*(angle * p["limp"] for angle in p["rot"]))
+            b.orient(chain[-1], foot)
             for toe, owner in self.toes:
                 if owner is chain:
-                    b.orient(toe, turn())
+                    b.orient(toe, foot)
         lift(b, self.points, self.root)
         return snapshot(b)
 
@@ -349,7 +382,14 @@ class Crawler:
         out["sleep"] = self.keys(
             [(0, q(move=(0, 0, -0.22), head=(0, 14, 0)), SOFT),
              (60, q(move=(0, 0, -0.26), head=(0, 17, 0)), SOFT)], 120, True)
-        out["walk"], self.walk_speed = self.walk()
+        self.steps = {}
+        for gait in self.style["gaits"]:
+            out[gait["name"]], self.steps[gait["name"]] = andar.crawler(self, gait)
+        out["notice"] = self.keys(
+            [(0, rest, SOFT), (5, q(move=(0, 0, -0.08), head=(0, 8, 0)), SOFT),
+             (11, q(move=(0, -0.05, 0.08), rot=(0, -12, 0), head=(8, -14, 0)), FAST),
+             (20, q(move=(0, -0.05, 0.07), rot=(0, -11, 0), head=(-6, -12, 0)), SOFT),
+             (30, rest, SOFT)], 30)
         low = q(move=(0, -0.26, -0.2), rot=(0, -9, 0), head=(0, 12, 0))
         dash = q(move=(0, 0.3, -0.08), rot=(0, 12, 0), head=(0, -8, 0))
         high = q(move=(0, -0.12, 0.12), rot=(0, -26, 0), head=(0, -14, 0), raise_=0.6)
@@ -373,34 +413,48 @@ class Crawler:
             [(0, q(move=(0, -0.05, 0.06), rot=(0, -20, 0), head=(0, -18, 0), raise_=0.25), SOFT),
              (5, q(move=(0, -0.05, 0.08), rot=(3, -23, 0), head=(4, -22, 0), raise_=0.25), SOFT)],
             10, True)
+        if self.style.get("fall") == "side":
+            out.update(self.side_fall(rest, q))
+            return out
         out["death"] = self.keys(
             [(0, q(move=(0, -0.15, 0.08), rot=(0, -12, 6)), SOFT),
              (18, q(move=(0.12, 0, -0.62), rot=(14, 10, 30), head=(0, 20, 0)), lambda t: t * t),
              (24, q(move=(0.12, 0, -0.56), rot=(14, 8, 26), head=(0, 16, 0)), FAST),
              (34, q(move=(0.12, 0, -0.62), rot=(14, 10, 30), head=(0, 22, 0)), SOFT)], 34)
+        flat = q(move=(0.12, 0, -0.62), rot=(14, 10, 30), head=(0, 22, 0))
+        out["fallen"] = self.keys(
+            [(0, flat, SOFT),
+             (20, merged(flat, rot=(8, 4, 20), head=(-16, 6, 0), raise_=0.35), SOFT),
+             (44, flat, SOFT),
+             (68, merged(flat, rot=(20, 6, 34), head=(18, 10, 0), raise_=0.2), SOFT)], 90, True)
+        out["rise"] = self.keys(
+            [(0, flat, SOFT), (14, q(move=(0.04, -0.05, -0.36), rot=(6, 12, 10)), SOFT),
+             (22, q(move=(0, 0, 0.06), rot=(0, -8, 0)), SOFT), (30, rest, SOFT)], 30)
+        out["finished"] = self.keys(
+            [(0, flat, SOFT),
+             (3, merged(flat, move=(0.12, 0, -0.5), rot=(4, -14, 8), raise_=0.7), FAST),
+             (12, merged(flat, head=(10, 26, 0)), lambda t: t * t),
+             (24, merged(flat, move=(0.12, 0, -0.66), head=(14, 28, 0)), SOFT)], 24)
         return out
 
-    def walk(self):
-        s = self.style
-        frames, stride, lift = s.get("walk_frames", 32), s.get("stride", 0.34), s.get("lift", 0.16)
-        stance, count = 0.55, len(self.legs)
-        poses = []
-        for i in range(frames + 1):
-            phase = i / frames
-            steps = []
-            for leg in range(count):
-                at = (phase + (leg % 2) * 0.5 + 0.06 * (leg // 2)) % 1.0
-                if at < stance:
-                    steps.append((0, stride * (0.5 - at / stance), 0))
-                else:
-                    t = (at - stance) / (1 - stance)
-                    steps.append((0, stride * (SOFT(t) - 0.5), lift * math.sin(math.pi * t)))
-            wave = math.sin(math.tau * phase)
-            p = merged(
-                self.REST, move=(0.02 * wave, 0, -0.03 + 0.03 * math.cos(2 * math.tau * phase)),
-                rot=(3 * wave, 2 * math.cos(2 * math.tau * phase), 3 * wave), head=(-4 * wave, 0, 0))
-            poses.append(self.apply(p, steps))
-        return poses, stride * self.size / (stance * frames / 60.0)
+    def side_fall(self, rest, q):
+        """Corpo alto em patas curtas: em vez de murchar no lugar, tomba de lado."""
+        out, drop = {}, lambda t: t * t
+        flat = q(move=(0.06, -0.16, -0.5), rot=(6, 0, 84), head=(-8, 8, 0), limp=1.0)
+        out["death"] = self.keys(
+            [(0, q(move=(0, -0.15, 0.08), rot=(0, -12, 8)), SOFT), (18, flat, drop),
+             (24, merged(flat, rot=(6, 0, 76), head=(6, 0, 0)), FAST), (34, flat, SOFT)], 34)
+        out["fallen"] = self.keys(
+            [(0, flat, SOFT), (20, merged(flat, rot=(2, -3, 79), head=(12, 0, 0), limp=0.9), SOFT),
+             (44, flat, SOFT), (68, merged(flat, rot=(9, 3, 88), head=(-18, 12, 0)), SOFT)],
+            90, True)
+        out["rise"] = self.keys(
+            [(0, flat, SOFT), (14, q(move=(0.02, -0.05, -0.3), rot=(4, 8, 26), limp=0.2), SOFT),
+             (22, q(move=(0, 0, 0.06), rot=(0, -8, 0)), SOFT), (30, rest, SOFT)], 30)
+        out["finished"] = self.keys(
+            [(0, flat, SOFT), (3, merged(flat, rot=(0, -8, 68), head=(22, -10, 0), limp=0.75), FAST),
+             (12, flat, drop), (24, merged(flat, rot=(8, 0, 88), head=(-14, 14, 0)), SOFT)], 24)
+        return out
 
 
 # ---------------------------------------------------------------- gravação

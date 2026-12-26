@@ -53,6 +53,15 @@ func is_mutated() -> bool:
 	return _mutated
 
 
+## O gás só pega quem está de pé, já brotou e ainda não mudou.
+func can_begin() -> bool:
+	if not _enemy.is_alive() or _enemy.spawn_progress() < 1.0:
+		return false
+	if _enemy.stats.mutation == EnemyStats.Mutation.NONE:
+		return false
+	return not is_roaring() and not is_mutated()
+
+
 func begin() -> void:
 	_roar_left = DATA.roar_frames
 	_sfx.play()

@@ -2,6 +2,11 @@ class_name AgentCube
 extends CharacterBody3D
 ## Agente do protótipo (um cubo). Lê o mapa de ações quando é o jogador.
 
+## Usou a mecânica do número; quem desenha o corpo escolhe a pose (AgentGesture).
+signal gestured(kind: StringName)
+## Um mutante o finalizou no chão: não levanta mais nesta missão.
+signal finished_off
+
 ## Camada de colisão dos agentes; quem cai sai dela, para não barrar tiro nem passo.
 const BODY_LAYER: int = 4
 
@@ -32,6 +37,20 @@ var wallet: Wallet = Wallet.new()
 var skills: AgentSkills = AgentSkills.new()
 ## Preso ou lento pelo controlador.
 var bind: AgentBind = AgentBind.new()
+## Finaliza mutante caído.
+var finish: AgentFinish = AgentFinish.new()
+## Falando no rádio: não atira.
+var on_radio: bool = false
+## Comandado por gente. Falso em aliado da IA; quem cuida disso é a equipe.
+var driven: bool = true
+## Tempo que tem no chão; nulo fora de uma equipe.
+var down_clock: DownClock
+## Se está numa luta sem fazer nada.
+var idle: IdleWatch = IdleWatch.new()
+## O mutante que veio finalizá-lo; nulo se ninguém veio.
+var executioner: EnemyCube
+## Há mutante acordado por perto da equipe; o rótulo do aliado some.
+var in_fight: bool = false
 ## Fração da velocidade de andar (o golpe reduz enquanto acontece).
 var move_multiplier: float = 1.0
 ## Velocidade a mais ou a menos por causa do gás.
@@ -44,6 +63,8 @@ var waits_for_medic: bool = false
 var squad_speed: float = 1.0
 ## Velocidade a mais ou a menos por causa do chão (água).
 var ground_speed: float = 1.0
+## Velocidade que sobra para quem leva um peso nas costas.
+var burden: float = 1.0
 ## Velocidade somada por fora (passo à frente do golpe, empurrão).
 var extra_velocity: Vector3 = Vector3.ZERO
 
@@ -70,6 +91,8 @@ func _ready() -> void:
 	if not camera_path.is_empty():
 		camera = get_node_or_null(camera_path) as IsoCamera
 	_marker.setup(is_player, tag, pilot.slot)
+	_marker.add_to_group(ShopScreen.HUD)
+	add_to_group(ShopFront.CROWD)
 	_spawn = global_position
 	damageable.revive(stats.max_health)
 	damageable.max_attackers = stats.max_attackers
@@ -82,21 +105,23 @@ func _ready() -> void:
 	add_child(skills)
 	bind.name = "Bind"
 	add_child(bind)
+	finish.name = "Finish"
+	add_child(finish)
 	damageable.damaged.connect(_on_damaged)
 	damageable.died.connect(_on_died)
 
 
 func _physics_process(delta: float) -> void:
 	_guard.keep_out(self)
-	if is_player and not pilot.is_guest() and pilot.just_pressed(&"new_recruit") and not is_down():
-		var kept: SkillSet = skills.learned
-		new_recruit()
-		skills.learned = kept
-		skills.apply_body()
+	_reroll_in_editor()
 	if is_down():
 		_tick_down()
 		return
 	if hitstop.tick():
+		return
+	if finish.is_active():
+		velocity = finish.step()
+		move_and_slide()
 		return
 	if _dodge.is_active():
 		velocity = _dodge.step()
@@ -106,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	var wanted: Vector3 = dir * stats.move_speed * move_multiplier * speed_multiplier
 	wanted *= 1.0 + skills.value(&"speed")
 	wanted *= _reload_slow() * squad_speed * ground_speed * gas.state.speed() * bind.speed()
+	wanted *= burden * SlowTime.agent_pace()
 	velocity = MovementMath.step_velocity(
 		velocity, wanted, stats.acceleration, stats.deceleration, delta
 	)
@@ -118,6 +144,18 @@ func _physics_process(delta: float) -> void:
 	velocity = Vector3(walk.x, velocity.y, walk.z)
 	if not shot.is_aiming() and not _attack.is_attacking():
 		_face(dir, delta)
+
+
+## Ferramenta de teste: outro corpo e outro poder na hora. No jogo exportado não existe.
+func _reroll_in_editor() -> void:
+	if not OS.has_feature("editor") or not is_player or pilot.is_guest() or is_down():
+		return
+	if not pilot.just_pressed(&"new_recruit"):
+		return
+	var kept: SkillSet = skills.learned
+	new_recruit()
+	skills.learned = kept
+	skills.apply_body()
 
 
 ## Direção pedida no comando, já no chão do mundo.
@@ -154,6 +192,7 @@ func become(new_tag: String) -> void:
 ## Recruta novo no mesmo número: corpo e poder sorteados, vida e balas cheias.
 func new_recruit() -> void:
 	skills.learned = SkillSet.new()
+	skills.boosts.clear()
 	gas.new_run()
 	damageable.revive(stats.max_health)
 	shot.refill()
@@ -181,9 +220,9 @@ func is_dodging() -> bool:
 	return _dodge.is_active()
 
 
-## Ocupado com golpe ou esquiva.
+## Ocupado com golpe, esquiva ou finalização.
 func is_busy() -> bool:
-	return _attack.is_attacking() or is_dodging()
+	return _attack.is_attacking() or is_dodging() or finish.is_active()
 
 
 ## Para golpe e mira na hora (a esquiva cancela tudo).
@@ -248,12 +287,15 @@ func _on_damaged(hit: AttackData, direction: Vector3, _point: Vector3) -> void:
 	_flash.flash()
 	_sfx_hurt.volume_db = -3.0 if is_player else -16.0
 	_sfx_hurt.play()
+	if hit.hitstop_frames > 0:
+		Rumble.pulse(self, Rumble.HEAVY if hit.is_heavy() else Rumble.LIGHT)
 	if camera:
 		camera.add_trauma(hit.shake_trauma, direction)
 
 
 ## Cai deitado, sem agir, até voltar no ponto de início.
 func _on_died() -> void:
+	Rumble.pulse(self, 1.0)
 	interrupt_actions()
 	gas.cancel()
 	_dodge.cancel()

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/enemy_henchman_big.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://levels/surface/azulejo.jpg" id="skin"]
 
 [resource]
 script = ExtResource("1")
@@ -13,18 +14,20 @@ mishaps = 2
 modules = Array[StringName]([&"dark", &"sealed"])
 gate = "senha"
 heal_on_clear = 25.0
-floor_a = Color(0.44, 0.42, 0.4, 1)
-floor_b = Color(0.4, 0.38, 0.36, 1)
-seam = Color(0.2, 0.18, 0.17, 1)
-wall = Color(0.5, 0.45, 0.38, 1)
-wall_top = Color(0.64, 0.58, 0.5, 1)
-band = Color(0.6, 0.42, 0.12, 1)
+floor_a = Color(0.398, 0.39, 0.409, 1)
+floor_b = Color(0.36, 0.354, 0.37, 1)
+seam = Color(0.149, 0.146, 0.153, 1)
+wall = Color(0.369, 0.362, 0.379, 1)
+wall_top = Color(0.439, 0.431, 0.452, 1)
+band = Color(0.1, 0.095, 0.11, 1)
 wet = false
 grime = 0.5
 flesh = 0.0
-flesh_color = Color(0.3, 0.2, 0.2, 1)
-ambient = Color(0.66, 0.62, 0.56, 1)
+flesh_color = Color(0.54, 0.5, 0.54, 1)
+skin = ExtResource("skin")
+skin_size = 3.2
+ambient = Color(0.628, 0.622, 0.637, 1)
 ambient_energy = 0.8
-sun = Color(1, 0.94, 0.84, 1)
+sun = Color(0.952, 0.941, 0.967, 1)
 sun_energy = 0.95
 ambience = "tunnel"

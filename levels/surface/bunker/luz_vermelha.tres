@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/luz.gdshader" id="shader"]
+
+[resource]
+resource_name = "luz_vermelha"
+shader = ExtResource("shader")
+shader_parameter/tint = Color(1, 0.2717, 0.3492, 1)
+shader_parameter/power = 1.2
+shader_parameter/cut = 0.0

@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gq2jteskw2tn"
-path="res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.ctex"
+path.bptc="res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.bptc.ctex"
+path.astc="res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "69de97e7e1c48740b1c4bdea4c5ff27f"
+"md5": "d6a8abb92afd8b7a6525ee2e5cdd667d"
 }
 
 [deps]
 
 source_file="res://enemies/models/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg"
-dest_files=["res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.ctex"]
+dest_files=["res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.bptc.ctex", "res://.godot/imported/capanga_pequeno_Color_01a29ec8-8815-72c9-a21e-f12b2066a51e.jpg-1f22fbe93191de0454fe96835f176175.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

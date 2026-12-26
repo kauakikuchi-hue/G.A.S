@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CreditData" format=3]
+
+[ext_resource type="Script" path="res://heroes/credit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+truth_fine = 40
+truth_points = 1
+beat_frames = 70

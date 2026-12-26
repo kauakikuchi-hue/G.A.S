@@ -1,0 +1,4 @@
+Use the built-in image_gen tool exactly once, then stop. Do not write code, do not browse, do not edit files. After generating, reply only with the saved file path.
+
+Generate one seamless tileable texture, square 1024x1024, flat and evenly lit, no perspective, no objects, no text, no logo:
+Black painted steel from an old military bunker, photographed straight on. Near-black charcoal paint (#141316) with hand-worn scratches down to dull grey metal, small chips at random, faint vertical grime runs, a few rust-free scuffs. Real photographic surface, low contrast, matte. No glow, no neon, no gradients, no vignette, no symmetrical pattern, no rivets.

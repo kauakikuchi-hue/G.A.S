@@ -41,3 +41,5 @@ extends Resource
 ## Espera da mecânica do 3 (suprimento, sobrecarga) e da granada do 4, em quadros.
 @export var radio_wait: float = 1080.0
 @export var grenade_wait: float = 720.0
+## Dano de cada mordida do frasco do 5, por nível do caminho Química.
+@export var flask_damage: float = 6.0

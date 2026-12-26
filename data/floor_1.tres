@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/bunker/floor_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://enemies/enemy_henchman_small.tscn" id="2"]
+[ext_resource type="Resource" path="res://data/rooms/bunker.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -14,3 +15,9 @@ modules = Array[StringName]([&"wounded"])
 gate = "senha"
 heal_on_clear = 25.0
 ambience = "concrete"
+rooms = ExtResource("3")
+sign_text = "B1"
+ambient = Color(0.64, 0.62, 0.69, 1)
+ambient_energy = 0.62
+sun = Color(0.93, 0.95, 1, 1)
+sun_energy = 0.95

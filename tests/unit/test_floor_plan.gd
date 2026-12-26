@@ -61,3 +61,22 @@ func test_salas_tem_portas_livres_e_tamanho_certo() -> void:
 			for x: int in range(6, 9):
 				assert_false(RoomLayouts.is_solid(room[0][x]))
 				assert_false(RoomLayouts.is_solid(room[1][x]))
+
+
+## O número diz qual desenho é o da sala: dele saem o nome pintado, os móveis e a luz.
+func test_toda_sala_sabe_qual_desenho_e_o_dela() -> void:
+	for number: int in 20:
+		var plan: FloorPlan = _plan(number, number % 2 == 0)
+		for room: FloorRoom in plan.rooms.values():
+			var all: Array[PackedStringArray] = RoomLayouts.of_kind(room.kind)
+			var what: String = "semente %d, sala %s" % [number, room.cell]
+			assert_between(room.number, 0, all.size() - 1, what)
+			assert_true(_is_turn_of(all[room.number], room.layout), what)
+
+
+func _is_turn_of(raw: PackedStringArray, layout: PackedStringArray) -> bool:
+	for turn: int in 4:
+		for mirrored: bool in [false, true]:
+			if "".join(RoomLayouts.turned(raw, turn, mirrored)) == "".join(layout):
+				return true
+	return false

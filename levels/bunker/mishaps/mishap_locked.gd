@@ -1,20 +1,26 @@
 class_name MishapLocked
 extends Mishap
-## Porta trancada no caminho principal: um inimigo carrega o cartão, ou o 3 invade o painel.
+## Porta trancada no caminho principal: um inimigo carrega o cartão, ou o 3 invade o terminal
+## ao lado dela.
 
-const HACK_FRAMES: float = 780.0
+const KIND: WorkKind = preload("res://data/work/porta.tres")
+## Do meio da porta ao terminal: para dentro da sala e para o lado.
+const INWARD: float = 2.2
+const ASIDE: float = 2.4
 
 var _door: FloorDoor
 
 
-func _start() -> void:
+func furnish() -> void:
 	for door: FloorDoor in director.map.doors:
 		if door.link.kind == FloorLink.Kind.LOCKED:
 			_door = door
-	var station: Station = Station.new().setup(director.squad, 3, HACK_FRAMES)
-	director.map.room_node(_door.link.from).add_child(station)
-	var inward: Vector3 = FloorMap.center_of(_door.link.from) - _door.global_position
-	station.global_position = _door.global_position + inward.normalized() * 2.4
+	var middle: Vector3 = FloorMap.center_of(_door.link.from)
+	var inward: Vector3 = (middle - _door.global_position).normalized()
+	var aside: Vector3 = inward.cross(Vector3.UP)
+	station = Station.new().setup(director.squad, KIND)
+	station.enabled = false
+	station.put(director.map, _door.global_position + inward * INWARD + aside * ASIDE)
 	station.done.connect(finish)
 
 

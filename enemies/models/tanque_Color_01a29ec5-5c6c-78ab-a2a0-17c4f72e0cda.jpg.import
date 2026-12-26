@@ -3,29 +3,31 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl78ag53pvcld"
-path="res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.ctex"
+path.bptc="res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.bptc.ctex"
+path.astc="res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "0cf4ddc6dad38519c5d1ef78e827a600"
+"md5": "e590ea5c18c5e646a240ad30c8e5c122"
 }
 
 [deps]
 
 source_file="res://enemies/models/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg"
-dest_files=["res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.ctex"]
+dest_files=["res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.bptc.ctex", "res://.godot/imported/tanque_Color_01a29ec5-5c6c-78ab-a2a0-17c4f72e0cda.jpg-d99a4dc4b63e9c8d7e2fd1cc669cc782.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

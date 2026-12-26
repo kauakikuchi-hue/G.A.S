@@ -8,4 +8,5 @@ id = &"formation"
 number = 1
 display_name = "Formação"
 effect = "Bônus da formação maiores"
+gain = "Bônus {pct} maiores"
 values = Array[float]([0.5, 1.0, 1.5])

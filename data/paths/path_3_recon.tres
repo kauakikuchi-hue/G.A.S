@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"recon"
 number = 3
 display_name = "Reconhecimento"
-effect = "Vê mais longe e mostra onde a próxima onda entra"
+effect = "Vê mais longe e mostra os atalhos no mapa"
+gain = "+{pct} de visão"
 values = Array[float]([0.08, 0.14, 0.2])

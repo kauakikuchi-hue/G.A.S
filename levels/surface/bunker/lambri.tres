@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/surface/bunker/solido.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/wood_floor_cor.jpg" id="skin"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/wood_floor_relevo.jpg" id="relief"]
+[ext_resource type="Texture2D" path="res://levels/surface/bunker/dirty_concrete_cor.jpg" id="stain"]
+
+[resource]
+resource_name = "lambri"
+shader = ExtResource("shader")
+shader_parameter/skin = ExtResource("skin")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/stain = ExtResource("stain")
+shader_parameter/tint = Color(0.2478, 0.1897, 0.1828, 1)
+shader_parameter/mean = 0.1401
+shader_parameter/tile = 1.5
+shader_parameter/grain = 1.0
+shader_parameter/own_color = 0.25
+shader_parameter/rough = 0.38
+shader_parameter/shine = 0.55
+shader_parameter/dirt = 0.3
+shader_parameter/foot = 0.45
+shader_parameter/cut = 1.0
+shader_parameter/turned = true
+shader_parameter/mirror = 0.0

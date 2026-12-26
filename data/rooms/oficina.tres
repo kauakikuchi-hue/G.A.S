@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RoomTheme" format=3]
+
+[ext_resource type="Script" path="res://levels/bunker/look/room_theme.gd" id="1"]
+[ext_resource type="Material" path="res://levels/bunker/surface/chao_concreto.tres" id="2"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/torno.glb" id="3"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/solda.glb" id="4"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/talha.glb" id="5"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/prensa.glb" id="6"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/bancada_oficina.glb" id="7"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/tambores_2.glb" id="8"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/equipamento_2.glb" id="9"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ferramentas.glb" id="10"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/cilindros.glb" id="11"]
+[ext_resource type="PackedScene" path="res://levels/bunker/pieces/ralo.glb" id="12"]
+
+[resource]
+script = ExtResource("1")
+title = "OFICINA"
+tone = Color(1, 0.72, 0.4, 1)
+ground = ExtResource("2")
+pieces = Dictionary[String, Array]({
+"m": [ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")],
+"c2": [ExtResource("7"), ExtResource("8"), ExtResource("9")]
+})
+walls = 1
+gear = Array[PackedScene]([ExtResource("10"), ExtResource("11")])
+middle = ExtResource("12")
